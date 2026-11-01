@@ -17,11 +17,13 @@ export async function prefetchMedia(db: Db, log: (m: string) => void = console.l
       .from(competitions)
       .where(isNotNull(competitions.logoUrl))),
   ];
-  const jobs = rows
+  const known = rows
     .map((r) => ID_IN_URL.exec(r.url ?? ''))
     .filter((m): m is RegExpExecArray => !!m)
-    .map((m) => ({ kind: m[1] as MediaKind, id: m[2] }))
-    .filter((j) => !isCached(j.kind, j.id));
+    .map((m) => ({ kind: m[1] as MediaKind, id: m[2] }));
+  const jobs = known.filter((j) => !isCached(j.kind, j.id));
+  const cached = known.length - jobs.length;
+  const unknown = rows.length - known.length;
 
   let ok = 0;
   const failed: string[] = [];
@@ -35,8 +37,9 @@ export async function prefetchMedia(db: Db, log: (m: string) => void = console.l
     }),
   );
   log(
-    `  → imagens: ${ok} baixadas, ${rows.length - jobs.length} já no cache` +
-      (failed.length ? `, ${failed.length} sem resposta (${failed.slice(0, 5).join(', ')})` : ''),
+    `  → imagens: ${ok} baixadas, ${cached} já no cache` +
+      (failed.length ? `, ${failed.length} sem resposta (${failed.slice(0, 5).join(', ')})` : '') +
+      (unknown ? `, ${unknown} com logo_url fora do padrão da CDN (ignorados)` : ''),
   );
-  return { downloaded: ok, cached: rows.length - jobs.length, failed };
+  return { downloaded: ok, cached, unknown, failed };
 }

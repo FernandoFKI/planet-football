@@ -4,7 +4,7 @@
  * Só aceita caminhos conhecidos — nunca vira um proxy aberto.
  *
  * Para os escudos aparecerem mesmo quando a CDN do provedor oscila:
- * - tenta mais de um host da CDN;
+ * - se o DNS da rede bloquear a CDN, resolve o nome por DNS públicos;
  * - aceita a imagem pelo conteúdo (alguns hosts mandam content-type genérico);
  * - lembra das falhas por alguns minutos (não martela a CDN a cada visita);
  * - `npm run media:prefetch` baixa tudo de uma vez (a importação já faz isso no fim).
@@ -16,16 +16,12 @@ import type { LookupFunction } from 'node:net';
 import { join } from 'node:path';
 
 const CACHE_DIR = join(process.cwd(), '.cache', 'media');
+// Aceita os antigos media-1..3 só para reconhecer URLs já gravadas no banco.
 const PROVIDER_MEDIA =
   /^https:\/\/media(?:-\d)?\.api-sports\.io\/football\/(teams|leagues|players)\/(\d+)\.png$/;
 
-/** Hosts da CDN da API-Football, na ordem de tentativa. */
-export const MEDIA_HOSTS = [
-  'https://media.api-sports.io',
-  'https://media-1.api-sports.io',
-  'https://media-2.api-sports.io',
-  'https://media-3.api-sports.io',
-];
+/** Hosts da CDN da API-Football, na ordem de tentativa (media-1..3 não existem mais). */
+export const MEDIA_HOSTS = ['https://media.api-sports.io'];
 
 export const MEDIA_KINDS = ['teams', 'leagues', 'players'] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];

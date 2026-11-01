@@ -1,16 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 const LOCAL_MEDIA = /^\/api\/media\/(teams|leagues|players)\/(\d+)\.png$/;
+const RETRY = '?tentativa=2';
 
 /**
- * Endereços a tentar, em ordem: o cache da nossa API e, se ele falhar, a CDN
- * pública do provedor direto pelo navegador (que usa o proxy/rede do sistema —
- * comum em rede corporativa o servidor não alcançar a CDN e o navegador sim).
+ * Endereços a tentar, em ordem: o cache da nossa API, ele de novo (uma conexão
+ * derrubada no caminho não deve custar o escudo) e, por fim, a CDN pública do
+ * provedor direto pelo navegador (em rede corporativa às vezes o servidor não
+ * alcança a CDN e o navegador sim; onde a CDN é bloqueada, cai na sigla).
  */
 export function imageSources(src: string | null): string[] {
   if (!src) return [];
   const m = LOCAL_MEDIA.exec(src);
-  return m ? [src, `https://media.api-sports.io/football/${m[1]}/${m[2]}.png`] : [src];
+  return m
+    ? [src, `${src}${RETRY}`, `https://media.api-sports.io/football/${m[1]}/${m[2]}.png`]
+    : [src];
 }
 
 /**
@@ -40,11 +44,13 @@ export function MediaImage({
   }, [src]);
 
   // Endereço que nem responde nem falha (rede travada): desiste em alguns segundos.
+  // Repetir no mesmo servidor travado não adianta: pula a segunda tentativa.
+  const skipRetry = !!sources[index + 1]?.endsWith(RETRY);
   useEffect(() => {
     if (loaded || index >= sources.length) return;
-    const t = window.setTimeout(() => setIndex((i) => i + 1), 6000);
+    const t = window.setTimeout(() => setIndex((i) => i + (skipRetry ? 2 : 1)), 6000);
     return () => window.clearTimeout(t);
-  }, [index, loaded, sources.length]);
+  }, [index, loaded, sources.length, skipRetry]);
 
   if (index >= sources.length) return <>{fallback}</>;
 

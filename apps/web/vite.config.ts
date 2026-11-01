@@ -1,5 +1,12 @@
+import { Agent } from 'node:http';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+// Conexão nova por requisição no proxy de desenvolvimento. Com o agente padrão do
+// Node (keep-alive desde o Node 19), o http-proxy às vezes reaproveitava uma conexão
+// já fechada: cerca de 1 em 10 imagens travava ou levava ECONNRESET, e o escudo
+// caía na CDN (bloqueada em algumas redes) e depois na sigla.
+const apiAgent = new Agent({ keepAlive: false });
 
 export default defineConfig({
   plugins: [react()],
@@ -30,7 +37,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:3333',
+      '/api': { target: 'http://localhost:3333', agent: apiAgent },
       '/socket.io': { target: 'http://localhost:3333', ws: true },
     },
   },
