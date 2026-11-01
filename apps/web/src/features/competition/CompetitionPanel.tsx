@@ -120,7 +120,7 @@ export function CompetitionPanel({ id, onClose }: { id: number; onClose: () => v
       label={c.name}
     >
       <div className="mb-5 flex items-center gap-3">
-        <Logo src={c.logoUrl} fallback={acronym(c.name)} size={48} />
+        <Logo src={c.logoUrl} fallback={acronym(c.name)} size={48} priority />
         <h2 className="text-[26px] font-semibold leading-tight text-ink wdth-semi">{c.name}</h2>
       </div>
 

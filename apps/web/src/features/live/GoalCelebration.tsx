@@ -72,7 +72,7 @@ export function GoalCelebration() {
           style={{ background: stripe }}
           aria-hidden
         />
-        <ClubCrest club={team} size={44} />
+        <ClubCrest club={team} size={44} priority />
         <span className="min-w-0 flex-1">
           <span
             className={`block text-[20px] font-bold leading-tight wdth-semi ${goal ? 'text-ink' : 'text-pin'}`}

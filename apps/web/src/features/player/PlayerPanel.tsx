@@ -69,6 +69,7 @@ export function PlayerPhoto({
       src={src}
       size={64}
       rounded
+      priority
       className="bg-wash ring-1 ring-line"
       fallback={<Shirt club={club} number={number} />}
     />
@@ -152,7 +153,27 @@ export function PlayerPanel({
         </div>
       </div>
 
+      {p.official.map((o) => (
+        <section
+          key={`${o.competition.id}-${o.season}`}
+          aria-label={`${o.competition.name} ${o.season}`}
+        >
+          <SectionTitle aside={<span translate="no">Fonte: {o.provider}</span>}>
+            {o.competition.name} {o.season}
+          </SectionTitle>
+          <dl className="grid grid-cols-3 gap-2.5">
+            {o.goals !== null && <Stat label="Gols" value={o.goals} />}
+            {o.assists !== null && <Stat label="Assistências" value={o.assists} />}
+            {o.appearances !== null && <Stat label="Jogos" value={o.appearances} />}
+          </dl>
+          <p className="mt-2 text-[12.5px] text-faint">Temporada inteira, números oficiais.</p>
+        </section>
+      ))}
+
       <SectionTitle aside="nas partidas importadas">Números</SectionTitle>
+      <p className="-mt-1 mb-2.5 text-[12.5px] leading-relaxed text-faint">
+        Somados só nas partidas com detalhes importados, não na temporada inteira.
+      </p>
       <dl className="grid grid-cols-2 gap-2.5">
         <Stat
           label="Jogos"

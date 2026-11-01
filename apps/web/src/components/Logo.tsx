@@ -5,10 +5,12 @@ export function Logo({
   src,
   fallback,
   size = 28,
+  priority = false,
 }: {
   src: string | null;
   fallback: string;
   size?: number;
+  priority?: boolean;
 }) {
   const box = (
     <span
@@ -19,7 +21,7 @@ export function Logo({
       {fallback}
     </span>
   );
-  return <MediaImage src={src} size={size} fallback={box} />;
+  return <MediaImage src={src} size={size} priority={priority} fallback={box} />;
 }
 
 /** "Brasileirão Série A" → "BSA". */

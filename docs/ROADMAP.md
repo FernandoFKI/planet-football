@@ -223,6 +223,8 @@ Custo: 1 chamada de times + 1 de partidas (0 se a Fase 0 já salvou) + detalhes.
 - [x] Estádio com torcida, bancos e telão
 - [x] Acessibilidade verificada no CI (axe-core em 14 telas)
 - [x] `CLAUDE.md` e comandos para o Claude Code
+- [x] Escudos leves: WebP 32/64/128 gerados no servidor, srcset, prioridade no topo e pré-carregamento das listas
+- [x] Artilharia e assistências oficiais da API-Football (`season_leaders`, `import:leaders`), com descarte de registros duplicados do provedor
 
 ---
 

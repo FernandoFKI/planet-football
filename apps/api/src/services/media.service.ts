@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { request } from 'node:https';
 import type { LookupFunction } from 'node:net';
 import { join } from 'node:path';
+import sharp from 'sharp';
 
 const CACHE_DIR = join(process.cwd(), '.cache', 'media');
 // Aceita os antigos media-1..3 só para reconhecer URLs já gravadas no banco.
@@ -267,6 +268,62 @@ export async function getMedia(kind: MediaKind, id: string): Promise<Buffer | nu
 /** Já está no disco? (usado pelo prefetch para pular o que existe) */
 export const isCached = (kind: MediaKind, id: string) =>
   existsSync(join(CACHE_DIR, kind, `${id}.png`));
+
+/**
+ * Lados (px) das versões pequenas em WebP. Lista fechada: a rota não redimensiona
+ * para qualquer tamanho pedido (não vira um redimensionador aberto).
+ */
+export const MEDIA_SIZES = [32, 64, 128] as const;
+export type MediaSize = (typeof MEDIA_SIZES)[number];
+
+const variantFile = (kind: MediaKind, id: string, size: MediaSize) =>
+  join(CACHE_DIR, kind, `${id}@${size}.webp`);
+
+/** Original → quadrado `size`×`size` em WebP, sem cortar (sobra transparente). */
+export async function toWebp(original: Buffer, size: MediaSize): Promise<Buffer> {
+  return sharp(original)
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .webp({ quality: 82, alphaQuality: 90, effort: 4 })
+    .toBuffer();
+}
+
+const variantsInFlight = new Map<string, Promise<Buffer | null>>();
+
+/**
+ * Versão pequena (WebP) do cache, ou gerada agora a partir do original e gravada
+ * em `.cache/media/<kind>/<id>@<size>.webp`. `null` se nem o original existir;
+ * se o original não puder ser convertido, devolve `null` também (a rota serve o PNG).
+ */
+export async function getMediaVariant(
+  kind: MediaKind,
+  id: string,
+  size: MediaSize,
+): Promise<Buffer | null> {
+  const file = variantFile(kind, id, size);
+  if (existsSync(file)) return readFileSync(file);
+  const key = `${kind}/${id}@${size}`;
+  if (!variantsInFlight.has(key)) {
+    const job = (async () => {
+      try {
+        const original = await getMedia(kind, id);
+        if (!original) return null;
+        const webp = await toWebp(original, size).catch(() => null);
+        if (webp) {
+          mkdirSync(join(CACHE_DIR, kind), { recursive: true });
+          writeFileSync(file, webp);
+        }
+        return webp;
+      } finally {
+        variantsInFlight.delete(key);
+      }
+    })();
+    variantsInFlight.set(key, job);
+  }
+  return variantsInFlight.get(key)!;
+}
+
+export const isVariantCached = (kind: MediaKind, id: string, size: MediaSize) =>
+  existsSync(variantFile(kind, id, size));
 
 /** Só para testes. */
 export function resetMediaFailures() {

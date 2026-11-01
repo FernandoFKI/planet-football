@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { LeaderRowDTO } from '@pf/shared';
 import { playerPath } from '../../app/routes';
 import { ClubCrest } from '../../components/ClubCrest';
+import { usePreloadImages } from '../../components/MediaImage';
 import { SectionTitle } from '../../components/Panel';
 import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
@@ -12,8 +13,21 @@ export function ranks(values: number[]) {
   return values.map((v, i) => values.indexOf(v) + 1 || i + 1);
 }
 
-function LeaderList({ rows, unit }: { rows: LeaderRowDTO[]; unit: [string, string] }) {
+function LeaderList({
+  rows,
+  unit,
+  priority = false,
+}: {
+  rows: LeaderRowDTO[];
+  unit: [string, string];
+  /** Lista do topo da aba: os primeiros escudos não esperam a rolagem. */
+  priority?: boolean;
+}) {
   const pos = ranks(rows.map((r) => r.value));
+  usePreloadImages(
+    rows.map((r) => r.club?.logoUrl),
+    26,
+  );
   return (
     <ol className="divide-y divide-line">
       {rows.map((r, i) => (
@@ -22,7 +36,7 @@ function LeaderList({ rows, unit }: { rows: LeaderRowDTO[]; unit: [string, strin
             {pos[i] === pos[i - 1] ? '' : pos[i]}
           </span>
           {r.club ? (
-            <ClubCrest club={r.club} size={26} />
+            <ClubCrest club={r.club} size={26} priority={priority && i < 5} />
           ) : (
             <span className="h-[26px] w-[26px] rounded-full bg-wash" aria-hidden />
           )}
@@ -55,12 +69,16 @@ function LeaderList({ rows, unit }: { rows: LeaderRowDTO[]; unit: [string, strin
   );
 }
 
-/** Artilharia e assistências da temporada, a partir dos lances importados. */
+/**
+ * Artilharia e assistências da temporada: a lista oficial do provedor quando
+ * importada; senão, contadas pelos lances das partidas com detalhes.
+ */
 export function Leaders({ id, season }: { id: number; season: string }) {
   const data = useApi(`leaders:${id}:${season}`, (s) => api.leaders(id, season, s));
   if (data.status === 'error') return <ErrorBox error={data.error} />;
   if (!data.data) return <Loading />;
-  const { scorers, assists } = data.data;
+  const { scorers, assists, source, provider, matchesWithEvents } = data.data;
+  const official = source === 'official';
   if (!scorers.length && !assists.length) {
     return (
       <Empty>
@@ -71,9 +89,16 @@ export function Leaders({ id, season }: { id: number; season: string }) {
   }
   return (
     <div>
+      {!official && (
+        <p className="mb-3 rounded-xl bg-wash px-3.5 py-2.5 text-[13px] leading-relaxed text-muted">
+          Contados só nas {matchesWithEvents ?? 0}{' '}
+          {matchesWithEvents === 1 ? 'partida' : 'partidas'} com detalhes importados: os números da
+          temporada inteira são maiores.
+        </p>
+      )}
       <SectionTitle aside="gols">Artilharia</SectionTitle>
       {scorers.length ? (
-        <LeaderList rows={scorers} unit={['gol', 'gols']} />
+        <LeaderList rows={scorers} unit={['gol', 'gols']} priority />
       ) : (
         <Empty>Sem gols.</Empty>
       )}
@@ -84,8 +109,13 @@ export function Leaders({ id, season }: { id: number; season: string }) {
         <Empty>Sem assistências registradas.</Empty>
       )}
       <p className="mt-4 text-[12.5px] leading-relaxed text-faint">
-        Contados só nas partidas com detalhes importados; gols contra e lances anulados ficam de
-        fora.
+        {official ? (
+          <>
+            Temporada inteira. Fonte: <span translate="no">{provider ?? 'provedor'}</span>.
+          </>
+        ) : (
+          'Gols contra e lances anulados ficam de fora.'
+        )}
       </p>
     </div>
   );

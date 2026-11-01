@@ -4,11 +4,21 @@ import { initials } from '../utils/format';
 import { MediaImage } from './MediaImage';
 
 /** Escudo do clube; sem logo (ou se nenhum endereço responder), um botão nas cores do clube. */
-export function ClubCrest({ club, size = 28 }: { club: ClubSummaryDTO; size?: number }) {
+export function ClubCrest({
+  club,
+  size = 28,
+  priority = false,
+}: {
+  club: ClubSummaryDTO;
+  size?: number;
+  /** Visível logo de cara (placar, topo da lista): não espera a rolagem. */
+  priority?: boolean;
+}) {
   return (
     <MediaImage
       src={club.logoUrl}
       size={size}
+      priority={priority}
       fallback={<CrestFallback club={club} size={size} />}
     />
   );

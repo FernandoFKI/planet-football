@@ -3,12 +3,14 @@ import type { ClubSummaryDTO, LeaderRowDTO, PlayerSummaryDTO } from '@pf/shared'
 import type { Db } from '../db/client';
 import {
   clubs,
+  competitions,
   countries,
   lineupPlayers,
   lineups,
   matchEvents,
   matches,
   players,
+  seasonLeaders,
   seasons,
 } from '../db/schema';
 import type { AppearanceRow, PlayerEventRow } from '../services/playerStats';
@@ -256,4 +258,90 @@ export async function clubSquadRows(db: Db, clubId: number) {
       ),
     );
   return { season: latest.season, lineups: lineupRows, events };
+}
+
+/** Nome do provedor para citar a fonte na tela. */
+export const PROVIDER_LABEL: Record<string, string> = { 'api-football': 'API-Football' };
+
+/** Lista oficial (season_leaders) da temporada; vazia se ainda não foi importada. */
+export async function officialLeaders(db: Db, seasonId: number, limit = 10) {
+  const rows = await db
+    .select({
+      kind: seasonLeaders.kind,
+      position: seasonLeaders.position,
+      playerId: seasonLeaders.playerId,
+      name: players.name,
+      clubId: seasonLeaders.clubId,
+      goals: seasonLeaders.goals,
+      penalties: seasonLeaders.penalties,
+      assists: seasonLeaders.assists,
+      appearances: seasonLeaders.appearances,
+      source: seasonLeaders.source,
+    })
+    .from(seasonLeaders)
+    .innerJoin(players, eq(players.id, seasonLeaders.playerId))
+    .where(eq(seasonLeaders.seasonId, seasonId))
+    .orderBy(seasonLeaders.kind, seasonLeaders.position);
+  const clubOf = await clubsById(db, [
+    ...new Set(rows.map((r) => r.clubId).filter((c): c is number => !!c)),
+  ]);
+  const toRow = (r: (typeof rows)[number], value: number, penalties?: number): LeaderRowDTO => ({
+    player: { id: r.playerId, name: r.name },
+    club: r.clubId ? (clubOf.get(r.clubId) ?? null) : null,
+    value,
+    ...(penalties === undefined ? {} : { penalties }),
+    appearances: r.appearances,
+  });
+  return {
+    provider: rows[0] ? (PROVIDER_LABEL[rows[0].source] ?? rows[0].source) : null,
+    scorers: rows
+      .filter((r) => r.kind === 'SCORERS')
+      .slice(0, limit)
+      .map((r) => toRow(r, r.goals, r.penalties)),
+    assists: rows
+      .filter((r) => r.kind === 'ASSISTS')
+      .slice(0, limit)
+      .map((r) => toRow(r, r.assists)),
+  };
+}
+
+/** Partidas da temporada que têm lances importados (base do cálculo pelos lances). */
+export async function countMatchesWithEvents(db: Db, competitionId: number, seasonId: number) {
+  const [row] = await db
+    .select({ n: sql<number>`count(distinct ${matchEvents.matchId})`.mapWith(Number) })
+    .from(matchEvents)
+    .innerJoin(matches, eq(matches.id, matchEvents.matchId))
+    .where(and(eq(matches.competitionId, competitionId), eq(matches.seasonId, seasonId)));
+  return row?.n ?? 0;
+}
+
+/** Temporadas em que o jogador aparece na lista oficial (gols e assistências da temporada). */
+export async function officialSeasonsOfPlayer(db: Db, playerId: number) {
+  const rows = await db
+    .select({
+      seasonId: seasonLeaders.seasonId,
+      season: seasons.name,
+      competitionId: competitions.id,
+      competition: competitions.name,
+      goals: seasonLeaders.goals,
+      assists: seasonLeaders.assists,
+      appearances: seasonLeaders.appearances,
+      source: seasonLeaders.source,
+    })
+    .from(seasonLeaders)
+    .innerJoin(seasons, eq(seasons.id, seasonLeaders.seasonId))
+    .innerJoin(competitions, eq(competitions.id, seasons.competitionId))
+    .where(eq(seasonLeaders.playerId, playerId))
+    .orderBy(desc(seasons.name));
+  // artilharia e assistências trazem os mesmos números do jogador: uma linha por temporada
+  const bySeason = new Map<number, (typeof rows)[number]>();
+  for (const r of rows) if (!bySeason.has(r.seasonId)) bySeason.set(r.seasonId, r);
+  return [...bySeason.values()].map((r) => ({
+    competition: { id: r.competitionId, name: r.competition },
+    season: r.season,
+    provider: PROVIDER_LABEL[r.source] ?? r.source,
+    goals: r.goals,
+    assists: r.assists,
+    appearances: r.appearances,
+  }));
 }

@@ -24,7 +24,7 @@ function Side({ club }: { club: ClubSummaryDTO }) {
       to={clubPath(club.id)}
       className="flex min-w-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-75"
     >
-      <ClubCrest club={club} size={54} />
+      <ClubCrest club={club} size={54} priority />
       <span className="w-full truncate text-[15px] font-semibold text-ink wdth-semi">
         {club.shortName ?? club.name}
       </span>

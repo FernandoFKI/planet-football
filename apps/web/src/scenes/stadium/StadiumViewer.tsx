@@ -231,7 +231,7 @@ export function StadiumViewer({ stadium, onBack }: StadiumViewerProps) {
                 >
                   {home && (
                     <span className="inline-flex items-center gap-1.5">
-                      <ClubCrest club={home} size={18} />
+                      <ClubCrest club={home} size={18} priority />
                       {home.shortName ?? home.name}
                     </span>
                   )}

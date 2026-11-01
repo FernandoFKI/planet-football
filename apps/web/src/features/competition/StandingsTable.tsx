@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { FormResult, StandingsDTO, StandingZone } from '@pf/shared';
 import { clubPath } from '../../app/routes';
 import { ClubCrest } from '../../components/ClubCrest';
+import { usePreloadImages } from '../../components/MediaImage';
 import { useFavorites } from '../favorites/favorites';
 
 const ZONE_COLOR: Record<StandingZone, string> = {
@@ -11,6 +12,10 @@ const ZONE_COLOR: Record<StandingZone, string> = {
   RELEGATION: '#D2452F',
 };
 
+const CREST = 22;
+/** Linhas que aparecem sem rolar: escudo sem loading="lazy". */
+const TOP_ROWS = 10;
+
 const FORM: Record<FormResult, { label: string; cls: string }> = {
   W: { label: 'V', cls: 'bg-[#DDEFE2] text-[#24704A]' },
   D: { label: 'E', cls: 'bg-wash text-muted' },
@@ -19,6 +24,10 @@ const FORM: Record<FormResult, { label: string; cls: string }> = {
 
 export function StandingsTable({ data }: { data: StandingsDTO }) {
   const { ids } = useFavorites();
+  usePreloadImages(
+    data.rows.map((r) => r.club.logoUrl),
+    CREST,
+  );
   return (
     <div>
       <div className="-mx-5 overflow-x-auto sm:-mx-6">
@@ -42,7 +51,7 @@ export function StandingsTable({ data }: { data: StandingsDTO }) {
             </tr>
           </thead>
           <tbody>
-            {data.rows.map((r) => (
+            {data.rows.map((r, i) => (
               <tr
                 key={r.club.id}
                 className={`border-b border-line/70 transition-colors last:border-0 hover:bg-wash ${
@@ -64,7 +73,7 @@ export function StandingsTable({ data }: { data: StandingsDTO }) {
                     to={clubPath(r.club.id)}
                     className="flex min-w-0 items-center gap-2.5 text-ink hover:underline"
                   >
-                    <ClubCrest club={r.club} size={22} />
+                    <ClubCrest club={r.club} size={CREST} priority={i < TOP_ROWS} />
                     <span className="block max-w-[8rem] truncate">
                       {r.club.shortName ?? r.club.name}
                     </span>

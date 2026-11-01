@@ -249,6 +249,42 @@ export const players = mysqlTable(
   ],
 );
 
+/** Lista de líderes da temporada vinda do provedor (artilharia, assistências). */
+export const LEADER_KIND = ['SCORERS', 'ASSISTS'] as const;
+
+/**
+ * Artilharia e assistências oficiais por competição e temporada (API-Football
+ * /players/topscorers e /players/topassists). Cada importação substitui a lista
+ * daquela temporada e tipo. `position` é a ordem da lista (1 = líder).
+ */
+export const seasonLeaders = mysqlTable(
+  'season_leaders',
+  {
+    id: id(),
+    seasonId: fk('season_id')
+      .notNull()
+      .references(() => seasons.id),
+    kind: mysqlEnum('kind', LEADER_KIND).notNull(),
+    position: tinyint('position', { unsigned: true }).notNull(),
+    playerId: fk('player_id')
+      .notNull()
+      .references(() => players.id),
+    clubId: fk('club_id').references(() => clubs.id),
+    goals: int('goals', { unsigned: true }).notNull().default(0),
+    penalties: int('penalties', { unsigned: true }).notNull().default(0),
+    assists: int('assists', { unsigned: true }).notNull().default(0),
+    appearances: int('appearances', { unsigned: true }),
+    /** De onde veio a lista (ex.: api-football). */
+    source: varchar('source', { length: 32 }).notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('season_leaders_uq').on(t.seasonId, t.kind, t.playerId),
+    index('season_leaders_order_idx').on(t.seasonId, t.kind, t.position),
+    index('season_leaders_player_idx').on(t.playerId),
+  ],
+);
+
 // ─────────────── futebol — partidas ───────────────
 
 export const matches = mysqlTable(

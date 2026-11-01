@@ -11,7 +11,8 @@
  *                    chamada (cota de 100/dia). Use "all" para todas.
  *   --refresh        ignora as respostas já salvas e chama a API de novo
  *
- * Custo típico: 1 chamada de times + 1 de partidas + detalhes (ver acima).
+ * Custo típico: 1 chamada de times + 1 de partidas + detalhes (ver acima) + 2 da
+ * artilharia e assistências oficiais (import:leaders).
  * Rodar de novo continua de onde parou: só busca partidas ainda sem detalhes.
  */
 import { join } from 'node:path';
@@ -21,6 +22,7 @@ import { closeDb, getDb } from '../src/db/client';
 import * as t from '../src/db/schema';
 import { ApiFootballClient } from '../src/integrations/providers/api-football/client';
 import { ApiFootballProvider } from '../src/integrations/providers/api-football/provider';
+import { importLeaders } from '../src/ingestion/leaders';
 import { IngestionWriter } from '../src/ingestion/writer';
 import { prefetchMedia } from '../src/services/mediaPrefetch';
 
@@ -102,6 +104,12 @@ async function main() {
       else warnings.push(`partida ${r.externalId}: ${r.reason}`);
     }
   }
+
+  // Artilharia e assistências oficiais (2 chamadas; do cache quando já buscadas)
+  console.log('\n  Artilharia e assistências oficiais…');
+  await importLeaders(db, client, league, season).catch((e) =>
+    warnings.push(`líderes: ${e instanceof Error ? e.message : e}`),
+  );
 
   // Escudos e logos para o cache local: não gastam cota da API (CDN pública).
   console.log('\n  Baixando escudos e logos…');

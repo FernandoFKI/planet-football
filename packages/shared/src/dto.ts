@@ -289,9 +289,12 @@ export interface PlayerDTO {
   photoUrl: string | null;
   /** Clubes pelos quais aparece nas partidas importadas, do mais recente ao mais antigo. */
   clubs: ClubSummaryDTO[];
+  /** Somados só nas partidas importadas com detalhes (não é a temporada inteira). */
   totals: PlayerTotalsDTO;
   /** Partidas importadas em que participou, da mais recente para a mais antiga. */
   matches: PlayerMatchDTO[];
+  /** Números oficiais da temporada, quando o jogador está na lista do provedor. */
+  official: PlayerOfficialSeasonDTO[];
 }
 
 export interface PlayerSummaryDTO {
@@ -306,12 +309,35 @@ export interface LeaderRowDTO {
   value: number;
   /** Só na artilharia: quantos foram de pênalti. */
   penalties?: number;
+  /** Jogos na temporada (só na lista oficial). */
+  appearances?: number | null;
 }
+
+/**
+ * De onde vêm os números: `official` = lista do provedor (ex.: API-Football);
+ * `events` = contados pelos lances das partidas com detalhes importados.
+ */
+export type LeadersSource = 'official' | 'events';
 
 export interface CompetitionLeadersDTO {
   season: string;
+  source: LeadersSource;
+  /** Nome do provedor da lista oficial, para citar a fonte ("API-Football"). */
+  provider: string | null;
+  /** Em `events`: quantas partidas da temporada têm lances importados. */
+  matchesWithEvents: number | null;
   scorers: LeaderRowDTO[];
   assists: LeaderRowDTO[];
+}
+
+/** Números oficiais do jogador numa temporada (artilharia/assistências do provedor). */
+export interface PlayerOfficialSeasonDTO {
+  competition: { id: number; name: string };
+  season: string;
+  provider: string;
+  goals: number | null;
+  assists: number | null;
+  appearances: number | null;
 }
 
 export interface SquadPlayerDTO {

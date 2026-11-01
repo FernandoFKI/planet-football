@@ -2,7 +2,15 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client';
 import { AppError, parse } from '../http/errors';
-import { CONTENT_TYPE, getMedia, MEDIA_KINDS, sniffImage } from '../services/media.service';
+import {
+  CONTENT_TYPE,
+  getMedia,
+  getMediaVariant,
+  MEDIA_KINDS,
+  MEDIA_SIZES,
+  sniffImage,
+  type MediaSize,
+} from '../services/media.service';
 import * as svc from '../services/football.service';
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
@@ -145,12 +153,29 @@ export const media = async (req: Request, res: Response) => {
     }),
     req.params,
   );
-  const image = await getMedia(kind, file.replace('.png', ''));
+  // ?s=32|64|128: versão pequena em WebP; sem ?s, o original.
+  const { s: size } = parse(
+    z.object({
+      s: z.coerce
+        .number()
+        .refine((n): n is MediaSize => (MEDIA_SIZES as readonly number[]).includes(n), {
+          message: `tamanho inválido (use ${MEDIA_SIZES.join(', ')})`,
+        })
+        .optional(),
+    }),
+    { s: req.query.s },
+  );
+  const id = file.replace('.png', '');
+  const image = size
+    ? ((await getMediaVariant(kind, id, size)) ?? (await getMedia(kind, id)))
+    : await getMedia(kind, id);
   if (!image) {
     // sem cache longo na falha: quando a CDN voltar, o escudo aparece
     res.set('Cache-Control', 'no-store');
     throw new AppError(404, 'NOT_FOUND', 'Imagem indisponível.');
   }
+  // Mesmo cache longo para o original e para os WebP; o ETag do Express (res.send)
+  // responde 304 a quem revalidar.
   res
     .set('Cache-Control', 'public, max-age=604800, immutable')
     .set('X-Content-Type-Options', 'nosniff')

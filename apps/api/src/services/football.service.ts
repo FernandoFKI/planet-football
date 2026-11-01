@@ -146,7 +146,16 @@ export async function getCompetitionLeaders(
 ): Promise<CompetitionLeadersDTO> {
   const chosen = await seasonOrCurrent(db, id, season);
   const sid = (await competitionsRepo.seasonId(db, id, chosen))!;
-  return { season: chosen, ...(await playersRepo.competitionLeaders(db, id, sid)) };
+  // Lista oficial do provedor quando importada (import:leaders); senão, contada pelos lances.
+  const official = await playersRepo.officialLeaders(db, sid);
+  if (official.scorers.length || official.assists.length) {
+    return { season: chosen, source: 'official', matchesWithEvents: null, ...official };
+  }
+  const [counted, matchesWithEvents] = await Promise.all([
+    playersRepo.competitionLeaders(db, id, sid),
+    playersRepo.countMatchesWithEvents(db, id, sid),
+  ]);
+  return { season: chosen, source: 'events', provider: null, matchesWithEvents, ...counted };
 }
 
 export async function listCompetitionMatches(db: Db, id: number, season?: string, round?: string) {
@@ -247,7 +256,10 @@ export async function getPlayer(db: Db, id: number): Promise<PlayerDTO> {
   const clubIds = [
     ...new Set(summaries.map((m) => lineOf.get(m.id)?.clubId).filter((c): c is number => !!c)),
   ];
-  const clubOf = await playersRepo.clubsById(db, clubIds);
+  const [clubOf, official] = await Promise.all([
+    playersRepo.clubsById(db, clubIds),
+    playersRepo.officialSeasonsOfPlayer(db, id),
+  ]);
   return {
     id: row.p.id,
     name: row.p.name,
@@ -269,6 +281,7 @@ export async function getPlayer(db: Db, id: number): Promise<PlayerDTO> {
         redCards: l.redCards,
       };
     }),
+    official,
   };
 }
 

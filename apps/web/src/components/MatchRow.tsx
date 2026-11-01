@@ -3,6 +3,11 @@ import type { MatchSummaryDTO } from '@pf/shared';
 import { matchPath } from '../app/routes';
 import { formatKickoff, formatMinute, isLive } from '../utils/format';
 import { ClubCrest } from './ClubCrest';
+import { usePreloadImages } from './MediaImage';
+
+const CREST = 24;
+/** Partidas no topo da lista, visíveis sem rolar. */
+const TOP_ROWS = 4;
 
 /**
  * Linha de partida para listas. Sem caixa própria: as linhas se separam por
@@ -12,11 +17,14 @@ export function MatchRow({
   match,
   showMeta = true,
   timeOnly = false,
+  priority = false,
 }: {
   match: MatchSummaryDTO;
   showMeta?: boolean;
   /** Lista de um dia só (agenda): mostra o horário em vez da data. */
   timeOnly?: boolean;
+  /** Visível logo de cara: escudos sem loading="lazy". */
+  priority?: boolean;
 }) {
   const { date, time } = formatKickoff(match.scheduledAtUtc);
   const live = isLive(match.status);
@@ -49,7 +57,7 @@ export function MatchRow({
       )}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <span className="flex min-w-0 items-center gap-2.5">
-          <ClubCrest club={match.home} size={24} />
+          <ClubCrest club={match.home} size={CREST} priority={priority} />
           <span
             className={`truncate text-[15px] ${homeWon ? 'font-semibold text-ink' : 'text-ink/85'}`}
           >
@@ -69,7 +77,7 @@ export function MatchRow({
           >
             {match.away.shortName ?? match.away.name}
           </span>
-          <ClubCrest club={match.away} size={24} />
+          <ClubCrest club={match.away} size={CREST} priority={priority} />
         </span>
       </div>
     </Link>
@@ -86,11 +94,15 @@ export function MatchList({
   showMeta?: boolean;
   timeOnly?: boolean;
 }) {
+  usePreloadImages(
+    matches.flatMap((m) => [m.home.logoUrl, m.away.logoUrl]),
+    CREST,
+  );
   return (
     <ul className="divide-y divide-line">
-      {matches.map((m) => (
+      {matches.map((m, i) => (
         <li key={m.id}>
-          <MatchRow match={m} showMeta={showMeta} timeOnly={timeOnly} />
+          <MatchRow match={m} showMeta={showMeta} timeOnly={timeOnly} priority={i < TOP_ROWS} />
         </li>
       ))}
     </ul>

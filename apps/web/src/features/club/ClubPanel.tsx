@@ -53,7 +53,7 @@ export function ClubPanel({
       label={`Clube ${club.name}`}
     >
       <div className="mb-1 flex items-center gap-4">
-        <ClubCrest club={club} size={60} />
+        <ClubCrest club={club} size={60} priority />
         <div className="min-w-0">
           <h2 className="text-[26px] font-semibold leading-tight text-ink wdth-semi">
             {club.name}

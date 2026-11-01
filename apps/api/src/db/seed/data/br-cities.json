@@ -1,30 +1,186 @@
 [
- { "region": "AC", "name": "Rio Branco", "lat": -9.9747, "lng": -67.81, "timezone": "America/Rio_Branco" },
- { "region": "AL", "name": "Maceió", "lat": -9.6658, "lng": -35.7353, "timezone": "America/Maceio" },
- { "region": "AP", "name": "Macapá", "lat": 0.0349, "lng": -51.0694, "timezone": "America/Belem" },
- { "region": "AM", "name": "Manaus", "lat": -3.119, "lng": -60.0217, "timezone": "America/Manaus" },
- { "region": "BA", "name": "Salvador", "lat": -12.9714, "lng": -38.5014, "timezone": "America/Bahia" },
- { "region": "CE", "name": "Fortaleza", "lat": -3.7319, "lng": -38.5267, "timezone": "America/Fortaleza" },
- { "region": "DF", "name": "Brasília", "lat": -15.7939, "lng": -47.8828, "timezone": "America/Sao_Paulo" },
- { "region": "ES", "name": "Vitória", "lat": -20.3155, "lng": -40.3128, "timezone": "America/Sao_Paulo" },
- { "region": "GO", "name": "Goiânia", "lat": -16.6869, "lng": -49.2648, "timezone": "America/Sao_Paulo" },
- { "region": "MA", "name": "São Luís", "lat": -2.5307, "lng": -44.3068, "timezone": "America/Fortaleza" },
- { "region": "MT", "name": "Cuiabá", "lat": -15.6014, "lng": -56.0979, "timezone": "America/Cuiaba" },
- { "region": "MS", "name": "Campo Grande", "lat": -20.4697, "lng": -54.6201, "timezone": "America/Campo_Grande" },
- { "region": "MG", "name": "Belo Horizonte", "lat": -19.9167, "lng": -43.9345, "timezone": "America/Sao_Paulo" },
- { "region": "PA", "name": "Belém", "lat": -1.4558, "lng": -48.4902, "timezone": "America/Belem" },
- { "region": "PB", "name": "João Pessoa", "lat": -7.1195, "lng": -34.845, "timezone": "America/Fortaleza" },
- { "region": "PR", "name": "Curitiba", "lat": -25.4284, "lng": -49.2733, "timezone": "America/Sao_Paulo" },
- { "region": "PE", "name": "Recife", "lat": -8.0476, "lng": -34.877, "timezone": "America/Recife" },
- { "region": "PI", "name": "Teresina", "lat": -5.092, "lng": -42.8038, "timezone": "America/Fortaleza" },
- { "region": "RJ", "name": "Rio de Janeiro", "lat": -22.9068, "lng": -43.1729, "timezone": "America/Sao_Paulo" },
- { "region": "RN", "name": "Natal", "lat": -5.7945, "lng": -35.211, "timezone": "America/Fortaleza" },
- { "region": "RS", "name": "Porto Alegre", "lat": -30.0346, "lng": -51.2177, "timezone": "America/Sao_Paulo" },
- { "region": "RO", "name": "Porto Velho", "lat": -8.7612, "lng": -63.9004, "timezone": "America/Porto_Velho" },
- { "region": "RR", "name": "Boa Vista", "lat": 2.8235, "lng": -60.6758, "timezone": "America/Boa_Vista" },
- { "region": "SC", "name": "Florianópolis", "lat": -27.5954, "lng": -48.548, "timezone": "America/Sao_Paulo" },
- { "region": "SP", "name": "São Paulo", "lat": -23.5505, "lng": -46.6333, "timezone": "America/Sao_Paulo" },
- { "region": "SP", "name": "Santos", "lat": -23.9608, "lng": -46.3336, "timezone": "America/Sao_Paulo" },
- { "region": "SE", "name": "Aracaju", "lat": -10.9472, "lng": -37.0731, "timezone": "America/Maceio" },
- { "region": "TO", "name": "Palmas", "lat": -10.184, "lng": -48.3336, "timezone": "America/Araguaina" }
+  {
+    "region": "AC",
+    "name": "Rio Branco",
+    "lat": -9.9747,
+    "lng": -67.81,
+    "timezone": "America/Rio_Branco"
+  },
+  {
+    "region": "AL",
+    "name": "Maceió",
+    "lat": -9.6658,
+    "lng": -35.7353,
+    "timezone": "America/Maceio"
+  },
+  { "region": "AP", "name": "Macapá", "lat": 0.0349, "lng": -51.0694, "timezone": "America/Belem" },
+  {
+    "region": "AM",
+    "name": "Manaus",
+    "lat": -3.119,
+    "lng": -60.0217,
+    "timezone": "America/Manaus"
+  },
+  {
+    "region": "BA",
+    "name": "Salvador",
+    "lat": -12.9714,
+    "lng": -38.5014,
+    "timezone": "America/Bahia"
+  },
+  {
+    "region": "CE",
+    "name": "Fortaleza",
+    "lat": -3.7319,
+    "lng": -38.5267,
+    "timezone": "America/Fortaleza"
+  },
+  {
+    "region": "DF",
+    "name": "Brasília",
+    "lat": -15.7939,
+    "lng": -47.8828,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "ES",
+    "name": "Vitória",
+    "lat": -20.3155,
+    "lng": -40.3128,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "GO",
+    "name": "Goiânia",
+    "lat": -16.6869,
+    "lng": -49.2648,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "MA",
+    "name": "São Luís",
+    "lat": -2.5307,
+    "lng": -44.3068,
+    "timezone": "America/Fortaleza"
+  },
+  {
+    "region": "MT",
+    "name": "Cuiabá",
+    "lat": -15.6014,
+    "lng": -56.0979,
+    "timezone": "America/Cuiaba"
+  },
+  {
+    "region": "MS",
+    "name": "Campo Grande",
+    "lat": -20.4697,
+    "lng": -54.6201,
+    "timezone": "America/Campo_Grande"
+  },
+  {
+    "region": "MG",
+    "name": "Belo Horizonte",
+    "lat": -19.9167,
+    "lng": -43.9345,
+    "timezone": "America/Sao_Paulo"
+  },
+  { "region": "PA", "name": "Belém", "lat": -1.4558, "lng": -48.4902, "timezone": "America/Belem" },
+  {
+    "region": "PB",
+    "name": "João Pessoa",
+    "lat": -7.1195,
+    "lng": -34.845,
+    "timezone": "America/Fortaleza"
+  },
+  {
+    "region": "PR",
+    "name": "Curitiba",
+    "lat": -25.4284,
+    "lng": -49.2733,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "PE",
+    "name": "Recife",
+    "lat": -8.0476,
+    "lng": -34.877,
+    "timezone": "America/Recife"
+  },
+  {
+    "region": "PI",
+    "name": "Teresina",
+    "lat": -5.092,
+    "lng": -42.8038,
+    "timezone": "America/Fortaleza"
+  },
+  {
+    "region": "RJ",
+    "name": "Rio de Janeiro",
+    "lat": -22.9068,
+    "lng": -43.1729,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "RN",
+    "name": "Natal",
+    "lat": -5.7945,
+    "lng": -35.211,
+    "timezone": "America/Fortaleza"
+  },
+  {
+    "region": "RS",
+    "name": "Porto Alegre",
+    "lat": -30.0346,
+    "lng": -51.2177,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "RO",
+    "name": "Porto Velho",
+    "lat": -8.7612,
+    "lng": -63.9004,
+    "timezone": "America/Porto_Velho"
+  },
+  {
+    "region": "RR",
+    "name": "Boa Vista",
+    "lat": 2.8235,
+    "lng": -60.6758,
+    "timezone": "America/Boa_Vista"
+  },
+  {
+    "region": "SC",
+    "name": "Florianópolis",
+    "lat": -27.5954,
+    "lng": -48.548,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "SP",
+    "name": "São Paulo",
+    "lat": -23.5505,
+    "lng": -46.6333,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "SP",
+    "name": "Santos",
+    "lat": -23.9608,
+    "lng": -46.3336,
+    "timezone": "America/Sao_Paulo"
+  },
+  {
+    "region": "SE",
+    "name": "Aracaju",
+    "lat": -10.9472,
+    "lng": -37.0731,
+    "timezone": "America/Maceio"
+  },
+  {
+    "region": "TO",
+    "name": "Palmas",
+    "lat": -10.184,
+    "lng": -48.3336,
+    "timezone": "America/Araguaina"
+  }
 ]

@@ -138,7 +138,27 @@ País e fuso vêm da cidade (sem duplicação).
 | position               | ENUM(`GK`,`DF`,`MF`,`FW`) NULL |       |
 | photo_url              | VARCHAR(255) NULL              |       |
 
-Jogadores são criados a partir de **escalações e eventos**. A API pode repetir o mesmo jogador com IDs diferentes em outras seções da resposta; essas seções não criam jogadores.
+Jogadores são criados a partir de **escalações e eventos**, e também pela lista oficial de líderes (`season_leaders`). A API pode repetir o mesmo jogador com IDs diferentes em outras seções da resposta; essas seções não criam jogadores.
+
+### season_leaders
+
+| Coluna      | Tipo                      | Notas                              |
+| ----------- | ------------------------- | ---------------------------------- |
+| id          | PK                        |                                    |
+| season_id   | FK → seasons              | competição + temporada             |
+| kind        | ENUM(`SCORERS`,`ASSISTS`) | artilharia ou assistências         |
+| position    | TINYINT                   | ordem da lista (1 = líder)         |
+| player_id   | FK → players              | ligado pelo ID do provedor         |
+| club_id     | FK → clubs NULL           | clube com mais jogos na competição |
+| goals       | INT                       |                                    |
+| penalties   | INT                       | gols de pênalti                    |
+| assists     | INT                       |                                    |
+| appearances | INT NULL                  | jogos na temporada                 |
+| source      | VARCHAR(32)               | provedor (`api-football`)          |
+
+Índices: único (`season_id`, `kind`, `player_id`); (`season_id`, `kind`, `position`); (`player_id`).
+
+Vem de `/players/topscorers` e `/players/topassists` (`npm run import:leaders`, também no fim do `import:season`). Cada importação substitui a lista daquela temporada e tipo. Jogadores com mais jogos do que o clube disputou na temporada são descartados com aviso: a API-Football traz registros duplicados (em 2024, 4 jogadores com 48 a 72 jogos num campeonato de 38 rodadas, com gols em dobro).
 
 ---
 

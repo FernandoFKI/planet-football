@@ -15,8 +15,9 @@ npm run e2e                          # Playwright (precisa de banco com seed): s
 npm run db:migrate -w @pf/api        # aplica migrations (seguro)
 npm run db:seed -w @pf/api           # dados de exemplo (idempotente)
 npm run import:season -w @pf/api -- --season 2024   # importa da API-Football (gasta cota)
+npm run import:leaders -w @pf/api -- --league 71 --season 2024   # artilharia/assistências oficiais (2 chamadas; depois, do cache)
 npm run media:check -w @pf/api       # diagnostica por que os escudos não carregam
-npm run media:prefetch -w @pf/api    # baixa escudos/logos para o cache local
+npm run media:prefetch -w @pf/api    # baixa escudos/logos e gera as versões WebP 32/64/128
 ```
 
 ⚠️ `npm run db:reset -w @pf/api` **apaga o banco inteiro** (inclusive a temporada importada). Nunca rode sem o João pedir. O `apps/api/.env` aponta para o banco real (Clever Cloud, temporada 2024): os testes de integração (`api`, `competition`, `scheduler`, `writer`) esperam só o seed e gravam partidas de teste, então **nunca** rode `npm test` nem `npm run e2e` contra ele. Use `npm run test:unit`; os outros dois só com banco local vazio e quando o João pedir.
