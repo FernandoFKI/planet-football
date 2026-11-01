@@ -305,6 +305,8 @@ export interface PlayerSummaryDTO {
 
 export interface LeaderRowDTO {
   player: PersonRef;
+  /** Foto do jogador (/api/media/players/<id do provedor>.png); null se não houver. */
+  photoUrl: string | null;
   club: ClubSummaryDTO | null;
   value: number;
   /** Só na artilharia: quantos foram de pênalti. */

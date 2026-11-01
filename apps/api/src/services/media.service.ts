@@ -10,7 +10,8 @@
  * - `npm run media:prefetch` baixa tudo de uma vez (a importação já faz isso no fim).
  */
 import { Resolver } from 'node:dns/promises';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { request } from 'node:https';
 import type { LookupFunction } from 'node:net';
 import { join } from 'node:path';
@@ -216,6 +217,16 @@ function describeError(e: unknown) {
   return err.code && !err.message.includes(err.code) ? `${err.message} (${err.code})` : err.message;
 }
 
+/** Arquivo do cache, lido sem travar o servidor; null se ainda não existe. */
+async function readCached(file: string): Promise<Buffer | null> {
+  try {
+    return await readFile(file);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw e;
+  }
+}
+
 const FAILURE_TTL_MS = 10 * 60 * 1000;
 const failures = new Map<string, number>();
 const inFlight = new Map<string, Promise<Buffer | null>>();
@@ -224,7 +235,8 @@ let loggedFailures = 0;
 /** Imagem do cache ou baixada agora; `null` se nenhum host entregou. */
 export async function getMedia(kind: MediaKind, id: string): Promise<Buffer | null> {
   const file = join(CACHE_DIR, kind, `${id}.png`);
-  if (existsSync(file)) return readFileSync(file);
+  const cached = await readCached(file);
+  if (cached) return cached;
 
   const key = `${kind}/${id}`;
   const failedAt = failures.get(key);
@@ -300,7 +312,8 @@ export async function getMediaVariant(
   size: MediaSize,
 ): Promise<Buffer | null> {
   const file = variantFile(kind, id, size);
-  if (existsSync(file)) return readFileSync(file);
+  const cached = await readCached(file);
+  if (cached) return cached;
   const key = `${kind}/${id}@${size}`;
   if (!variantsInFlight.has(key)) {
     const job = (async () => {

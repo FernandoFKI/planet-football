@@ -5,13 +5,15 @@
  *
  * Custo: 2 chamadas da API (topscorers + topassists); rodar de novo usa as
  * respostas salvas em replays/raw/cache. --refresh chama a API outra vez.
- * O import:season já faz isso no fim.
+ * Baixa também as fotos desses jogadores (media:prefetch). O import:season já faz
+ * tudo isso no fim.
  */
 import { join } from 'node:path';
 import { env } from '../src/config/env';
 import { closeDb, getDb } from '../src/db/client';
 import { importLeaders } from '../src/ingestion/leaders';
 import { ApiFootballClient } from '../src/integrations/providers/api-football/client';
+import { prefetchMedia } from '../src/services/mediaPrefetch';
 
 function arg(name: string, fallback: string) {
   const i = process.argv.indexOf(`--${name}`);
@@ -34,7 +36,11 @@ async function main() {
     log: (m) => console.log(m),
   });
   console.log(`\nLíderes da liga ${league}, temporada ${season}\n`);
-  await importLeaders(getDb(), client, league, season);
+  const db = getDb();
+  await importLeaders(db, client, league, season);
+  // Fotos dos líderes (e escudos que faltarem) para o cache local: CDN pública, sem cota.
+  console.log('\n  Baixando fotos dos jogadores da lista…');
+  await prefetchMedia(db);
   console.log(
     `\n  Chamadas usadas: ${client.calls}, restantes hoje: ${client.remainingToday ?? '?'}\n`,
   );

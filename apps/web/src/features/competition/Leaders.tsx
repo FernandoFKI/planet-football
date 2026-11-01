@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { LeaderRowDTO } from '@pf/shared';
 import { playerPath } from '../../app/routes';
 import { ClubCrest } from '../../components/ClubCrest';
-import { usePreloadImages } from '../../components/MediaImage';
+import { MediaImage, usePreloadImages } from '../../components/MediaImage';
 import { SectionTitle } from '../../components/Panel';
 import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
@@ -11,6 +11,39 @@ import { api } from '../../services/api';
 /** Posições com empate: 1, 2, 2, 4... */
 export function ranks(values: number[]) {
   return values.map((v, i) => values.indexOf(v) + 1 || i + 1);
+}
+
+const PHOTO = 32;
+const BADGE = 16;
+
+/**
+ * Foto redonda do jogador com o escudo do clube no canto, como figurinha. Sem
+ * foto (ou se ela não carregar), fica só o escudo do clube, no mesmo tamanho.
+ */
+function LeaderAvatar({ row, priority }: { row: LeaderRowDTO; priority: boolean }) {
+  const crest = row.club ? (
+    <ClubCrest club={row.club} size={PHOTO} priority={priority} />
+  ) : (
+    <span className="h-8 w-8 shrink-0 rounded-full bg-wash" aria-hidden />
+  );
+  if (!row.photoUrl) return crest;
+  return (
+    <MediaImage
+      src={row.photoUrl}
+      size={PHOTO}
+      rounded
+      priority={priority}
+      className="bg-wash ring-1 ring-line"
+      fallback={crest}
+      overlay={
+        row.club && (
+          <span className="absolute -bottom-1 -right-1.5 flex rounded-full bg-card p-px shadow-sm">
+            <ClubCrest club={row.club} size={BADGE} priority={priority} />
+          </span>
+        )
+      }
+    />
+  );
 }
 
 function LeaderList({
@@ -25,8 +58,16 @@ function LeaderList({
 }) {
   const pos = ranks(rows.map((r) => r.value));
   usePreloadImages(
-    rows.map((r) => r.club?.logoUrl),
-    26,
+    rows.map((r) => r.photoUrl),
+    PHOTO,
+  );
+  usePreloadImages(
+    rows.map((r) => (r.photoUrl ? r.club?.logoUrl : null)),
+    BADGE,
+  );
+  usePreloadImages(
+    rows.map((r) => (r.photoUrl ? null : r.club?.logoUrl)),
+    PHOTO,
   );
   return (
     <ol className="divide-y divide-line">
@@ -35,11 +76,7 @@ function LeaderList({
           <span className="w-5 text-right text-[13px] text-muted tabular">
             {pos[i] === pos[i - 1] ? '' : pos[i]}
           </span>
-          {r.club ? (
-            <ClubCrest club={r.club} size={26} priority={priority && i < 5} />
-          ) : (
-            <span className="h-[26px] w-[26px] rounded-full bg-wash" aria-hidden />
-          )}
+          <LeaderAvatar row={r} priority={priority && i < 5} />
           <span className="min-w-0 flex-1">
             <Link
               to={playerPath(r.player.id)}

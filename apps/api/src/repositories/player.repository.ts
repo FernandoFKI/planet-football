@@ -15,6 +15,7 @@ import {
 } from '../db/schema';
 import type { AppearanceRow, PlayerEventRow } from '../services/playerStats';
 import type { SquadEventRow, SquadLineupRow } from '../services/squad';
+import { playerPhotoUrl } from '../services/media.service';
 import { club, clubColumns } from './mappers';
 
 const SCORED = ['GOAL', 'PENALTY_GOAL'] as const;
@@ -145,6 +146,7 @@ function toLeaders(
     .slice(0, limit)
     .map(([id, p]) => ({
       player: { id, name: p.name },
+      photoUrl: null,
       club: p.best.teamId ? (clubOf.get(p.best.teamId) ?? null) : null,
       value: p.value,
       penalties: p.penalties,
@@ -194,7 +196,7 @@ export async function competitionLeaders(
     ...new Set([...goals, ...assists].map((r) => r.teamId).filter((t): t is number => !!t)),
   ];
   const clubOf = await clubsById(db, teamIds);
-  return {
+  return withPhotos(db, {
     scorers: toLeaders(
       goals as {
         playerId: number;
@@ -210,8 +212,31 @@ export async function competitionLeaders(
       assists as { playerId: number; name: string; teamId: number | null; value: number }[],
       clubOf,
       limit,
-    ).map((r) => ({ player: r.player, club: r.club, value: r.value })),
-  };
+    ).map((r) => ({ player: r.player, photoUrl: null, club: r.club, value: r.value })),
+  });
+}
+
+/** Preenche a foto de cada jogador das listas (uma consulta só). */
+async function withPhotos<T extends { scorers: LeaderRowDTO[]; assists: LeaderRowDTO[] }>(
+  db: Db,
+  lists: T,
+): Promise<T> {
+  const ids = [...new Set([...lists.scorers, ...lists.assists].map((r) => r.player.id))];
+  if (!ids.length) return lists;
+  const rows = await db
+    .select({
+      id: players.id,
+      provider: players.provider,
+      externalId: players.externalId,
+      photoUrl: players.photoUrl,
+    })
+    .from(players)
+    .where(inArray(players.id, ids));
+  const photo = new Map(
+    rows.map((r) => [r.id, playerPhotoUrl(r.provider, r.externalId, r.photoUrl)]),
+  );
+  const fill = (r: LeaderRowDTO) => ({ ...r, photoUrl: photo.get(r.player.id) ?? null });
+  return { ...lists, scorers: lists.scorers.map(fill), assists: lists.assists.map(fill) };
 }
 
 /** Escalações e lances do clube na temporada da partida mais recente dele. */
@@ -271,6 +296,9 @@ export async function officialLeaders(db: Db, seasonId: number, limit = 10) {
       position: seasonLeaders.position,
       playerId: seasonLeaders.playerId,
       name: players.name,
+      provider: players.provider,
+      externalId: players.externalId,
+      storedPhoto: players.photoUrl,
       clubId: seasonLeaders.clubId,
       goals: seasonLeaders.goals,
       penalties: seasonLeaders.penalties,
@@ -287,6 +315,7 @@ export async function officialLeaders(db: Db, seasonId: number, limit = 10) {
   ]);
   const toRow = (r: (typeof rows)[number], value: number, penalties?: number): LeaderRowDTO => ({
     player: { id: r.playerId, name: r.name },
+    photoUrl: playerPhotoUrl(r.provider, r.externalId, r.storedPhoto),
     club: r.clubId ? (clubOf.get(r.clubId) ?? null) : null,
     value,
     ...(penalties === undefined ? {} : { penalties }),

@@ -1,7 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 const LOCAL_MEDIA = /^\/api\/media\/(teams|leagues|players)\/(\d+)\.png$/;
-const RETRY = 'tentativa=2';
+/**
+ * Novas tentativas no nosso servidor, com espera: cobre a API reiniciando por alguns
+ * segundos (no npm run dev, a cada arquivo salvo) sem desistir do escudo.
+ */
+const RETRY_DELAYS_MS = [1500, 4000];
 
 /** Lados (px) das versões WebP que a API gera (`?s=`); igual a MEDIA_SIZES do servidor. */
 export const MEDIA_SIZES = [32, 64, 128] as const;
@@ -16,18 +20,46 @@ const screenDpr = () => (typeof window === 'undefined' ? 1 : window.devicePixelR
 export interface ImageSource {
   src: string;
   srcSet?: string;
-  /** Segunda tentativa no mesmo servidor. */
-  retry?: boolean;
+  /** CDN do provedor direto pelo navegador. */
+  cdn?: boolean;
+  /** Espera antes de tentar este endereço (nova tentativa depois de um erro). */
+  delayMs?: number;
+}
+
+/**
+ * A CDN direta falhou uma vez nesta sessão (rede que bloqueia media.api-sports.io)?
+ * Então não adianta tentar de novo a cada escudo: fica guardado na aba.
+ */
+const CDN_KEY = 'pf:cdn-falhou';
+let cdnFailed = (() => {
+  try {
+    return sessionStorage.getItem(CDN_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+function markCdnFailed() {
+  cdnFailed = true;
+  try {
+    sessionStorage.setItem(CDN_KEY, '1');
+  } catch {
+    // armazenamento bloqueado: vale só até recarregar a página
+  }
 }
 
 /**
  * Endereços a tentar, em ordem: a versão pequena do cache da nossa API (tamanho
- * da tela, com srcset 1x/2x), ela de novo (uma conexão derrubada no caminho não
- * deve custar o escudo) e, por fim, a CDN pública do provedor direto pelo
+ * da tela, com srcset 1x/2x), ela de novo depois de 1,5 s e de mais 4 s (uma
+ * conexão derrubada ou a API reiniciando não devem custar o escudo) e, por fim, a CDN pública do provedor direto pelo
  * navegador (em rede corporativa às vezes o servidor não alcança a CDN e o
- * navegador sim; onde a CDN é bloqueada, cai na sigla).
+ * navegador sim). Se a CDN já falhou nesta sessão, ela sai da lista.
  */
-export function imageSources(src: string | null, size: number, dpr = screenDpr()): ImageSource[] {
+export function imageSources(
+  src: string | null,
+  size: number,
+  dpr = screenDpr(),
+  cdn = !cdnFailed,
+): ImageSource[] {
   if (!src) return [];
   const m = LOCAL_MEDIA.exec(src);
   if (!m) return [{ src }];
@@ -39,8 +71,10 @@ export function imageSources(src: string | null, size: number, dpr = screenDpr()
   });
   return [
     local(),
-    { ...local(`&${RETRY}`), retry: true },
-    { src: `https://media.api-sports.io/football/${m[1]}/${m[2]}.png` },
+    ...RETRY_DELAYS_MS.map((delayMs, i) => ({ ...local(`&tentativa=${i + 2}`), delayMs })),
+    ...(cdn
+      ? [{ src: `https://media.api-sports.io/football/${m[1]}/${m[2]}.png`, cdn: true }]
+      : []),
   ];
 }
 
@@ -68,7 +102,9 @@ export function usePreloadImages(srcs: (string | null | undefined)[], size: numb
 
 /**
  * Imagem pequena (escudo, logo, foto) com tamanho fixo, fundo neutro enquanto
- * carrega, entrada suave e reserva quando nenhum endereço responde.
+ * carrega, entrada suave e reserva (sigla) só quando todos os endereços falharam.
+ * Imagem lenta não é falha: só troca de endereço no erro de verdade (onError),
+ * nunca por tempo, para não cancelar um download que ainda vai chegar.
  * `priority`: aparece logo de cara (placar, topo da lista), então não espera a rolagem.
  */
 export function MediaImage({
@@ -78,6 +114,7 @@ export function MediaImage({
   className = '',
   rounded = false,
   priority = false,
+  overlay,
 }: {
   src: string | null;
   size: number;
@@ -85,6 +122,8 @@ export function MediaImage({
   className?: string;
   rounded?: boolean;
   priority?: boolean;
+  /** Desenhado por cima quando a imagem carrega (ex.: escudo no canto da foto); nunca sobre a reserva. */
+  overlay?: ReactNode;
 }) {
   const sources = imageSources(src, size);
   const [index, setIndex] = useState(0);
@@ -95,21 +134,24 @@ export function MediaImage({
     setLoaded(false);
   }, [src]);
 
-  // Endereço que nem responde nem falha (rede travada): desiste em alguns segundos.
-  // Repetir no mesmo servidor travado não adianta: pula a segunda tentativa.
-  const skipRetry = !!sources[index + 1]?.retry;
+  // Nova tentativa: espera um pouco antes de pedir de novo (o espaço neutro continua).
+  // "Pronto" é marcado por tentativa, para o pedido não sair antes da espera.
+  const delay = sources[index]?.delayMs ?? 0;
+  const attempt = `${src}#${index}`;
+  const [readyAttempt, setReadyAttempt] = useState<string | null>(null);
+  const ready = !delay || readyAttempt === attempt;
   useEffect(() => {
-    if (loaded || index >= sources.length) return;
-    const t = window.setTimeout(() => setIndex((i) => i + (skipRetry ? 2 : 1)), 6000);
+    if (!delay) return;
+    const t = window.setTimeout(() => setReadyAttempt(attempt), delay);
     return () => window.clearTimeout(t);
-  }, [index, loaded, sources.length, skipRetry]);
+  }, [attempt, delay]);
 
   if (index >= sources.length) return <>{fallback}</>;
   const current = sources[index];
 
   return (
     <span
-      className={`relative inline-block shrink-0 ${rounded ? 'overflow-hidden rounded-full' : ''} ${className}`}
+      className={`relative inline-block shrink-0 ${rounded ? 'rounded-full' : ''} ${className}`}
       style={{ width: size, height: size }}
     >
       {!loaded && (
@@ -118,23 +160,27 @@ export function MediaImage({
           className={`absolute inset-[12%] bg-wash ${rounded ? 'rounded-full' : 'rounded-md'}`}
         />
       )}
-      <img
-        key={current.src}
-        src={current.src}
-        srcSet={current.srcSet}
-        alt=""
-        width={size}
-        height={size}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onLoad={() => setLoaded(true)}
-        onError={() => {
-          setLoaded(false);
-          setIndex((i) => i + 1);
-        }}
-        className={`relative h-full w-full transition-opacity duration-200 ${rounded ? 'object-cover' : 'object-contain'} ${loaded ? 'opacity-100' : 'opacity-0'}`}
-      />
+      {ready && (
+        <img
+          key={current.src}
+          src={current.src}
+          srcSet={current.srcSet}
+          alt=""
+          width={size}
+          height={size}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            if (current.cdn) markCdnFailed();
+            setLoaded(false);
+            setIndex((i) => i + 1);
+          }}
+          className={`relative h-full w-full transition-opacity duration-200 ${rounded ? 'rounded-full object-cover' : 'object-contain'} ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
+      {loaded && overlay}
     </span>
   );
 }
