@@ -1,0 +1,14 @@
+---
+description: Roda todas as checagens do projeto e corrige o que falhar
+---
+
+Rode, nesta ordem, e corrija qualquer falha antes de seguir para a próxima:
+
+1. `npx tsc --noEmit -p apps/api` e `npx tsc --noEmit -p apps/web`
+2. `npm run lint`
+3. `npx prettier --check .` (se falhar, `npm run format` e mostre o que mudou)
+4. `npm test`
+5. Se algum arquivo de `apps/web` mudou nesta sessão: `npm run build` e `npm run e2e`
+
+No fim, diga em poucas linhas o que passou, o que você corrigiu e o que ficou pendente (com o motivo).
+Não rode `db:reset`.

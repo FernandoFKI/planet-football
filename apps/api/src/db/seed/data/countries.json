@@ -1,0 +1,1418 @@
+[
+  {
+    "iso2": "FJ",
+    "code": "FJ",
+    "name": "Fiji",
+    "geoKey": "242",
+    "centroidLat": -17.315048,
+    "centroidLng": 178.568937
+  },
+  {
+    "iso2": "TZ",
+    "code": "TZ",
+    "name": "Tanzânia",
+    "geoKey": "834",
+    "centroidLat": -6.250659,
+    "centroidLng": 34.74173
+  },
+  {
+    "iso2": "EH",
+    "code": "EH",
+    "name": "Saara Ocidental",
+    "geoKey": "732",
+    "centroidLat": 24.278188,
+    "centroidLng": -12.186074
+  },
+  {
+    "iso2": "CA",
+    "code": "CA",
+    "name": "Canadá",
+    "geoKey": "124",
+    "centroidLat": 60.476893,
+    "centroidLng": -96.395965
+  },
+  {
+    "iso2": "US",
+    "code": "US",
+    "name": "Estados Unidos",
+    "geoKey": "840",
+    "centroidLat": 44.75573,
+    "centroidLng": -103.572529
+  },
+  {
+    "iso2": "KZ",
+    "code": "KZ",
+    "name": "Cazaquistão",
+    "geoKey": "398",
+    "centroidLat": 48.40585,
+    "centroidLng": 67.235682
+  },
+  {
+    "iso2": "UZ",
+    "code": "UZ",
+    "name": "Uzbequistão",
+    "geoKey": "860",
+    "centroidLat": 41.771139,
+    "centroidLng": 63.365034
+  },
+  {
+    "iso2": "PG",
+    "code": "PG",
+    "name": "Papua-Nova Guiné",
+    "geoKey": "598",
+    "centroidLat": -6.457287,
+    "centroidLng": 145.313484
+  },
+  {
+    "iso2": "ID",
+    "code": "ID",
+    "name": "Indonésia",
+    "geoKey": "360",
+    "centroidLat": -2.271874,
+    "centroidLng": 117.364643
+  },
+  {
+    "iso2": "AR",
+    "code": "AR",
+    "name": "Argentina",
+    "geoKey": "032",
+    "centroidLat": -34.736622,
+    "centroidLng": -64.754294
+  },
+  {
+    "iso2": "CL",
+    "code": "CL",
+    "name": "Chile",
+    "geoKey": "152",
+    "centroidLat": -37.310912,
+    "centroidLng": -71.177891
+  },
+  {
+    "iso2": "CD",
+    "code": "CD",
+    "name": "República Popular do Congo",
+    "geoKey": "180",
+    "centroidLat": -2.838657,
+    "centroidLng": 23.576775
+  },
+  {
+    "iso2": "SO",
+    "code": "SO",
+    "name": "Somália",
+    "geoKey": "706",
+    "centroidLat": 4.741483,
+    "centroidLng": 45.699484
+  },
+  {
+    "iso2": "KE",
+    "code": "KE",
+    "name": "Quénia",
+    "geoKey": "404",
+    "centroidLat": 0.595505,
+    "centroidLng": 37.791372
+  },
+  {
+    "iso2": "SD",
+    "code": "SD",
+    "name": "Sudão",
+    "geoKey": "729",
+    "centroidLat": 15.971615,
+    "centroidLng": 29.830623
+  },
+  {
+    "iso2": "TD",
+    "code": "TD",
+    "name": "Chade",
+    "geoKey": "148",
+    "centroidLat": 15.276052,
+    "centroidLng": 18.573785
+  },
+  {
+    "iso2": "HT",
+    "code": "HT",
+    "name": "Haiti",
+    "geoKey": "332",
+    "centroidLat": 18.900262,
+    "centroidLng": -72.65906
+  },
+  {
+    "iso2": "DO",
+    "code": "DO",
+    "name": "República Dominicana",
+    "geoKey": "214",
+    "centroidLat": 18.885421,
+    "centroidLng": -70.461859
+  },
+  {
+    "iso2": "RU",
+    "code": "RU",
+    "name": "Rússia",
+    "geoKey": "643",
+    "centroidLat": 66.067827,
+    "centroidLng": 95.785334
+  },
+  {
+    "iso2": "BS",
+    "code": "BS",
+    "name": "Bahamas",
+    "geoKey": "044",
+    "centroidLat": 25.506571,
+    "centroidLng": -77.927984
+  },
+  {
+    "iso2": "FK",
+    "code": "FK",
+    "name": "Ilhas Malvinas",
+    "geoKey": "238",
+    "centroidLat": -51.71627,
+    "centroidLng": -59.415852
+  },
+  {
+    "iso2": "NO",
+    "code": "NO",
+    "name": "Noruega",
+    "geoKey": "578",
+    "centroidLat": 66.648243,
+    "centroidLng": 12.829265
+  },
+  {
+    "iso2": "GL",
+    "code": "GL",
+    "name": "Gronelândia",
+    "geoKey": "304",
+    "centroidLat": 73.150742,
+    "centroidLng": -41.964897
+  },
+  {
+    "iso2": "TF",
+    "code": "TF",
+    "name": "Terras Austrais e Antárticas Francesas",
+    "geoKey": "260",
+    "centroidLat": -49.30702,
+    "centroidLng": 69.530895
+  },
+  {
+    "iso2": "TL",
+    "code": "TL",
+    "name": "Timor-Leste",
+    "geoKey": "626",
+    "centroidLat": -8.767879,
+    "centroidLng": 125.967337
+  },
+  {
+    "iso2": "ZA",
+    "code": "ZA",
+    "name": "África do Sul",
+    "geoKey": "710",
+    "centroidLat": -28.92325,
+    "centroidLng": 25.158117
+  },
+  {
+    "iso2": "LS",
+    "code": "LS",
+    "name": "Lesoto",
+    "geoKey": "426",
+    "centroidLat": -29.624639,
+    "centroidLng": 28.171556
+  },
+  {
+    "iso2": "MX",
+    "code": "MX",
+    "name": "México",
+    "geoKey": "484",
+    "centroidLat": 23.913416,
+    "centroidLng": -102.223128
+  },
+  {
+    "iso2": "UY",
+    "code": "UY",
+    "name": "Uruguai",
+    "geoKey": "858",
+    "centroidLat": -32.773786,
+    "centroidLng": -56.009877
+  },
+  {
+    "iso2": "BR",
+    "code": "BR",
+    "name": "Brasil",
+    "geoKey": "076",
+    "centroidLat": -10.655475,
+    "centroidLng": -53.172528
+  },
+  {
+    "iso2": "BO",
+    "code": "BO",
+    "name": "Bolívia",
+    "geoKey": "068",
+    "centroidLat": -16.70391,
+    "centroidLng": -64.654687
+  },
+  {
+    "iso2": "PE",
+    "code": "PE",
+    "name": "Peru",
+    "geoKey": "604",
+    "centroidLat": -9.147133,
+    "centroidLng": -74.430569
+  },
+  {
+    "iso2": "CO",
+    "code": "CO",
+    "name": "Colômbia",
+    "geoKey": "170",
+    "centroidLat": 3.916347,
+    "centroidLng": -73.073457
+  },
+  {
+    "iso2": "PA",
+    "code": "PA",
+    "name": "Panamá",
+    "geoKey": "591",
+    "centroidLat": 8.532627,
+    "centroidLng": -80.109251
+  },
+  {
+    "iso2": "CR",
+    "code": "CR",
+    "name": "Costa Rica",
+    "geoKey": "188",
+    "centroidLat": 9.965838,
+    "centroidLng": -84.173464
+  },
+  {
+    "iso2": "NI",
+    "code": "NI",
+    "name": "Nicarágua",
+    "geoKey": "558",
+    "centroidLat": 12.846637,
+    "centroidLng": -85.021484
+  },
+  {
+    "iso2": "HN",
+    "code": "HN",
+    "name": "Honduras",
+    "geoKey": "340",
+    "centroidLat": 14.825126,
+    "centroidLng": -86.592834
+  },
+  {
+    "iso2": "SV",
+    "code": "SV",
+    "name": "El Salvador",
+    "geoKey": "222",
+    "centroidLat": 13.72621,
+    "centroidLng": -88.871912
+  },
+  {
+    "iso2": "GT",
+    "code": "GT",
+    "name": "Guatemala",
+    "geoKey": "320",
+    "centroidLat": 15.696074,
+    "centroidLng": -90.371694
+  },
+  {
+    "iso2": "BZ",
+    "code": "BZ",
+    "name": "Belize",
+    "geoKey": "084",
+    "centroidLat": 17.194711,
+    "centroidLng": -88.703777
+  },
+  {
+    "iso2": "VE",
+    "code": "VE",
+    "name": "Venezuela",
+    "geoKey": "862",
+    "centroidLat": 7.160801,
+    "centroidLng": -66.153194
+  },
+  {
+    "iso2": "GY",
+    "code": "GY",
+    "name": "Guiana",
+    "geoKey": "328",
+    "centroidLat": 4.786084,
+    "centroidLng": -58.969407
+  },
+  {
+    "iso2": "SR",
+    "code": "SR",
+    "name": "Suriname",
+    "geoKey": "740",
+    "centroidLat": 4.1197,
+    "centroidLng": -55.911462
+  },
+  {
+    "iso2": "FR",
+    "code": "FR",
+    "name": "França",
+    "geoKey": "250",
+    "centroidLat": 43.140282,
+    "centroidLng": -6.801575
+  },
+  {
+    "iso2": "EC",
+    "code": "EC",
+    "name": "Equador",
+    "geoKey": "218",
+    "centroidLat": -1.454434,
+    "centroidLng": -78.383695
+  },
+  {
+    "iso2": "PR",
+    "code": "PR",
+    "name": "Porto Rico",
+    "geoKey": "630",
+    "centroidLat": 18.238008,
+    "centroidLng": -66.479057
+  },
+  {
+    "iso2": "JM",
+    "code": "JM",
+    "name": "Jamaica",
+    "geoKey": "388",
+    "centroidLat": 18.13835,
+    "centroidLng": -77.324283
+  },
+  {
+    "iso2": "CU",
+    "code": "CU",
+    "name": "Cuba",
+    "geoKey": "192",
+    "centroidLat": 21.647274,
+    "centroidLng": -78.931785
+  },
+  {
+    "iso2": "ZW",
+    "code": "ZW",
+    "name": "Zimbábue",
+    "geoKey": "716",
+    "centroidLat": -18.900274,
+    "centroidLng": 29.788583
+  },
+  {
+    "iso2": "BW",
+    "code": "BW",
+    "name": "Botsuana",
+    "geoKey": "072",
+    "centroidLat": -22.08233,
+    "centroidLng": 23.783027
+  },
+  {
+    "iso2": "NA",
+    "code": "NA",
+    "name": "Namíbia",
+    "geoKey": "516",
+    "centroidLat": -22.040121,
+    "centroidLng": 17.142188
+  },
+  {
+    "iso2": "SN",
+    "code": "SN",
+    "name": "Senegal",
+    "geoKey": "686",
+    "centroidLat": 14.353597,
+    "centroidLng": -14.505964
+  },
+  {
+    "iso2": "ML",
+    "code": "ML",
+    "name": "Mali",
+    "geoKey": "466",
+    "centroidLat": 17.240422,
+    "centroidLng": -3.592926
+  },
+  {
+    "iso2": "MR",
+    "code": "MR",
+    "name": "Mauritânia",
+    "geoKey": "478",
+    "centroidLat": 20.180316,
+    "centroidLng": -10.348677
+  },
+  {
+    "iso2": "BJ",
+    "code": "BJ",
+    "name": "Benim",
+    "geoKey": "204",
+    "centroidLat": 9.642307,
+    "centroidLng": 2.336433
+  },
+  {
+    "iso2": "NE",
+    "code": "NE",
+    "name": "Níger",
+    "geoKey": "562",
+    "centroidLat": 17.340374,
+    "centroidLng": 9.274702
+  },
+  {
+    "iso2": "NG",
+    "code": "NG",
+    "name": "Nigéria",
+    "geoKey": "566",
+    "centroidLat": 9.544612,
+    "centroidLng": 7.985766
+  },
+  {
+    "iso2": "CM",
+    "code": "CM",
+    "name": "Camarões",
+    "geoKey": "120",
+    "centroidLat": 5.654325,
+    "centroidLng": 12.605968
+  },
+  {
+    "iso2": "TG",
+    "code": "TG",
+    "name": "Togo",
+    "geoKey": "768",
+    "centroidLat": 8.434635,
+    "centroidLng": 0.998129
+  },
+  {
+    "iso2": "GH",
+    "code": "GH",
+    "name": "Gana",
+    "geoKey": "288",
+    "centroidLat": 7.923472,
+    "centroidLng": -1.237076
+  },
+  {
+    "iso2": "CI",
+    "code": "CI",
+    "name": "Costa do Marfim",
+    "geoKey": "384",
+    "centroidLat": 7.551543,
+    "centroidLng": -5.61186
+  },
+  {
+    "iso2": "GN",
+    "code": "GN",
+    "name": "Guiné",
+    "geoKey": "324",
+    "centroidLat": 10.450014,
+    "centroidLng": -11.055196
+  },
+  {
+    "iso2": "GW",
+    "code": "GW",
+    "name": "Guiné-Bissau",
+    "geoKey": "624",
+    "centroidLat": 12.024038,
+    "centroidLng": -15.110393
+  },
+  {
+    "iso2": "LR",
+    "code": "LR",
+    "name": "Libéria",
+    "geoKey": "430",
+    "centroidLat": 6.430273,
+    "centroidLng": -9.408621
+  },
+  {
+    "iso2": "SL",
+    "code": "SL",
+    "name": "Serra Leoa",
+    "geoKey": "694",
+    "centroidLat": 8.529896,
+    "centroidLng": -11.795383
+  },
+  {
+    "iso2": "BF",
+    "code": "BF",
+    "name": "Burkina Faso",
+    "geoKey": "854",
+    "centroidLat": 12.31295,
+    "centroidLng": -1.782761
+  },
+  {
+    "iso2": "CF",
+    "code": "CF",
+    "name": "República Centro-Africana",
+    "geoKey": "140",
+    "centroidLat": 6.54676,
+    "centroidLng": 20.367668
+  },
+  {
+    "iso2": "CG",
+    "code": "CG",
+    "name": "República Democrática do Congo",
+    "geoKey": "178",
+    "centroidLat": -0.836668,
+    "centroidLng": 15.136018
+  },
+  {
+    "iso2": "GA",
+    "code": "GA",
+    "name": "Gabão",
+    "geoKey": "266",
+    "centroidLat": -0.646883,
+    "centroidLng": 11.68743
+  },
+  {
+    "iso2": "GQ",
+    "code": "GQ",
+    "name": "Guiné Equatorial",
+    "geoKey": "226",
+    "centroidLat": 1.646362,
+    "centroidLng": 10.365693
+  },
+  {
+    "iso2": "ZM",
+    "code": "ZM",
+    "name": "Zâmbia",
+    "geoKey": "894",
+    "centroidLat": -13.393024,
+    "centroidLng": 27.761321
+  },
+  {
+    "iso2": "MW",
+    "code": "MW",
+    "name": "Maláui",
+    "geoKey": "454",
+    "centroidLat": -13.159248,
+    "centroidLng": 34.186026
+  },
+  {
+    "iso2": "MZ",
+    "code": "MZ",
+    "name": "Moçambique",
+    "geoKey": "508",
+    "centroidLat": -17.154082,
+    "centroidLng": 35.542243
+  },
+  {
+    "iso2": "SZ",
+    "code": "SZ",
+    "name": "Essuatíni",
+    "geoKey": "748",
+    "centroidLat": -26.48961,
+    "centroidLng": 31.395057
+  },
+  {
+    "iso2": "AO",
+    "code": "AO",
+    "name": "Angola",
+    "geoKey": "024",
+    "centroidLat": -12.225614,
+    "centroidLng": 17.465015
+  },
+  {
+    "iso2": "BI",
+    "code": "BI",
+    "name": "Burundi",
+    "geoKey": "108",
+    "centroidLat": -3.377696,
+    "centroidLng": 29.914037
+  },
+  {
+    "iso2": "IL",
+    "code": "IL",
+    "name": "Israel",
+    "geoKey": "376",
+    "centroidLat": 31.479075,
+    "centroidLng": 35.000989
+  },
+  {
+    "iso2": "LB",
+    "code": "LB",
+    "name": "Líbano",
+    "geoKey": "422",
+    "centroidLat": 33.910206,
+    "centroidLng": 35.868437
+  },
+  {
+    "iso2": "MG",
+    "code": "MG",
+    "name": "Madagáscar",
+    "geoKey": "450",
+    "centroidLat": -19.301227,
+    "centroidLng": 46.729374
+  },
+  {
+    "iso2": "PS",
+    "code": "PS",
+    "name": "Territórios palestinos",
+    "geoKey": "275",
+    "centroidLat": 31.939824,
+    "centroidLng": 35.272787
+  },
+  {
+    "iso2": "GM",
+    "code": "GM",
+    "name": "Gâmbia",
+    "geoKey": "270",
+    "centroidLat": 13.476739,
+    "centroidLng": -15.432659
+  },
+  {
+    "iso2": "TN",
+    "code": "TN",
+    "name": "Tunísia",
+    "geoKey": "788",
+    "centroidLat": 34.143848,
+    "centroidLng": 9.538671
+  },
+  {
+    "iso2": "DZ",
+    "code": "DZ",
+    "name": "Argélia",
+    "geoKey": "012",
+    "centroidLat": 28.085481,
+    "centroidLng": 2.611965
+  },
+  {
+    "iso2": "JO",
+    "code": "JO",
+    "name": "Jordânia",
+    "geoKey": "400",
+    "centroidLat": 31.240217,
+    "centroidLng": 36.766333
+  },
+  {
+    "iso2": "AE",
+    "code": "AE",
+    "name": "Emirados Árabes Unidos",
+    "geoKey": "784",
+    "centroidLat": 23.87101,
+    "centroidLng": 54.200447
+  },
+  {
+    "iso2": "QA",
+    "code": "QA",
+    "name": "Qatar",
+    "geoKey": "634",
+    "centroidLat": 25.320983,
+    "centroidLng": 51.183845
+  },
+  {
+    "iso2": "KW",
+    "code": "KW",
+    "name": "Koweit",
+    "geoKey": "414",
+    "centroidLat": 29.307174,
+    "centroidLng": 47.600841
+  },
+  {
+    "iso2": "IQ",
+    "code": "IQ",
+    "name": "Iraque",
+    "geoKey": "368",
+    "centroidLat": 33.009693,
+    "centroidLng": 43.786949
+  },
+  {
+    "iso2": "OM",
+    "code": "OM",
+    "name": "Omã",
+    "geoKey": "512",
+    "centroidLat": 20.591543,
+    "centroidLng": 56.067739
+  },
+  {
+    "iso2": "VU",
+    "code": "VU",
+    "name": "Vanuatu",
+    "geoKey": "548",
+    "centroidLat": -15.542285,
+    "centroidLng": 167.072941
+  },
+  {
+    "iso2": "KH",
+    "code": "KH",
+    "name": "Camboja",
+    "geoKey": "116",
+    "centroidLat": 12.684928,
+    "centroidLng": 104.874098
+  },
+  {
+    "iso2": "TH",
+    "code": "TH",
+    "name": "Tailândia",
+    "geoKey": "764",
+    "centroidLat": 14.980675,
+    "centroidLng": 101.002486
+  },
+  {
+    "iso2": "LA",
+    "code": "LA",
+    "name": "Laos",
+    "geoKey": "418",
+    "centroidLat": 18.430865,
+    "centroidLng": 103.787202
+  },
+  {
+    "iso2": "MM",
+    "code": "MM",
+    "name": "Mianmar (Birmânia)",
+    "geoKey": "104",
+    "centroidLat": 20.9448,
+    "centroidLng": 96.513198
+  },
+  {
+    "iso2": "VN",
+    "code": "VN",
+    "name": "Vietname",
+    "geoKey": "704",
+    "centroidLat": 16.555551,
+    "centroidLng": 106.33292
+  },
+  {
+    "iso2": "KP",
+    "code": "KP",
+    "name": "Coreia do Norte",
+    "geoKey": "408",
+    "centroidLat": 40.129724,
+    "centroidLng": 127.130834
+  },
+  {
+    "iso2": "KR",
+    "code": "KR",
+    "name": "Coreia do Sul",
+    "geoKey": "410",
+    "centroidLat": 36.418657,
+    "centroidLng": 127.819932
+  },
+  {
+    "iso2": "MN",
+    "code": "MN",
+    "name": "Mongólia",
+    "geoKey": "496",
+    "centroidLat": 46.954199,
+    "centroidLng": 103.01566
+  },
+  {
+    "iso2": "IN",
+    "code": "IN",
+    "name": "Índia",
+    "geoKey": "356",
+    "centroidLat": 22.81917,
+    "centroidLng": 79.539917
+  },
+  {
+    "iso2": "BD",
+    "code": "BD",
+    "name": "Bangladesh",
+    "geoKey": "050",
+    "centroidLat": 23.833885,
+    "centroidLng": 90.276339
+  },
+  {
+    "iso2": "BT",
+    "code": "BT",
+    "name": "Butão",
+    "geoKey": "064",
+    "centroidLat": 27.42956,
+    "centroidLng": 90.47334
+  },
+  {
+    "iso2": "NP",
+    "code": "NP",
+    "name": "Nepal",
+    "geoKey": "524",
+    "centroidLat": 28.248958,
+    "centroidLng": 84.043451
+  },
+  {
+    "iso2": "PK",
+    "code": "PK",
+    "name": "Paquistão",
+    "geoKey": "586",
+    "centroidLat": 29.908214,
+    "centroidLng": 69.234979
+  },
+  {
+    "iso2": "AF",
+    "code": "AF",
+    "name": "Afeganistão",
+    "geoKey": "004",
+    "centroidLat": 33.840349,
+    "centroidLng": 66.003783
+  },
+  {
+    "iso2": "TJ",
+    "code": "TJ",
+    "name": "Tajiquistão",
+    "geoKey": "762",
+    "centroidLat": 38.58916,
+    "centroidLng": 71.047685
+  },
+  {
+    "iso2": "KG",
+    "code": "KG",
+    "name": "Quirguistão",
+    "geoKey": "417",
+    "centroidLat": 41.51871,
+    "centroidLng": 74.587072
+  },
+  {
+    "iso2": "TM",
+    "code": "TM",
+    "name": "Turquemenistão",
+    "geoKey": "795",
+    "centroidLat": 39.102157,
+    "centroidLng": 59.348428
+  },
+  {
+    "iso2": "IR",
+    "code": "IR",
+    "name": "Irão",
+    "geoKey": "364",
+    "centroidLat": 32.474136,
+    "centroidLng": 54.452975
+  },
+  {
+    "iso2": "SY",
+    "code": "SY",
+    "name": "Síria",
+    "geoKey": "760",
+    "centroidLat": 35.008511,
+    "centroidLng": 38.523444
+  },
+  {
+    "iso2": "AM",
+    "code": "AM",
+    "name": "Arménia",
+    "geoKey": "051",
+    "centroidLat": 40.214437,
+    "centroidLng": 45.009573
+  },
+  {
+    "iso2": "SE",
+    "code": "SE",
+    "name": "Suécia",
+    "geoKey": "752",
+    "centroidLat": 62.418523,
+    "centroidLng": 16.109058
+  },
+  {
+    "iso2": "BY",
+    "code": "BY",
+    "name": "Bielorrússia",
+    "geoKey": "112",
+    "centroidLat": 53.495245,
+    "centroidLng": 27.964937
+  },
+  {
+    "iso2": "UA",
+    "code": "UA",
+    "name": "Ucrânia",
+    "geoKey": "804",
+    "centroidLat": 49.18661,
+    "centroidLng": 31.292439
+  },
+  {
+    "iso2": "PL",
+    "code": "PL",
+    "name": "Polónia",
+    "geoKey": "616",
+    "centroidLat": 52.134074,
+    "centroidLng": 19.343766
+  },
+  {
+    "iso2": "AT",
+    "code": "AT",
+    "name": "Áustria",
+    "geoKey": "040",
+    "centroidLat": 47.620951,
+    "centroidLng": 14.060188
+  },
+  {
+    "iso2": "HU",
+    "code": "HU",
+    "name": "Hungria",
+    "geoKey": "348",
+    "centroidLat": 47.20354,
+    "centroidLng": 19.343039
+  },
+  {
+    "iso2": "MD",
+    "code": "MD",
+    "name": "Moldávia",
+    "geoKey": "498",
+    "centroidLat": 47.196369,
+    "centroidLng": 28.419732
+  },
+  {
+    "iso2": "RO",
+    "code": "RO",
+    "name": "Roménia",
+    "geoKey": "642",
+    "centroidLat": 45.85338,
+    "centroidLng": 24.954075
+  },
+  {
+    "iso2": "LT",
+    "code": "LT",
+    "name": "Lituânia",
+    "geoKey": "440",
+    "centroidLat": 55.282759,
+    "centroidLng": 23.888139
+  },
+  {
+    "iso2": "LV",
+    "code": "LV",
+    "name": "Letónia",
+    "geoKey": "428",
+    "centroidLat": 56.817276,
+    "centroidLng": 24.839361
+  },
+  {
+    "iso2": "EE",
+    "code": "EE",
+    "name": "Estónia",
+    "geoKey": "233",
+    "centroidLat": 58.641392,
+    "centroidLng": 25.830578
+  },
+  {
+    "iso2": "DE",
+    "code": "DE",
+    "name": "Alemanha",
+    "geoKey": "276",
+    "centroidLat": 51.077444,
+    "centroidLng": 10.270397
+  },
+  {
+    "iso2": "BG",
+    "code": "BG",
+    "name": "Bulgária",
+    "geoKey": "100",
+    "centroidLat": 42.755943,
+    "centroidLng": 25.18751
+  },
+  {
+    "iso2": "GR",
+    "code": "GR",
+    "name": "Grécia",
+    "geoKey": "300",
+    "centroidLat": 39.036654,
+    "centroidLng": 22.720071
+  },
+  {
+    "iso2": "TR",
+    "code": "TR",
+    "name": "Turquia",
+    "geoKey": "792",
+    "centroidLat": 39.145094,
+    "centroidLng": 35.117179
+  },
+  {
+    "iso2": "AL",
+    "code": "AL",
+    "name": "Albânia",
+    "geoKey": "008",
+    "centroidLat": 41.134448,
+    "centroidLng": 20.033813
+  },
+  {
+    "iso2": "HR",
+    "code": "HR",
+    "name": "Croácia",
+    "geoKey": "191",
+    "centroidLat": 45.009847,
+    "centroidLng": 16.567329
+  },
+  {
+    "iso2": "CH",
+    "code": "CH",
+    "name": "Suíça",
+    "geoKey": "756",
+    "centroidLat": 46.79282,
+    "centroidLng": 8.115759
+  },
+  {
+    "iso2": "LU",
+    "code": "LU",
+    "name": "Luxemburgo",
+    "geoKey": "442",
+    "centroidLat": 49.764933,
+    "centroidLng": 5.966117
+  },
+  {
+    "iso2": "BE",
+    "code": "BE",
+    "name": "Bélgica",
+    "geoKey": "056",
+    "centroidLat": 50.652596,
+    "centroidLng": 4.58769
+  },
+  {
+    "iso2": "NL",
+    "code": "NL",
+    "name": "Países Baixos",
+    "geoKey": "528",
+    "centroidLat": 52.292875,
+    "centroidLng": 5.499894
+  },
+  {
+    "iso2": "PT",
+    "code": "PT",
+    "name": "Portugal",
+    "geoKey": "620",
+    "centroidLat": 39.607247,
+    "centroidLng": -8.061099
+  },
+  {
+    "iso2": "ES",
+    "code": "ES",
+    "name": "Espanha",
+    "geoKey": "724",
+    "centroidLat": 40.320701,
+    "centroidLng": -3.624233
+  },
+  {
+    "iso2": "IE",
+    "code": "IE",
+    "name": "Irlanda",
+    "geoKey": "372",
+    "centroidLat": 53.17178,
+    "centroidLng": -8.017008
+  },
+  {
+    "iso2": "NC",
+    "code": "NC",
+    "name": "Nova Caledónia",
+    "geoKey": "540",
+    "centroidLat": -21.26095,
+    "centroidLng": 165.528377
+  },
+  {
+    "iso2": "SB",
+    "code": "SB",
+    "name": "Ilhas Salomão",
+    "geoKey": "090",
+    "centroidLat": -8.852332,
+    "centroidLng": 159.959482
+  },
+  {
+    "iso2": "NZ",
+    "code": "NZ",
+    "name": "Nova Zelândia",
+    "geoKey": "554",
+    "centroidLat": -41.551074,
+    "centroidLng": 172.951408
+  },
+  {
+    "iso2": "AU",
+    "code": "AU",
+    "name": "Austrália",
+    "geoKey": "036",
+    "centroidLat": -25.76313,
+    "centroidLng": 134.314094
+  },
+  {
+    "iso2": "LK",
+    "code": "LK",
+    "name": "Sri Lanka",
+    "geoKey": "144",
+    "centroidLat": 7.699504,
+    "centroidLng": 80.66791
+  },
+  {
+    "iso2": "CN",
+    "code": "CN",
+    "name": "China",
+    "geoKey": "156",
+    "centroidLat": 36.683403,
+    "centroidLng": 103.452548
+  },
+  {
+    "iso2": "TW",
+    "code": "TW",
+    "name": "Taiwan",
+    "geoKey": "158",
+    "centroidLat": 23.73902,
+    "centroidLng": 120.971554
+  },
+  {
+    "iso2": "IT",
+    "code": "IT",
+    "name": "Itália",
+    "geoKey": "380",
+    "centroidLat": 42.670764,
+    "centroidLng": 12.268972
+  },
+  {
+    "iso2": "DK",
+    "code": "DK",
+    "name": "Dinamarca",
+    "geoKey": "208",
+    "centroidLat": 56.059135,
+    "centroidLng": 9.885527
+  },
+  {
+    "iso2": "GB",
+    "code": "GB",
+    "name": "Reino Unido",
+    "geoKey": "826",
+    "centroidLat": 53.808521,
+    "centroidLng": -2.759685
+  },
+  {
+    "iso2": "IS",
+    "code": "IS",
+    "name": "Islândia",
+    "geoKey": "352",
+    "centroidLat": 65.0798,
+    "centroidLng": -18.765099
+  },
+  {
+    "iso2": "AZ",
+    "code": "AZ",
+    "name": "Azerbaijão",
+    "geoKey": "031",
+    "centroidLat": 40.219488,
+    "centroidLng": 47.555041
+  },
+  {
+    "iso2": "GE",
+    "code": "GE",
+    "name": "Geórgia",
+    "geoKey": "268",
+    "centroidLat": 42.167901,
+    "centroidLng": 43.49913
+  },
+  {
+    "iso2": "PH",
+    "code": "PH",
+    "name": "Filipinas",
+    "geoKey": "608",
+    "centroidLat": 11.719704,
+    "centroidLng": 122.937572
+  },
+  {
+    "iso2": "MY",
+    "code": "MY",
+    "name": "Malásia",
+    "geoKey": "458",
+    "centroidLat": 3.74638,
+    "centroidLng": 109.699615
+  },
+  {
+    "iso2": "BN",
+    "code": "BN",
+    "name": "Brunei",
+    "geoKey": "096",
+    "centroidLat": 4.690141,
+    "centroidLng": 114.915104
+  },
+  {
+    "iso2": "SI",
+    "code": "SI",
+    "name": "Eslovénia",
+    "geoKey": "705",
+    "centroidLat": 46.125917,
+    "centroidLng": 14.934229
+  },
+  {
+    "iso2": "FI",
+    "code": "FI",
+    "name": "Finlândia",
+    "geoKey": "246",
+    "centroidLat": 64.260996,
+    "centroidLng": 26.141603
+  },
+  {
+    "iso2": "SK",
+    "code": "SK",
+    "name": "Eslováquia",
+    "geoKey": "703",
+    "centroidLat": 48.733262,
+    "centroidLng": 19.497522
+  },
+  {
+    "iso2": "CZ",
+    "code": "CZ",
+    "name": "Chéquia",
+    "geoKey": "203",
+    "centroidLat": 49.77975,
+    "centroidLng": 15.342931
+  },
+  {
+    "iso2": "ER",
+    "code": "ER",
+    "name": "Eritreia",
+    "geoKey": "232",
+    "centroidLat": 15.427257,
+    "centroidLng": 38.688531
+  },
+  {
+    "iso2": "JP",
+    "code": "JP",
+    "name": "Japão",
+    "geoKey": "392",
+    "centroidLat": 37.536741,
+    "centroidLng": 137.712278
+  },
+  {
+    "iso2": "PY",
+    "code": "PY",
+    "name": "Paraguai",
+    "geoKey": "600",
+    "centroidLat": -23.229696,
+    "centroidLng": -58.431768
+  },
+  {
+    "iso2": "YE",
+    "code": "YE",
+    "name": "Iémen",
+    "geoKey": "887",
+    "centroidLat": 15.922143,
+    "centroidLng": 47.515105
+  },
+  {
+    "iso2": "SA",
+    "code": "SA",
+    "name": "Arábia Saudita",
+    "geoKey": "682",
+    "centroidLat": 24.089289,
+    "centroidLng": 44.641347
+  },
+  {
+    "iso2": "AQ",
+    "code": "AQ",
+    "name": "Antártida",
+    "geoKey": "010",
+    "centroidLat": -84.968642,
+    "centroidLng": 82.507045
+  },
+  {
+    "iso2": null,
+    "code": "X-NCYPRU",
+    "name": "N. Cyprus",
+    "geoKey": "N. Cyprus",
+    "centroidLat": 35.274771,
+    "centroidLng": 33.557032
+  },
+  {
+    "iso2": "CY",
+    "code": "CY",
+    "name": "Chipre",
+    "geoKey": "196",
+    "centroidLat": 34.907491,
+    "centroidLng": 33.039136
+  },
+  {
+    "iso2": "MA",
+    "code": "MA",
+    "name": "Marrocos",
+    "geoKey": "504",
+    "centroidLat": 29.815372,
+    "centroidLng": -8.693668
+  },
+  {
+    "iso2": "EG",
+    "code": "EG",
+    "name": "Egito",
+    "geoKey": "818",
+    "centroidLat": 26.47493,
+    "centroidLng": 29.86098
+  },
+  {
+    "iso2": "LY",
+    "code": "LY",
+    "name": "Líbia",
+    "geoKey": "434",
+    "centroidLat": 26.988217,
+    "centroidLng": 18.030449
+  },
+  {
+    "iso2": "ET",
+    "code": "ET",
+    "name": "Etiópia",
+    "geoKey": "231",
+    "centroidLat": 8.645912,
+    "centroidLng": 39.559805
+  },
+  {
+    "iso2": "DJ",
+    "code": "DJ",
+    "name": "Djibouti",
+    "geoKey": "262",
+    "centroidLat": 11.772804,
+    "centroidLng": 42.497233
+  },
+  {
+    "iso2": null,
+    "code": "X-SOMALI",
+    "name": "Somaliland",
+    "geoKey": "Somaliland",
+    "centroidLat": 9.761171,
+    "centroidLng": 46.231689
+  },
+  {
+    "iso2": "UG",
+    "code": "UG",
+    "name": "Uganda",
+    "geoKey": "800",
+    "centroidLat": 1.295091,
+    "centroidLng": 32.357407
+  },
+  {
+    "iso2": "RW",
+    "code": "RW",
+    "name": "Ruanda",
+    "geoKey": "646",
+    "centroidLat": -2.013709,
+    "centroidLng": 29.918681
+  },
+  {
+    "iso2": "BA",
+    "code": "BA",
+    "name": "Bósnia-Herzegovina",
+    "geoKey": "070",
+    "centroidLat": 44.178811,
+    "centroidLng": 17.822903
+  },
+  {
+    "iso2": "MK",
+    "code": "MK",
+    "name": "Macedónia do Norte",
+    "geoKey": "807",
+    "centroidLat": 41.605756,
+    "centroidLng": 21.696134
+  },
+  {
+    "iso2": "RS",
+    "code": "RS",
+    "name": "Sérvia",
+    "geoKey": "688",
+    "centroidLat": 44.223249,
+    "centroidLng": 20.836942
+  },
+  {
+    "iso2": "ME",
+    "code": "ME",
+    "name": "Montenegro",
+    "geoKey": "499",
+    "centroidLat": 42.787804,
+    "centroidLng": 19.28544
+  },
+  {
+    "iso2": null,
+    "code": "X-KOSOVO",
+    "name": "Kosovo",
+    "geoKey": "Kosovo",
+    "centroidLat": 42.57896,
+    "centroidLng": 20.895991
+  },
+  {
+    "iso2": "TT",
+    "code": "TT",
+    "name": "Trindade e Tobago",
+    "geoKey": "780",
+    "centroidLat": 10.428472,
+    "centroidLng": -61.331437
+  },
+  {
+    "iso2": "SS",
+    "code": "SS",
+    "name": "Sudão do Sul",
+    "geoKey": "728",
+    "centroidLat": 7.293085,
+    "centroidLng": 30.201985
+  }
+]

@@ -1,0 +1,29 @@
+# Blueprint do Render (render.com → New → Blueprint).
+# Demo de portfólio: replay contínuo, sem chave da API. Plano free dorme após
+# 15 min sem visitas; o primeiro acesso depois disso demora ~1 min.
+# Para jogos reais ao vivo: plano "starter" (não dorme) + LIVE_PROVIDER + chave paga.
+services:
+  - type: web
+    name: planet-football
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # cole a Connection URI do Clever Cloud no painel
+      - key: DB_POOL_SIZE
+        value: '3'
+      - key: CORS_ORIGIN
+        value: '*'
+      - key: REPLAY_ENABLED
+        value: 'true'
+      - key: REPLAY_AUTOPLAY
+        value: 'true'
+      - key: REPLAY_CONTROLS
+        value: 'false'
+      - key: REPLAY_SPEED
+        value: '10'
+      - key: LIVE_PROVIDER
+        value: ''
+      - key: API_FOOTBALL_KEY
+        sync: false

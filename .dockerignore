@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+.git
+apps/api/.env
+apps/api/.cache
+apps/api/replays/raw
+*.log
+docs/media
+e2e
+test-results
+playwright-report
+.github

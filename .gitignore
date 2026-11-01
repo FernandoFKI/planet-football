@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+*.log
+.DS_Store
+
+# respostas da API-Football (dados licenciados; não versionar)
+apps/api/replays/raw/
+# escudos e logos baixados pela API
+apps/api/.cache/
+
+# testes de ponta a ponta
+test-results/
+playwright-report/

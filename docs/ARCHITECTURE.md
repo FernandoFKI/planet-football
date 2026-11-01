@@ -1,0 +1,626 @@
+# Planet Football 3D — Arquitetura (V4)
+
+> Versão 4.4 — MVP de portfólio: até a Fase 13 (classificação, celular e desempenho, agendador de jogos reais e deploy).
+> Documento vivo. É a fonte de verdade do projeto junto com `DATABASE.md` e `ROADMAP.md`.
+> Se o código e este documento divergirem, um dos dois precisa ser corrigido antes de seguir.
+
+---
+
+## 1. Visão do produto
+
+Aplicação web de futebol em que o usuário explora partidas, clubes e estádios através de um planeta Terra 3D interativo, com placares e eventos ao vivo.
+
+A geografia é a **identidade** do produto, não a única forma de navegar. Por baixo, o sistema é um aplicativo de futebol completo.
+
+Entradas da home:
+
+| Entrada      | Função                                            |
+| ------------ | ------------------------------------------------- |
+| 🌍 Explorar  | Planeta → país → estado → estádio → partida       |
+| 🔴 Ao vivo   | Lista imediata de partidas em andamento           |
+| 🔎 Buscar    | Clube, jogador, estádio, competição, país, cidade |
+| ⭐ Favoritos | Pós-MVP                                           |
+
+---
+
+## 2. Princípios arquiteturais (regras de ouro)
+
+1. **A API é substituível.** Nenhum código fora de `integrations/providers/` conhece o formato de uma API externa.
+2. **O Replay é um provedor.** Ele percorre exatamente o mesmo pipeline dos dados reais.
+3. **O placar da API é a verdade; os eventos são a narrativa.** Placar e eventos nunca são calculados um a partir do outro.
+4. **A partida não pertence ao estádio.** Estádio é uma dimensão geográfica opcional da partida.
+5. **Geografia não vem do provedor de futebol.** Vem de uma fonte própria (`GeoSource`).
+6. **Nada é apagado por causa de uma resposta ruim.** Reconciliação só roda sobre snapshots válidos.
+7. **Todas as datas em UTC** no banco e na API interna. O frontend converte para o fuso do usuário.
+8. **O MVP tem fim** (ver `ROADMAP.md`).
+
+---
+
+## 3. Stack
+
+| Camada      | Tecnologia                                                           |
+| ----------- | -------------------------------------------------------------------- |
+| Frontend    | React, TypeScript, Vite, Three.js, React Three Fiber, drei, Tailwind |
+| Backend     | Node.js, TypeScript, Express, Socket.IO (Fase 9), Zod                |
+| Banco       | MySQL 8 ou MariaDB 10.6+ (utf8mb4) via **Drizzle ORM** + mysql2      |
+| Testes      | Vitest (backend e frontend)                                          |
+| Qualidade   | ESLint, Prettier                                                     |
+| Repositório | Monorepo com npm workspaces                                          |
+
+---
+
+## 4. Estrutura do monorepo
+
+```text
+planet-football/
+├── apps/
+│   ├── web/                      # frontend
+│   │   ├── public/geo/           # TopoJSON (dev); CDN em produção
+│   │   └── src/
+│   │       ├── app/              # rotas, layout, providers
+│   │       ├── features/         # explore, live, search, match
+│   │       ├── scenes/           # GlobeScene, StadiumScene
+│   │       ├── components/
+│   │       ├── hooks/
+│   │       ├── services/         # cliente REST e socket
+│   │       └── utils/
+│   └── api/                      # backend
+│       ├── replays/              # gravações para o ReplayProvider
+│       ├── test/fixtures/        # respostas reais da API usadas em testes e seeds
+│       └── src/
+│           ├── config/
+│           ├── db/               # schema Drizzle, migrations, seeds, conexão
+│           ├── http/             # erros padronizados e validação
+│           ├── domain/           # modelos internos (Planet*)
+│           ├── integrations/
+│           │   ├── providers/    # FootballProvider + implementações
+│           │   ├── normalizers/
+│           │   └── geo/          # GeoSource
+│           ├── ingestion/        # scheduler, poller, reconciliação
+│           ├── repositories/
+│           ├── services/
+│           ├── controllers/
+│           ├── routes/
+│           ├── realtime/         # Socket.IO
+│           └── server.ts
+├── packages/
+│   └── shared/                   # tipos e constantes compartilhados (DTOs, eventos WS)
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE.md
+│   └── ROADMAP.md
+└── package.json
+```
+
+---
+
+## 5. Visão geral das camadas
+
+```text
+ FootballProvider (ApiFootball | Replay | ...)      GeoSource (seed estático)
+            │                                               │
+            ▼                                               ▼
+       Normalizer ──► modelos Planet* ◄──────────── Seed geográfico
+            │
+            ▼
+   Ingestion (scheduler → poller → reconciliação)
+            │
+            ▼
+      Repositories ──► MySQL
+            │
+            ▼
+   Realtime (Socket.IO)  +  REST (Express)
+            │
+            ▼
+        Frontend (React + R3F)
+```
+
+---
+
+## 6. FootballProvider
+
+A interface é desenhada por **caso de uso de sincronização**, não por entidade, para respeitar rate limits e aproveitar chamadas em lote.
+
+```ts
+interface FootballProvider {
+  readonly name: string; // "api-football", "replay", ...
+
+  // Temporada inteira (importação): partidas e times com o estádio principal
+  getSeasonFixtures(leagueId: string, season: string): Promise<PlanetMatch[]>;
+  getSeasonTeams(leagueId: string, season: string): Promise<PlanetTeam[]>;
+
+  // Calendário: partidas de um dia nas ligas monitoradas
+  getFixturesByDate(dateUtc: string, leagueIds: string[]): Promise<PlanetMatch[]>;
+
+  // Placar/status de todas as partidas em andamento (chamada leve, frequente)
+  getLiveFixtures(leagueIds: string[]): Promise<PlanetMatch[]>;
+
+  // Pacote completo de até 20 partidas (eventos, estatísticas, escalações)
+  getFixtureSnapshots(externalIds: string[]): Promise<SnapshotResult[]>;
+}
+```
+
+```ts
+type SnapshotResult =
+  { ok: true; snapshot: MatchSnapshot } | { ok: false; externalId: string; reason: string };
+```
+
+Regras:
+
+- Implementações vivem em `integrations/providers/<nome>/`.
+- Toda resposta externa passa pelo **Normalizer** e vira modelo interno antes de sair do provedor.
+- O provedor ativo é escolhido por configuração (`FOOTBALL_PROVIDER=replay|api-football`).
+- Rate limit é responsabilidade do provedor. O cliente da API-Football espaça as chamadas (~6,5 s, limite do plano gratuito), lê `x-ratelimit-requests-remaining` e grava toda resposta em `replays/raw/cache/` para reaproveitar (economiza a cota).
+- Implementações atuais: `ApiFootballProvider` (`integrations/providers/api-football/`) e `ReplayProvider` (`integrations/providers/replay/`).
+
+### Modelos internos (`domain/`)
+
+`PlanetCompetition`, `PlanetSeason`, `PlanetTeam`, `PlanetVenue`, `PlanetPlayer`, `PlanetMatch`, `PlanetEvent`, `PlanetStatistic`, `PlanetLineup`.
+
+`MatchSnapshot` agrega: placar, status, período, minuto, eventos, estatísticas, escalações e o momento da captura (`capturedAtUtc`).
+
+---
+
+## 7. GeoSource e geografia
+
+- Países e estados: **Natural Earth** (domínio público), mesma fonte para as duas camadas, garantindo fronteiras coerentes. Países em 1:110m; estados do Brasil gerados a partir do admin-1 em 1:10m. A malha do IBGE fica como opção futura se for preciso mais precisão.
+- Convertidos para **TopoJSON** em dois níveis de detalhe. Os estados são gerados pelo script `npm run geo:br-states -w @pf/web` (instruções no próprio script).
+- Arquivos em `apps/web/public/geo/` no desenvolvimento e em CDN na produção:
+
+```text
+geo/
+├── countries-low.topojson     # 1:110m
+├── br-states-low.topojson     # ~3 mil pontos
+└── br-states-medium.topojson  # ~10 mil pontos
+```
+
+- Identificadores: países pelo ISO 3166-1 (alfa-2 na URL), estados pelo **ISO 3166-2** (`BR-SP`), usado também na URL e como `geo_key` no banco.
+- O banco guarda apenas `geo_key`, código e centróide.
+- Países, estados e cidades vêm de **seed próprio**, não do provedor de futebol.
+- Estádios e clubes do provedor são associados a cidade/estado na ingestão. A API-Football entrega a cidade do estádio como `"Cidade, Estado"` (ex.: `"Rio de Janeiro, Rio de Janeiro"`): o normalizer separa as duas partes e casa por nome normalizado. Casos sem correspondência ficam com `city_id` nulo e vão para `unmatched_locations`.
+
+### Renderização (implementada na Fase 3)
+
+- O mapa base (oceano, países) é uma textura desenhada **uma única vez**.
+- Destaques de hover/seleção e a camada de estados são **remendos**: pedaços de esfera do tamanho da caixa do país/estado, levemente acima da superfície, com textura própria. Trocar o hover custa só o canvas do item, não o mapa inteiro.
+- O nível de detalhe dos estados troca pela distância da câmera (médio abaixo de 1,7; volta ao baixo acima de 1,85).
+
+### Municípios e catálogos (Fase 7)
+
+- **Municípios**: base aberta [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (MIT), 5.570 cidades com coordenadas, em `integrations/geo/data/br-municipalities.json` (gerado por `scripts/build-municipalities.ts`). O seed grava só as capitais; as demais cidades entram no banco **sob demanda**, quando um estádio ou clube aponta para elas. O fuso da base é aproximado (offset correto, nome IANA genérico).
+- **Catálogo de clubes** (`integrations/catalog/clubs.ts`): nome com acento, nome curto e cores, pelo nome normalizado do provedor ("Sao Paulo" → "São Paulo").
+- **Catálogo de estádios** (`integrations/catalog/stadiums.ts`): coordenadas aproximadas dos principais estádios. Sem ele, todos os estádios de uma cidade cairiam no mesmo ponto; para os que faltam, o globo afasta visualmente marcadores sobrepostos.
+
+### Níveis de zoom
+
+| Nível      | Cena                                                        | Mostra                                |
+| ---------- | ----------------------------------------------------------- | ------------------------------------- |
+| 1. Planeta | GlobeScene                                                  | Países, atmosfera, pontos ao vivo     |
+| 2. País    | GlobeScene (câmera aproximada)                              | Estados, pontos ao vivo, clubes       |
+| 3. Estado  | GlobeScene (câmera aproximada)                              | Marcadores de estádios, partidas      |
+| 4. Estádio | Painel com **miniatura 3D** do estádio procedural (Fase 11) | Estádio procedural, partidas do local |
+
+Cidade é informação, não etapa obrigatória de navegação.
+
+### Localização de uma partida (fallback)
+
+```text
+coordenada do estádio → coordenada da cidade → coordenada do clube mandante → sem marcador
+```
+
+Resolvida na ingestão e gravada em `matches.location_source` (`STADIUM | CITY | CLUB | NONE`).
+
+---
+
+## 7.1 Formato da API-Football (resultado da Fase 0)
+
+Regras do `ApiFootballNormalizer`, levantadas com a partida 1180459 (Vasco 4 x 1 São Paulo, Série A 2024):
+
+**Partida**
+
+- `fixture.date` já vem em UTC; `fixture.periods.first/second` são timestamps de início de cada tempo.
+- `fixture.status` = `{ long, short, elapsed, extra }`. Mapeamento de `short`:
+
+| API                                 | Planet                      |
+| ----------------------------------- | --------------------------- |
+| `TBD`, `NS`                         | `SCHEDULED`                 |
+| `1H`, `2H`, `ET`, `BT`, `P`, `LIVE` | `LIVE` (+ `current_period`) |
+| `HT`                                | `HALFTIME`                  |
+| `FT`, `AET`, `PEN`                  | `FINISHED`                  |
+| `PST`                               | `POSTPONED`                 |
+| `CANC`, `ABD`, `AWD`, `WO`          | `CANCELLED`                 |
+| `SUSP`, `INT`                       | `SUSPENDED`                 |
+
+Códigos desconhecidos são registrados em log e mantêm o status anterior.
+
+- Placar: `goals.home/away` é a fonte da verdade; `score.halftime`, `score.penalty` complementam.
+
+**Eventos** (sem ID próprio: identidade por fingerprint, §9)
+
+| `type` / `detail`             | Planet           | Observação                                                                  |
+| ----------------------------- | ---------------- | --------------------------------------------------------------------------- |
+| `Goal` / `Normal Goal`        | `GOAL`           | `assist` = assistência                                                      |
+| `Goal` / `Own Goal`           | `OWN_GOAL`       | `team` é o time **beneficiado**; o jogador é do adversário                  |
+| `Goal` / `Penalty`            | `PENALTY_GOAL`   |                                                                             |
+| `Goal` / `Missed Penalty`     | `MISSED_PENALTY` |                                                                             |
+| `Card` / `Yellow Card`        | `YELLOW`         | `comments` traz o motivo (ex.: `Foul`)                                      |
+| `Card` / `Red Card`           | `RED`            |                                                                             |
+| `Card` / `Second Yellow card` | `SECOND_YELLOW`  | grafia a confirmar quando aparecer                                          |
+| `subst` / `Substitution N`    | `SUBSTITUTION`   | `player` = **sai**, `assist` = **entra** (confirmado pelos minutos jogados) |
+| `Var` / qualquer              | `VAR`            | `detail` descreve a decisão                                                 |
+
+- Minuto = `time.elapsed` + `time.extra` (acréscimos, ex.: 45+3, 90+3).
+
+**Estatísticas**
+
+- Nomes em inglês mapeados para o catálogo de `DATABASE.md` (§4).
+- Valores mistos: inteiro, `null`, `"41%"`, `"1.28"`. Porcentagens viram número; `null` continua `null` (desconhecido, não zero).
+- Só vêm totais da partida (`period = ALL`); estatística por tempo fica para quando um provedor oferecer.
+- `goals_prevented` é ignorado (veio idêntico para os dois times, dado não confiável).
+
+**Escalações**
+
+- `formation`, `coach`, `startXI`, `substitutes`; `grid` = `"linha:coluna"`; `pos` = `G`, `D`, `M`, `F` ou `null`.
+- `team.colors.player.primary` (hex sem `#`) = cor do **uniforme usado na partida**; serve de cor padrão do clube enquanto não houver cadastro próprio.
+
+**Jogadores**
+
+- O mesmo jogador pode vir com **IDs diferentes** entre seções (ex.: Mateus Carvalho = 280739 na escalação e 375565 na seção `players`) e com nomes em formatos diferentes (`A. Franco` / `Alan Franco`). Regra: escalação e eventos são a fonte; a seção `players` (notas e estatísticas individuais) fica para o pós-MVP e nunca cria jogador.
+
+**Estádio**
+
+- `venues` não traz coordenadas, só nome, endereço, cidade e capacidade. A posição vem do fallback de localização (§7).
+
+**Plano gratuito**
+
+- Só temporadas de 2022 a 2024, 100 requisições/dia. Suficiente para desenvolvimento e replays; ao vivo exige plano pago (Fase 13).
+- Logos e fotos são servidos por `media.api-sports.io`: conferir nos termos de uso se podem ser exibidos num site público antes do deploy.
+
+---
+
+## 8. Ingestion e polling
+
+O scheduler classifica cada partida monitorada numa **faixa de polling** (`sync_state.poll_tier`):
+
+| Faixa       | Condição               | Ação                                     | Intervalo padrão            |
+| ----------- | ---------------------- | ---------------------------------------- | --------------------------- |
+| `SCHEDULED` | Início > 2h            | Atualiza calendário                      | 1× por dia                  |
+| `UPCOMING`  | Início ≤ 2h            | Snapshot (escalações saem perto do jogo) | 10 min                      |
+| `LIVE`      | Em andamento           | `getLiveFixtures` + snapshots em lote    | 15 s / 30 s                 |
+| `COOLDOWN`  | Encerrada há < 1h      | Snapshot final                           | 1× após 15 min e 1× após 1h |
+| `DONE`      | Encerrada e confirmada | Nenhuma                                  | —                           |
+
+Todos os intervalos são configuração, ajustados ao rate limit do provedor ativo.
+
+Estimativa de orçamento (API-Football Pro, a validar na Fase 0): durante jogos, ~240 chamadas/h de lista ao vivo + ~120/h de snapshots em lote ≈ 360/h. Seis horas de jogos por dia ≈ 2.200 chamadas, abaixo de 7.500/dia.
+
+**Implementação (Fase 13):**
+
+- `live/pollPolicy.ts`: regras puras de faixa (`classifyTier`) e próxima consulta (`nextPollAt`), com espera crescente em erro (até 5 min). Partida que passou do horário sem começar é consultada como ao vivo por até 3 h (atraso no início); depois disso, desiste.
+- `live/scheduler.ts` (`LiveScheduler`): a cada 15 s verifica quem está na hora (`sync_state.next_poll_at`). Uma vez por dia atualiza o calendário (`getFixturesByDate`, hoje e amanhã) das competições com `is_monitored`. As partidas vencidas são buscadas em lote (`getFixtureSnapshots`), e snapshots idênticos ao anterior (`last_snapshot_hash`) não são reprocessados.
+- O processamento (gravar, comparar e avisar pelo WebSocket) é o mesmo do replay: `LiveService.processSnapshot`.
+- Liga com `LIVE_PROVIDER=api-football` + `API_FOOTBALL_KEY` (o plano gratuito não acessa a temporada atual). `GET /api/live/status` mostra quantas partidas há em cada faixa.
+- O replay continua com o laço simples de 2 s (`LiveService.tick`).
+
+Ciclo de uma partida ao vivo:
+
+```text
+getLiveFixtures ──► placar/status mudou? ──► atualiza matches ──► emite score:update
+       │
+       └─ a cada 30 s ─► getFixtureSnapshots(ids) ──► valida ──► reconcilia eventos,
+                                                                estatísticas e escalações
+                                                                ──► emite events:update / stats:update
+```
+
+---
+
+## 9. Reconciliação de eventos
+
+### Identidade
+
+- Se o provedor fornece ID estável de evento: chave = `external_id`.
+- Senão: **fingerprint** = `tipo + time + minuto + acréscimo + ordinal` (ordinal = enésimo evento idêntico no mesmo minuto).
+- O **jogador não entra na chave**: correção de autor vira `UPDATE` com status `CORRECTED`.
+
+### Validade do snapshot
+
+A reconciliação só roda se o snapshot for válido:
+
+- requisição bem-sucedida e envelope sem erros;
+- partida presente na resposta;
+- status coerente com o anterior (não volta de `LIVE` para `SCHEDULED`);
+- a lista de eventos não caiu para zero quando havia eventos antes (tratada como suspeita e descartada).
+
+### Algoritmo
+
+```text
+para cada evento do snapshot:
+    existe pela chave? → atualiza campos (CORRECTED se algo mudou), missing_count = 0
+    não existe?        → INSERT (VALID)
+
+para cada evento VALID/CORRECTED do banco ausente no snapshot:
+    missing_count += 1
+    se missing_count >= 2 → status = CANCELLED, cancelled_at = agora, emite event:cancelled
+```
+
+Eventos nunca são apagados.
+
+---
+
+## 10. Placar e animações
+
+- `home_score`/`away_score` vêm **sempre** do campo de placar do provedor.
+- A animação de gol é disparada pela **mudança de placar**, não pelo evento.
+- Placar aumentou → `GOL` (o card mostra autor e minuto quando o evento correspondente chegar).
+- Placar diminuiu → `GOL ANULADO`.
+- Eventos atualizam a linha do tempo de forma independente.
+
+---
+
+## 11. Realtime (Socket.IO)
+
+Salas:
+
+| Sala         | Quem entra                                  |
+| ------------ | ------------------------------------------- |
+| `live`       | Home, aba Ao vivo, globo (pontos pulsantes) |
+| `match:{id}` | Página da partida                           |
+
+Mensagens (tipadas em `packages/shared`):
+
+| Evento            | Sala                 | Payload resumido                           |
+| ----------------- | -------------------- | ------------------------------------------ |
+| `score:update`    | `live`, `match:{id}` | id, placar, status, minuto, `direction: up | down` |
+| `status:update`   | `live`, `match:{id}` | id, status, período                        |
+| `events:update`   | `match:{id}`         | lista de eventos alterados                 |
+| `event:cancelled` | `match:{id}`         | id do evento                               |
+| `stats:update`    | `match:{id}`         | estatísticas alteradas                     |
+| `lineups:update`  | `match:{id}`         | escalações                                 |
+
+Ao entrar numa sala, o cliente busca o estado atual via REST e depois aplica as mensagens.
+
+---
+
+## 12. ReplayProvider
+
+- Implementa `FootballProvider` e gera respostas **no formato da API-Football**, que passam pelo mesmo normalizador, pela mesma ingestão e pelo mesmo Socket.IO dos dados reais.
+- **Gravações**: a partida embutida (`test/fixtures/api-football/fixture-1180459.json`) e qualquer partida encerrada que a importação salvou com detalhes em `replays/raw/cache/fixtures_ids-*.json`.
+- **Relógio virtual** (`replay/timeline.ts`): acréscimos deduzidos dos eventos (ex.: 45+3), intervalo comprimido para 4 minutos de jogo. A cada instante: eventos já acontecidos, placar contado a partir dos gols (o gol contra vale para o time do campo `team`), estatísticas de contagem crescendo proporcionalmente.
+- **Velocidade**: 10×, 20× ou 60× (até 120× pela API).
+- **Modo VAR**: insere um gol do visitante aos 52' que some aos 55'. A reconciliação o cancela após duas ausências e o placar volta, disparando a animação de GOL ANULADO.
+- Partidas de replay usam `external_id = "replay-<id>"` e reaproveitam clubes, estádios e competição reais. São apagadas ao iniciar outro replay, ao parar e ao subir o servidor.
+- Controle: `GET /api/replay`, `POST /api/replay/start` (`recordingId`, `speed`, `varDemo`), `POST /api/replay/stop`. Desliga com `REPLAY_ENABLED=false`.
+
+---
+
+## 13. Frontend
+
+### Rotas
+
+```text
+/                      Globo + atalhos (Ao vivo, Buscar)
+/agenda?d=AAAA-MM-DD   Jogos do dia, com calendário do mês (sem data: dia com jogo mais perto de hoje)
+/live                  Ao vivo e replay (aberto pela agenda)
+/search?q=
+/country/:code         Globo focado no país (ISO alfa-2, ex.: /country/BR)
+/region/:id            Globo focado no estado (id = ISO 3166-2, ex.: /region/BR-SP)
+/stadium/:id           Estádio (painel com miniatura 3D) + partidas
+/stadium/:id/3d        Estádio em tela cheia (o globo fica montado e parado por baixo)
+/match/:id             Partida: placar ao vivo + abas Resumo | Estatísticas | Escalações
+/club/:id              Clube, estádio e últimas partidas
+/player/:id            Jogador: números, clubes e partidas
+```
+
+As rotas controlam a câmera; navegar pela URL deve levar à mesma posição que navegar clicando. Estádio, partida e clube aproximam a câmera do ponto do estádio.
+
+O globo fica sempre montado; as páginas aparecem como **painel lateral** sobre ele (folha inferior no celular). Com um painel aberto, a câmera usa `setViewOffset` para centralizar o ponto em foco na área livre (à esquerda do painel no computador, no terço de cima no celular).
+
+### Linguagem visual: globo político de mesa
+
+A referência é o globo escolar de papel, não o "planeta de ficção científica": nada de fundo preto, estrelas, brilho ou neon.
+
+- **Cores** (`tailwind.config.js`): papel claro com gradiente radial suave, tinta `#16232D`, cinzas `muted` (`#53606B`) e `faint` (`#687580`, o mais claro que ainda passa no contraste AA sobre branco), `line/wash`, oceano `#5E89AC` e **um único acento**, o vermelho de alfinete `#D2452F` (ao vivo, marcadores, botão principal).
+- **Tipografia**: Archivo Variable (pacote `@fontsource-variable/archivo`, servido pelo próprio site), usando o eixo de largura (`wdth-semi`, `wdth-condensed`) em títulos e placar; números com `tabular-nums`. Sem rótulos em caixa-alta espaçada.
+- **Textos** em português natural, com vírgula ("Rio de Janeiro, 78.838 lugares", "assistência de X"), sem separadores "·".
+- **Ícones** desenhados à mão em SVG (`components/icons.tsx`), sem emoji.
+
+### Renderização do globo
+
+- **Cores dos países**: coloração de grafo gulosa sobre `topojson.neighbors` com 6 tons pastel (`features/explore/coloring.ts`); vizinhos nunca têm a mesma cor. Estados do Brasil usam a mesma técnica com tons mais saturados.
+- **Textura base** só com preenchimentos. Divisas, costa e meridianos são **linhas vetoriais** (`GlobeLines`, drei `Line`), nítidas em qualquer zoom; a grade usa uma polilinha contínua por meridiano/paralelo (com segmentos soltos e transparência ela ficava tracejada).
+- **Camadas por raio** (para não brigar no depth buffer): estados 1,0015 → hover 1,0025 → selecionado 1,0032 → grade 1,0036 → divisas 1,004 → contorno 1,0045.
+- País em foco: sai da textura base (evita halo borrado) e ganha um patch de alta resolução; os demais ficam esmaecidos. A costa de baixa resolução do mundo some quando há contorno detalhado dos estados.
+- `Canvas flat` (sem tone mapping ACES, que escurecia os pastéis), fundo transparente, luz ambiente forte e uma direcional fraca.
+- **Alfinetes** (`MapPins.tsx`): elementos HTML ancorados na esfera (drei `Html`), escondidos quando ficam do lado de trás; estádio = alfinete em gota, ao vivo = etiqueta branca com ponto vermelho pulsando e placar.
+
+### Estádio procedural
+
+`scenes/stadium/GenericStadium` gera o estádio a partir de `stadium_type` (anéis de arquibancada divididos em 4 fileiras cada, profundidade, cantos mais ou menos ovais), cobertura (`has_roof` ou porte ARENA), refletores e gramado com marcações desenhadas em canvas. As cadeiras usam as cores do clube da casa (cadeira branca troca pela cor secundária para não sumir no fundo claro). Aparece como miniatura girando no painel do estádio.
+
+**Tela cheia** (`/stadium/:id/3d`, `StadiumViewer`, carregado sob demanda):
+
+- Fade de entrada e câmera que se afasta até a visão geral; o globo continua montado com `frameloop="never"`, então voltar (botão ou Esc) devolve a câmera exatamente onde estava, sem custo de GPU enquanto o estádio está aberto.
+- Três vistas (`cameraViews.ts`): visão geral, arquibancada e beira do campo. A câmera vai com suavização e para quando a pessoa arrasta; em tela em pé a visão geral se afasta proporcionalmente.
+- Dia (luz hemisférica + sol com sombras, só no perfil `high`) e noite (refletores com `spotLight` de `decay` 0, previsível na escala 1 = 10 m).
+- Detalhes extras só nesta vista: torcida (duas malhas instanciadas, corpo e cabeça, ~78% de lotação, camisas que contrastam com a cadeira do anel, sempre a mesma com semente fixa), bancos de reservas, telão, traves com rede e bandeirinhas.
+- Se `model_url` existir, carrega o `.glb` (`useGLTF`), centraliza e escala pela largura do estádio; se o arquivo falhar, um `ErrorBoundary` volta para o procedural.
+
+### Componentes de interface compartilhados
+
+- `Tabs` + `TabPanel`: abas no padrão WAI-ARIA (setas, Home/End, tabindex itinerante, `aria-controls`). Usadas na partida, na competição e na escalação.
+- `useQueryState`: estado que vale compartilhar vai para a URL, trocado com `replace` (não enche o histórico). Partida: `?aba=lances|numeros|escalacoes`; competição: `?aba=tabela|rodadas|artilharia&temporada=&rodada=`.
+- `Segmented`: escolha única (radiogroup com setas). Dia/noite e vistas do estádio, velocidade do replay.
+- `MediaImage`: imagem de tamanho fixo com fundo neutro enquanto carrega, entrada suave e cadeia de endereços: cache da API → CDN do provedor direto pelo navegador → reserva (sigla nas cores do clube, camisa com número). Desiste de um endereço travado após 6 s. `ClubCrest`, `Logo` e a foto do jogador usam ele.
+- `useApi`: guarda as últimas 200 respostas por chave; voltar a uma tela mostra os dados na hora e atualiza em segundo plano. O botão "Tentar de novo" das mensagens de erro refaz só as buscas que falharam.
+
+### Movimento e desempenho
+
+- `prefers-reduced-motion`: sem voo de câmera, planeta e miniatura do estádio parados; mesmo sem a preferência, há botões "Pausar o giro" e "Pausar".
+- Resolução adaptativa no globo (`PerformanceMonitor` do drei): se o FPS cai abaixo de ~40, a densidade de pixels desce 25% por vez até o mínimo do perfil; se sobra fôlego, volta.
+- O globo para de desenhar com o estádio em tela cheia, e fica parado enquanto estádio, partida ou clube carregam.
+
+### Clubes seguidos
+
+`features/favorites`: lista no `localStorage` (até 12 clubes, com o resumo do clube para não depender do servidor), lida com `useSyncExternalStore` e sincronizada entre abas pelo evento `storage`. Aparece no botão "Seguir" do clube, num atalho no canto da tela inicial, na busca vazia e como linha destacada na classificação. Sem conta: é preferência do navegador.
+
+### Tempo real no frontend
+
+- `services/socket.ts`: uma conexão só, salas com contagem de referência e reentrada automática ao reconectar.
+- `useLiveVersion(sala, eventos)`: cada aviso sobe uma versão que faz parte da chave do `useApi`, então os dados são buscados de novo pela REST (o socket só sinaliza; a REST é a fonte).
+- `GoalCelebration`: escuta a sala `live`; placar subiu → cartão "Gol do X!" descendo do topo, com faixa na cor do clube; placar desceu → "Gol anulado". Respeita `prefers-reduced-motion`.
+- Globo: partidas ao vivo aparecem como etiqueta com ponto vermelho pulsando e o placar.
+
+### Mobile e desempenho (Fase 12)
+
+- **Perfil do aparelho** (`utils/device.ts`): celular (toque ou tela ≤ 640 px), ≤ 4 núcleos ou ≤ 4 GB → perfil `low`: textura do globo 2048 px (em vez de 4096), estados a 24 px/grau (em vez de 48), esfera com metade dos segmentos, sem sombras no estádio, sem antialiasing, densidade de pixels até 1,5.
+- **Modo leve**: sem WebGL, com `?lite=1` ou pelo link "Ver sem o 3D", o app não carrega o 3D e navega por listas (início, estados do país, estádios do estado). A escolha fica salva no navegador (tolerando armazenamento bloqueado).
+- **Divisão do pacote**: o globo e o estádio 3D são carregados sob demanda (`React.lazy`). Carga inicial ≈ 95 KB comprimidos de JS e CSS, mais a fonte (React, rotas, painéis); o 3D (Three.js + react-three-fiber ≈ 230 KB) só baixa quando o planeta aparece. Enquanto baixa, um planeta desenhado em CSS ocupa o lugar.
+- Placares e painéis aparecem sem esperar o 3D.
+- Menu do topo ocupa a largura toda no celular; painéis viram folha inferior.
+
+---
+
+## 14. API REST
+
+```text
+GET /api/countries
+GET /api/countries/:code/regions
+GET /api/regions/:id/stadiums
+GET /api/stadiums/:id
+GET /api/stadiums/:id/matches?from=&to=
+GET /api/clubs/:id
+GET /api/competitions/:id/matches?season=
+GET /api/matches/live
+GET /api/matches?date=
+GET /api/matches/:id
+GET /api/matches/:id/events
+GET /api/matches/:id/statistics
+GET /api/matches/:id/lineups
+GET /api/search?q=
+GET /api/health
+```
+
+Entradas (params e query) validadas com Zod; respostas tipadas pelos DTOs de `packages/shared`.
+
+Fases 7–10 adicionaram:
+
+```text
+GET  /api/matches/:id/events       linha do tempo (com status VALID/CORRECTED/CANCELLED e lado)
+GET  /api/matches/:id/statistics   estatísticas por time, já em pares mandante/visitante
+GET  /api/matches/:id/lineups      escalações com grid, uniforme e reservas
+GET  /api/media/:kind/:id.png      escudos e logos em cache local (kind = teams | leagues)
+GET  /api/replay                   + POST /start e /stop (modo replay)
+```
+
+O cache de mídia baixa a imagem do provedor uma vez e a guarda em `apps/api/.cache/media`; só aceita os padrões conhecidos (não é um proxy aberto). As URLs do provedor são reescritas para `/api/media/...` nas respostas.
+
+Depois do MVP:
+
+```text
+GET  /api/matches/:id/head-to-head  retrospecto entre os dois clubes (vitórias por clube, não por mando) e últimos encontros
+GET  /api/clubs/:id                 ganhou `campaign`: posição e números na liga mais recente (null em copas)
+GET  /api/matches?date=&offset=     partidas do dia no fuso de quem consulta (offset em minutos, Brasília = -180)
+GET  /api/matches/days?from=&to=&offset=   partidas por dia (calendário; até 62 dias)
+GET  /api/matches/nearest-day?date=&offset= dia com jogo mais perto da data
+GET  /api/players/:id               jogador: totais, clubes e partidas (das escalações e lances importados)
+GET  /api/competitions/:id/leaders?season=  artilharia e assistências
+GET  /api/clubs/:id/squad           elenco da temporada mais recente (jogos, gols, assistências por jogador)
+```
+
+Cache de mídia (`services/media.service.ts`): tenta os hosts `media`, `media-1..3.api-sports.io` com cabeçalhos de navegador; aceita a imagem pelos primeiros bytes (PNG, JPEG, GIF, WebP, SVG) e serve com o tipo certo; lembra falhas por 10 min; se o DNS da rede disser que o host não existe (bloqueio de operadora/roteador, visto na prática com `media.api-sports.io`), resolve o nome pelos DNS públicos de `MEDIA_DNS` (padrão 1.1.1.1 e 8.8.8.8) e baixa por HTTPS normal; registra no terminal o motivo das primeiras falhas. `npm run media:check` diagnostica, `npm run media:prefetch` (e o fim da importação) baixa tudo.
+
+Foto do jogador: `/api/media/players/:id.png`, pelo ID do provedor (padrão público da API-Football, sem gastar chamada). Sem foto, o site mostra uma camisa com o número nas cores do clube.
+
+**Dia do torcedor.** O dia é contado no fuso de quem consulta, não em UTC: um jogo às 21h30 de Brasília (00h30 UTC) é do dia 22, não do 23. O frontend manda o deslocamento do navegador para aquela data; o servidor converte o dia local em intervalo UTC (`services/calendar.ts`).
+
+**Números do jogador** (`services/playerStats.ts`): jogo conta se foi titular ou entrou numa substituição (a API manda quem entra no campo `assist`); gol contra fica separado; segundo amarelo conta como amarelo e vermelho; lances anulados ficam de fora. A posição vem do cadastro ou, sem ele, da posição mais frequente nas escalações. A artilharia soma por jogador; quem trocou de clube aparece pelo clube onde mais marcou.
+
+Implementadas na Fase 5, além das acima: `GET /api/countries/:code/stadiums` (alfinetes do globo) e `GET /api/clubs/:id` com as últimas partidas. Eventos, estatísticas e escalações entram com a ingestão (Fases 8 e 10).
+
+Regras:
+
+- IDs internos nas URLs (`/api/matches/1`), nunca o `external_id` do provedor.
+- Estados identificados pelo ISO 3166-2 (`/api/regions/BR-RJ/stadiums`).
+- `GET /api/matches?date=AAAA-MM-DD` usa o **dia em UTC**.
+- Busca ignora acentos e maiúsculas (collation `utf8mb4_unicode_ci`).
+
+---
+
+## 14.1 Classificação (Fase 12+)
+
+`domain/standings.ts` calcula a tabela a partir das partidas encerradas (sem chamada à API): pontos, vitórias, saldo, gols marcados e, por fim, ordem alfabética. Confronto direto e cartões ficam de fora. As faixas (Libertadores, rebaixamento...) vêm de `integrations/catalog/competitions.ts` e são indicativas.
+
+```text
+GET /api/competitions                       competições com partidas
+GET /api/competitions/:id                   dados + temporadas
+GET /api/competitions/:id/standings?season= classificação
+GET /api/competitions/:id/rounds?season=    rodadas + rodada atual
+GET /api/competitions/:id/matches?season=&round=
+```
+
+## 15. Ambientes e hospedagem
+
+| Ambiente          | Provedor                                                            | Infra                                                                                 |
+| ----------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Desenvolvimento   | `replay` (e `api-football` gratuito para importar)                  | Local: Vite em 5173 com proxy para a API em 3333                                      |
+| Demo de portfólio | `replay` contínuo (`REPLAY_AUTOPLAY=true`, `REPLAY_CONTROLS=false`) | Um serviço só (Docker): a API serve o build do frontend; plano gratuito pode hibernar |
+| Ao vivo real      | `api-football` pago (`LIVE_PROVIDER=api-football`)                  | Mesmo serviço, sem hibernar (plano pago) + MySQL persistente                          |
+
+- **Um endereço só em produção**: com `WEB_DIST`, a API serve `apps/web/dist` (arquivos em `/assets` com cache de 1 ano, resto com fallback para o `index.html` do React Router). WebSocket e REST no mesmo domínio, sem CORS.
+- Compressão gzip em todas as respostas.
+- `npm run start:prod -w @pf/api`: aplica migrations, roda o seed (idempotente) e sobe o servidor. A importação da temporada é feita à parte (pode rodar da sua máquina apontando para o banco de produção).
+- `Dockerfile` (multi-stage, só dependências de produção na imagem final) e `render.yaml` (blueprint do Render) na raiz.
+- Desligamento limpo em `SIGTERM`.
+
+---
+
+## 16. Erros, logs e segurança
+
+- Logs estruturados (JSON) com nível; toda chamada externa registra provedor, endpoint, duração e saldo de rate limit.
+- Erros do provedor nunca derrubam o processo; incrementam `sync_state.consecutive_errors` com backoff.
+- Segredos apenas em `.env` (nunca versionado); `.env.example` versionado.
+- CORS restrito ao domínio do frontend.
+- Rotas internas de replay desabilitadas quando `NODE_ENV=production` e provedor ≠ `replay`.
+
+---
+
+## 17. Testes
+
+Obrigatórios no MVP:
+
+- Normalizer: fixtures JSON reais → modelos internos.
+- Reconciliação: inserção, correção de autor, gol anulado, resposta vazia, evento que some uma vez e volta.
+- Scheduler: transição entre faixas de polling.
+- Placar: detecção de `direction: up|down`.
+
+Também cobertos: classificação, retrospecto, campanha, favoritos, vistas do estádio, rotas e telas (render estático). A integração contínua (`.github/workflows/ci.yml`) roda formatação, lint, tipos, build, migrations + seed num MySQL 8 descartável e todos os testes a cada push e pull request.
+
+**Ponta a ponta** (`e2e/`, Playwright): a API sobe servindo o build do site, como em produção, e o navegador percorre os fluxos principais no computador e num celular emulado (estado → estádio → tela cheia → Esc, partida → jogador, busca → seguir → atalho, agenda, artilharia, endereço inexistente). Roda no CI depois dos testes de unidade; em falha, os rastros ficam como artefato.
+
+**Acessibilidade**: as telas principais passam no axe-core sem violações (contraste AA, um `h1` por página, sem controles aninhados, rótulos em tabelas e gráficos).
+
+---
+
+## 18. Decisões registradas
+
+| #   | Decisão                                                         | Status                                                                                                                                                 |
+| --- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | API-Football como primeiro provedor real                        | **Confirmada na Fase 0** (Série A = liga 71)                                                                                                           |
+| D2  | Desenvolvimento com ReplayProvider sobre temporadas históricas  | **Confirmada**: plano gratuito libera 2022–2024                                                                                                        |
+| D3  | Geografia por seed próprio, Natural Earth para países e estados | Aceita (revisada: IBGE virou opção futura)                                                                                                             |
+| D4  | Estádio como cena separada, não zoom contínuo                   | Aceita                                                                                                                                                 |
+| D5  | Placar do provedor como fonte da verdade                        | Aceita                                                                                                                                                 |
+| D6  | MySQL vs. Postgres                                              | **MySQL** (compatível com MariaDB)                                                                                                                     |
+| D7  | Identidade de eventos por fingerprint                           | **Confirmada**: a API não fornece ID de evento                                                                                                         |
+| D8  | Localização de estádio pela cidade do seed                      | **Confirmada**: a API não fornece coordenadas                                                                                                          |
+| D9  | URL como fonte da verdade da câmera; estados por ISO 3166-2     | Aceita (Fase 3)                                                                                                                                        |
+| D10 | **Drizzle ORM** em vez de Prisma                                | Aceita (Fase 4): TypeScript puro, sem binários baixados na instalação, consultas próximas do SQL; migrations em SQL versionadas em `src/db/migrations` |
+| D12 | Escudos servidos pela própria API (cache em disco)              | Aceita (Fase 7): não depende do site do provedor no navegador e economiza banda                                                                        |
+| D13 | Base aberta de municípios + cidades criadas sob demanda         | Aceita (Fase 7): resolve qualquer cidade brasileira sem inflar o banco                                                                                 |
+| D14 | Catálogos editoriais de clubes e estádios                       | Aceita (Fase 7): nomes com acento, cores e coordenadas que o provedor não fornece                                                                      |
+| D15 | Replay gera respostas no formato do provedor real               | Aceita (Fase 9): testa normalizador, ingestão, reconciliação e WebSocket de verdade                                                                    |
+| D16 | Classificação calculada localmente                              | Aceita: zero chamadas à API, funciona com qualquer temporada importada                                                                                 |
+| D17 | Agendador por faixas com `sync_state`                           | Aceita (Fase 13): custo de API proporcional aos jogos em andamento                                                                                     |
+| D18 | API serve o frontend em produção                                | Aceita (Fase 13): um serviço, um domínio, WebSocket sem CORS                                                                                           |
+| D19 | Replay contínuo na demo pública                                 | Aceita (Fase 13): sempre há um jogo "ao vivo" para quem visita                                                                                         |
+| D11 | `.npmrc` com `legacy-peer-deps`                                 | Aceita: o drizzle-orm declara peers opcionais (expo, react-native) que conflitam com o React do frontend                                               |

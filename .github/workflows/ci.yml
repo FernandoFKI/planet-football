@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: planet_football
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      # os testes de integração rodam contra este banco descartável
+      DATABASE_URL: mysql://root:ci@127.0.0.1:3306/planet_football
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Formatação
+        run: npx prettier --check .
+      - name: Lint
+        run: npm run lint
+      - name: Tipos e build
+        run: npm run build
+      - name: Banco de teste (migrations + seed)
+        run: npm run db:reset -w @pf/api
+      - name: Testes
+        run: npm test
+      - name: Navegador para os testes de ponta a ponta
+        run: npx playwright install --with-deps chromium
+      - name: Banco limpo para os testes de ponta a ponta
+        run: npm run db:reset -w @pf/api
+      - name: Testes de ponta a ponta (computador e celular)
+        run: npm run e2e
+      - name: Rastros dos testes que falharam
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: test-results/
+          retention-days: 7

@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  /* toque: sem atraso de clique duplo e sem o flash azul do Android */
+  -webkit-tap-highlight-color: rgba(210, 69, 47, 0.12);
+  -webkit-text-size-adjust: 100%;
+}
+
+a,
+button,
+input,
+select,
+label,
+[role='tab'],
+[role='radio'] {
+  touch-action: manipulation;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+  /* luz de mesa: centro mais claro, bordas um pouco mais frias */
+  background: radial-gradient(ellipse 80% 70% at 45% 45%, #f6f8f9 0%, #e9edef 55%, #dde3e7 100%);
+  overflow: hidden;
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+::selection {
+  background: #fbe7e3;
+}
+
+:focus-visible {
+  outline: 2px solid #d2452f;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

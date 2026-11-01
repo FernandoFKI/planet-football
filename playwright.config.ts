@@ -1,0 +1,51 @@
+import { resolve } from 'node:path';
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * Testes de ponta a ponta: a API serve o build do site (como em produção) e o
+ * navegador percorre os fluxos principais. Precisam do banco com o seed
+ * (`npm run db:reset -w @pf/api`) e do build (`npm run build`).
+ *
+ *   npm run e2e
+ *
+ * Com E2E_BASE_URL, usa um servidor já no ar em vez de subir um.
+ */
+const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3333';
+
+export default defineConfig({
+  testDir: './e2e',
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  use: {
+    baseURL,
+    locale: 'pt-BR',
+    timezoneId: 'America/Sao_Paulo',
+    trace: 'retain-on-failure',
+    launchOptions: {
+      // WebGL por software: o globo funciona em máquinas sem placa de vídeo (CI)
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    },
+  },
+  projects: [
+    {
+      name: 'computador',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    { name: 'celular', use: { ...devices['Pixel 7'] }, testIgnore: /acessibilidade/ },
+  ],
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: 'npm run start -w @pf/api',
+        url: `${baseURL}/api/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+        env: {
+          WEB_DIST: resolve('apps/web/dist'),
+          REPLAY_AUTOPLAY: 'false',
+          LIVE_PROVIDER: '',
+        },
+      },
+});
