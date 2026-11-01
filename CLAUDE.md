@@ -7,10 +7,11 @@ Site de futebol com um globo 3D: planeta → país → estado → estádio → p
 ```bash
 npm install                          # na raiz (workspaces: @pf/web, @pf/api, @pf/shared)
 npm run dev                          # API (3333) + site (5173) com recarga
-npm test                             # unidade + integração (os de banco pulam sem DATABASE_URL)
+npm run test:unit                    # PADRÃO: site + API, pulando os testes de banco (SKIP_DB_TESTS=1)
+npm test                             # inclui os de banco: só com banco local vazio e se o João pedir
 npm run lint && npx prettier --check .
 npm run build                        # tipos da API + build do site
-npm run e2e                          # Playwright: fluxos + acessibilidade (precisa de build e banco com seed)
+npm run e2e                          # Playwright (precisa de banco com seed): só com banco local e se o João pedir
 npm run db:migrate -w @pf/api        # aplica migrations (seguro)
 npm run db:seed -w @pf/api           # dados de exemplo (idempotente)
 npm run import:season -w @pf/api -- --season 2024   # importa da API-Football (gasta cota)
@@ -18,14 +19,14 @@ npm run media:check -w @pf/api       # diagnostica por que os escudos não carre
 npm run media:prefetch -w @pf/api    # baixa escudos/logos para o cache local
 ```
 
-⚠️ `npm run db:reset -w @pf/api` **apaga o banco inteiro** (inclusive a temporada importada). Nunca rode sem o João pedir. Para testes de integração no banco dele, prefira não rodar `npm test` contra o banco com dados reais sem avisar: os testes de escrita criam partidas de teste.
+⚠️ `npm run db:reset -w @pf/api` **apaga o banco inteiro** (inclusive a temporada importada). Nunca rode sem o João pedir. O `apps/api/.env` aponta para o banco real (Clever Cloud, temporada 2024): os testes de integração (`api`, `competition`, `scheduler`, `writer`) esperam só o seed e gravam partidas de teste, então **nunca** rode `npm test` nem `npm run e2e` contra ele. Use `npm run test:unit`; os outros dois só com banco local vazio e quando o João pedir.
 
 ## Antes de dizer que terminou
 
 1. `npx tsc --noEmit -p apps/web` e `npx tsc --noEmit -p apps/api`
 2. `npm run lint` e `npx prettier --check .`
-3. `npm test`
-4. Mudou tela? Rode `npm run build && npm run e2e` (inclui axe-core) e confira no navegador.
+3. `npm run test:unit`
+4. Mudou tela? Rode `npm run build` e confira no navegador. `npm run e2e` (inclui axe-core) só com banco local vazio e se o João pedir.
 
 ## Mapa do código
 

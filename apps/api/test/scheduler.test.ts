@@ -4,7 +4,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq, inArray } from 'drizzle-orm';
-import { env } from '../src/config/env';
+import { dbTestsEnabled } from './dbGate';
 import { closeDb, getDb } from '../src/db/client';
 import * as t from '../src/db/schema';
 import type { MatchSnapshot, MatchStatus, PlanetMatch, PlanetTeam } from '../src/domain/models';
@@ -97,8 +97,8 @@ class FakeProvider implements FootballProvider {
   }
 }
 
-describe.skipIf(!env.databaseUrl)('LiveScheduler (banco real)', () => {
-  const db = env.databaseUrl ? getDb() : (undefined as never); // a coleta roda mesmo com skipIf
+describe.skipIf(!dbTestsEnabled)('LiveScheduler (banco real)', () => {
+  const db = dbTestsEnabled ? getDb() : (undefined as never); // a coleta roda mesmo com skipIf
   const provider = new FakeProvider();
   const emitted: { event: string; payload: { direction?: string } }[] = [];
   const live = new LiveService(

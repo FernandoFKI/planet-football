@@ -8,6 +8,7 @@
     "build": "tsc --noEmit",
     "start": "tsx src/server.ts",
     "test": "vitest run",
+    "test:unit": "vitest run --mode unit",
     "fase0": "tsx scripts/fase0.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",

@@ -9,6 +9,7 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w @pf/api\" \"npm run dev -w @pf/web\"",
     "build": "npm run build -w @pf/api && npm run build -w @pf/web",
     "test": "npm run test --workspaces --if-present",
+    "test:unit": "npm run test:unit --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
     "start": "npm run start:prod -w @pf/api",

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { and, eq } from 'drizzle-orm';
-import { env } from '../src/config/env';
+import { dbTestsEnabled } from './dbGate';
 import { closeDb, getDb } from '../src/db/client';
 import * as t from '../src/db/schema';
 import { normalizeSnapshot } from '../src/integrations/providers/api-football/normalizer';
@@ -16,8 +16,8 @@ const raw = JSON.parse(
 ).response[0];
 const PROVIDER = 'test-writer';
 
-describe.skipIf(!env.databaseUrl)('IngestionWriter (banco real)', () => {
-  const db = env.databaseUrl ? getDb() : (undefined as never); // a coleta roda mesmo com skipIf
+describe.skipIf(!dbTestsEnabled)('IngestionWriter (banco real)', () => {
+  const db = dbTestsEnabled ? getDb() : (undefined as never); // a coleta roda mesmo com skipIf
 
   afterAll(async () => {
     const [m] = await db.select().from(t.matches).where(eq(t.matches.provider, PROVIDER));

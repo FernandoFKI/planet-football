@@ -7,7 +7,7 @@ import request from 'supertest';
 import { eq, inArray } from 'drizzle-orm';
 import type { StandingsDTO } from '@pf/shared';
 import { createApp } from '../src/app';
-import { env } from '../src/config/env';
+import { dbTestsEnabled } from './dbGate';
 import { closeDb, getDb } from '../src/db/client';
 import * as t from '../src/db/schema';
 import type { PlanetMatch, PlanetTeam } from '../src/domain/models';
@@ -61,9 +61,9 @@ const match = (
   startedAtUtc: null,
 });
 
-describe.skipIf(!env.databaseUrl)('competição (banco real)', () => {
+describe.skipIf(!dbTestsEnabled)('competição (banco real)', () => {
   const app = createApp();
-  const db = env.databaseUrl ? getDb() : (undefined as never); // a coleta roda mesmo com skipIf
+  const db = dbTestsEnabled ? getDb() : (undefined as never); // a coleta roda mesmo com skipIf
   let competitionId = 0;
 
   beforeAll(async () => {

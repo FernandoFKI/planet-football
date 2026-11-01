@@ -8,11 +8,11 @@ import request from 'supertest';
 import type { MatchDTO, RegionDTO, StadiumDTO } from '@pf/shared';
 import { createApp } from '../src/app';
 import { closeDb } from '../src/db/client';
-import { env } from '../src/config/env';
+import { dbTestsEnabled } from './dbGate';
 
 const app = createApp();
 
-describe.skipIf(!env.databaseUrl)('API REST (banco de seed)', () => {
+describe.skipIf(!dbTestsEnabled)('API REST (banco de seed)', () => {
   afterAll(closeDb);
 
   it('lista países com nome em português', async () => {
