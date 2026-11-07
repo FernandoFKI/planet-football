@@ -1,6 +1,7 @@
 import type { ClubSummaryDTO, MatchStatDTO } from '@pf/shared';
 import { ClubCrest } from '../../components/ClubCrest';
-import { readableColor } from '../../utils/color';
+import { useDisplay } from '../../app/display';
+import { INK, readableColor } from '../../utils/color';
 
 const LABEL: Record<string, string> = {
   possession: 'Posse de bola',
@@ -41,8 +42,9 @@ export function StatBars({
   home: ClubSummaryDTO;
   away: ClubSummaryDTO;
 }) {
-  const homeColor = readableColor(home.primaryColor, home.secondaryColor, '#16232D');
-  let awayColor = readableColor(away.primaryColor, away.secondaryColor, '#5E89AC');
+  const { dark } = useDisplay();
+  const homeColor = readableColor(home.primaryColor, home.secondaryColor, INK, dark);
+  let awayColor = readableColor(away.primaryColor, away.secondaryColor, '#5E89AC', dark);
   if (awayColor === homeColor) awayColor = '#9AA7B0';
 
   return (
@@ -77,11 +79,11 @@ export function StatBars({
               <div className="flex h-[5px] gap-[3px]" aria-hidden>
                 <span
                   className="rounded-full"
-                  style={{ width: `${hp}%`, background: total ? homeColor : '#E3E8EB' }}
+                  style={{ width: `${hp}%`, background: total ? homeColor : 'rgb(var(--pf-line))' }}
                 />
                 <span
                   className="flex-1 rounded-full"
-                  style={{ background: total ? awayColor : '#E3E8EB' }}
+                  style={{ background: total ? awayColor : 'rgb(var(--pf-line))' }}
                 />
               </div>
             </li>

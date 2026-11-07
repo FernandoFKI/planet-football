@@ -145,11 +145,11 @@ function PinShape({ active }: { active: boolean }) {
     >
       <path
         d="M10 25.5C10 25.5 1 15.8 1 9.6A9 9 0 0 1 19 9.6C19 15.8 10 25.5 10 25.5Z"
-        fill={active ? '#16232D' : '#D2452F'}
+        fill={active ? 'rgb(var(--pf-ink))' : 'rgb(var(--pf-pin))'}
         stroke="#fff"
         strokeWidth="1.6"
       />
-      <circle cx="10" cy="9.6" r="3.4" fill="#fff" />
+      <circle cx="10" cy="9.6" r="3.4" fill={active ? 'rgb(var(--pf-card))' : '#fff'} />
     </svg>
   );
 }

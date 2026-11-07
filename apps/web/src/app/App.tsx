@@ -391,7 +391,7 @@ export function App() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-lg bg-ink px-4 py-2 text-[14px] font-semibold text-white hover:bg-ink/90"
+              className="rounded-lg bg-ink px-4 py-2 text-[14px] font-semibold text-card hover:bg-ink/90"
             >
               Recarregar
             </button>
@@ -415,7 +415,7 @@ export function App() {
       {panel && (
         <a
           href="#conteudo"
-          className="sr-only z-[130] rounded-lg bg-ink px-3 py-2 text-[14px] font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+          className="sr-only z-[130] rounded-lg bg-ink px-3 py-2 text-[14px] font-semibold text-card focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
         >
           Pular para o conteúdo
         </a>
@@ -427,6 +427,7 @@ export function App() {
             paused={route.page === 'stadium3d'}
             spin={spin}
             reducedMotion={display.reducedMotion}
+            dark={display.dark}
             panelOpen={!!panel}
             focus={focus}
             world={world}
@@ -477,7 +478,7 @@ export function App() {
 function GlobeLoading() {
   return (
     <div className="absolute inset-0 flex items-center justify-center" role="status">
-      <div className="aspect-square w-[min(62vw,78vh)] animate-pulse rounded-full bg-[radial-gradient(circle_at_38%_35%,#86A9C5,#5E89AC_55%,#4B7395)] shadow-[0_30px_60px_-30px_rgba(22,35,45,.45)]" />
+      <div className="aspect-square w-[min(62vw,78vh)] animate-pulse rounded-full bg-[radial-gradient(circle_at_38%_35%,#86A9C5,#5E89AC_55%,#4B7395)] shadow-[0_30px_60px_-30px_rgba(22,35,45,.45)] dark:bg-[radial-gradient(circle_at_38%_35%,#2D5378,#1D3A57_55%,#142B42)] dark:shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" />
       <span className="sr-only">Carregando o planeta…</span>
     </div>
   );

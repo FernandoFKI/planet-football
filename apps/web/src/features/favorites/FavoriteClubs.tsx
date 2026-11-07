@@ -33,7 +33,7 @@ export function FavoritesShortcut() {
   return (
     <nav
       aria-label="Seus clubes"
-      className="pointer-events-auto inline-block rounded-2xl border border-white/60 bg-card/85 px-4 py-3 shadow-lift backdrop-blur"
+      className="pointer-events-auto inline-block rounded-2xl border border-card/60 bg-card/85 px-4 py-3 shadow-lift backdrop-blur"
     >
       <p className="mb-2 text-[12.5px] text-muted">Seus clubes</p>
       <ul className="flex flex-wrap gap-1.5">

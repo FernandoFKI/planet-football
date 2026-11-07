@@ -8,6 +8,20 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#E9EDEF" />
+    <script>
+      // Tema antes do React, para não piscar o tema errado (regra igual à de src/utils/theme.ts).
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem('pf:tema');
+        } catch (e) {}
+        var dark =
+          choice === 'dark' ||
+          (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name="theme-color"]').content = '#0E1823';
+      })();
+    </script>
     <meta
       name="description"
       content="Explore o futebol brasileiro num globo 3D: estádios, partidas, tabela e jogos ao vivo."

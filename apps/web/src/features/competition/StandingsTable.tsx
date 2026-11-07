@@ -6,10 +6,11 @@ import { usePreloadImages } from '../../components/MediaImage';
 import { useFavorites } from '../favorites/favorites';
 
 const ZONE_COLOR: Record<StandingZone, string> = {
-  LIBERTADORES: '#2F6FB0',
-  PRE_LIBERTADORES: '#7FA8D1',
-  SUDAMERICANA: '#3E9B6A',
-  RELEGATION: '#D2452F',
+  // cores do tema (variáveis CSS): acompanham claro e escuro
+  LIBERTADORES: 'rgb(var(--pf-info))',
+  PRE_LIBERTADORES: 'rgb(var(--pf-info) / .5)',
+  SUDAMERICANA: 'rgb(var(--pf-good))',
+  RELEGATION: 'rgb(var(--pf-pin))',
 };
 
 const CREST = 22;
@@ -17,7 +18,7 @@ const CREST = 22;
 const TOP_ROWS = 10;
 
 const FORM: Record<FormResult, { label: string; cls: string }> = {
-  W: { label: 'V', cls: 'bg-[#DDEFE2] text-[#24704A]' },
+  W: { label: 'V', cls: 'bg-good-soft text-good' },
   D: { label: 'E', cls: 'bg-wash text-muted' },
   L: { label: 'D', cls: 'bg-pin-soft text-pin' },
 };

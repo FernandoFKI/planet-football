@@ -40,7 +40,7 @@ function ReplayControls({ onChanged }: { onChanged: () => void }) {
           <button
             type="button"
             onClick={() => navigate(matchPath(data.running!.matchId))}
-            className="mt-3 rounded-lg bg-ink px-4 py-2 text-[14px] font-semibold text-white hover:bg-ink/90"
+            className="mt-3 rounded-lg bg-ink px-4 py-2 text-[14px] font-semibold text-card hover:bg-ink/90"
           >
             Ver a partida
           </button>
@@ -91,7 +91,7 @@ function ReplayControls({ onChanged }: { onChanged: () => void }) {
           <button
             type="button"
             onClick={() => navigate(matchPath(data.running!.matchId))}
-            className="rounded-lg bg-ink px-4 py-2 text-[14px] font-semibold text-white hover:bg-ink/90"
+            className="rounded-lg bg-ink px-4 py-2 text-[14px] font-semibold text-card hover:bg-ink/90"
           >
             Ver a partida
           </button>
@@ -152,7 +152,7 @@ function ReplayControls({ onChanged }: { onChanged: () => void }) {
               type="checkbox"
               checked={varDemo}
               onChange={(e) => setVarDemo(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#D2452F]"
+              className="mt-0.5 h-4 w-4 accent-pin"
             />
             <span>
               Incluir um gol anulado pelo VAR
@@ -166,7 +166,7 @@ function ReplayControls({ onChanged }: { onChanged: () => void }) {
             type="button"
             disabled={busy}
             onClick={start}
-            className="w-full rounded-lg bg-pin px-4 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#B93A26] disabled:opacity-50"
+            className="w-full rounded-lg bg-pin px-4 py-2.5 text-[15px] font-semibold text-on-pin transition-colors hover:bg-pin/90 disabled:opacity-50"
           >
             {busy ? 'Começando…' : 'Começar a partida'}
           </button>

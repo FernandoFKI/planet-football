@@ -8,11 +8,23 @@ export function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Escolhe uma cor do clube que apareça sobre fundo claro (evita branco). */
-export function readableColor(primary: string | null, secondary: string | null, fallback: string) {
-  for (const c of [primary, secondary]) if (c && luminance(c) < 0.75) return c;
+/**
+ * Escolhe uma cor do clube que apareça sobre o fundo do tema: no claro evita
+ * branco; no escuro evita preto e azul-marinho (que somem no papel escuro).
+ */
+export function readableColor(
+  primary: string | null,
+  secondary: string | null,
+  fallback: string,
+  dark = false,
+) {
+  for (const c of [primary, secondary])
+    if (c && (dark ? luminance(c) > 0.1 : luminance(c) < 0.75)) return c;
   return fallback;
 }
+
+/** Tinta do tema (variável CSS): vale como cor reserva nos dois temas. */
+export const INK = 'rgb(var(--pf-ink))';
 
 /** Texto legível sobre uma cor de fundo. */
 export const textOn = (bg: string) => (luminance(bg) > 0.45 ? '#16232D' : '#FFFFFF');

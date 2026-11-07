@@ -66,7 +66,7 @@ export function ClubPanel({
                   key={i}
                   className={`ml-0.5 flex h-5 w-5 items-center justify-center rounded text-[11px] font-bold ${
                     f === 'V'
-                      ? 'bg-[#DDEFE2] text-[#24704A]'
+                      ? 'bg-good-soft text-good'
                       : f === 'D'
                         ? 'bg-pin-soft text-pin'
                         : 'bg-wash text-muted'

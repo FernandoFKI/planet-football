@@ -61,8 +61,8 @@ export function Segmented<T extends string | number>({
             className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin sm:px-3.5 sm:text-[14px] ${
               on
                 ? tone === 'dark'
-                  ? 'bg-white font-semibold text-ink'
-                  : 'bg-ink font-semibold text-white'
+                  ? 'bg-white font-semibold text-[#16232D]'
+                  : 'bg-ink font-semibold text-card'
                 : tone === 'dark'
                   ? 'text-white/70 hover:text-white'
                   : 'text-muted hover:text-ink'

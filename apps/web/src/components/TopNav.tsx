@@ -85,7 +85,7 @@ export function TopNav() {
         <p
           id="search-hint"
           role="status"
-          className={`absolute right-0 top-full mt-2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12.5px] text-white shadow-lift ${tooShort ? '' : 'sr-only'}`}
+          className={`absolute right-0 top-full mt-2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12.5px] text-card shadow-lift ${tooShort ? '' : 'sr-only'}`}
         >
           {tooShort ? 'Digite ao menos 2 letras' : ''}
         </p>

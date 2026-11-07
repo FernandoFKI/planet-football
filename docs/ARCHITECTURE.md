@@ -419,7 +419,25 @@ O globo fica sempre montado; as páginas aparecem como **painel lateral** sobre 
 
 A referência é o globo escolar de papel, não o "planeta de ficção científica": nada de fundo preto, estrelas, brilho ou neon.
 
-- **Cores** (`tailwind.config.js`): papel claro com gradiente radial suave, tinta `#16232D`, cinzas `muted` (`#53606B`) e `faint` (`#687580`, o mais claro que ainda passa no contraste AA sobre branco), `line/wash`, oceano `#5E89AC` e **um único acento**, o vermelho de alfinete `#D2452F` (ao vivo, marcadores, botão principal).
+- **Cores** (`tailwind.config.js` → variáveis CSS em `src/index.css`, canais RGB para o Tailwind aplicar opacidade): papel claro com gradiente radial suave, tinta `#16232D`, cinzas `muted` (`#53606B`) e `faint` (`#5C6974`), `line/wash`, oceano `#5E89AC` e **um único acento**, o vermelho de alfinete `pin` (ao vivo, marcadores, botão principal). Tokens extras só para faixas da tabela e vitória: `good`/`good-soft` e `info`/`info-soft`; `on-pin` é o texto sobre fundo pin.
+- **Tema escuro** ("globo de mesa à noite"): fundo azul-noite com luz de abajur (`--pf-desk`), papel escuro (`card` `#16222E`), tinta clara (`#E7EDF2`) e o mesmo vermelho como único acento, um pouco mais claro (`#F0705A`) para ler como texto no escuro. `color-scheme: dark` deixa selects e barras de rolagem nativos escuros.
+  - Escolha: Sistema (padrão, `prefers-color-scheme`), Claro ou Escuro, no `ThemePicker` (`Segmented`) da tela inicial e do modo leve; guardada em `localStorage` (`pf:tema`, com try/catch). Estado em `DisplayProvider` (`theme`, `setTheme`, `dark`), regras em `utils/theme.ts`.
+  - Sem piscar: um script de 10 linhas no `<head>` do `index.html` aplica `data-theme` no `<html>` e o `meta theme-color` antes do React. O teste `utils/theme.test.ts` roda esse script e confere que ele decide igual a `utils/theme.ts`.
+  - Cores de clube em barras e na celebração de gol: `readableColor(..., dark)` evita branco no claro e preto/azul-marinho no escuro.
+- **Contraste AA** (texto normal ≥ 4,5:1), conferido nos dois temas:
+
+  | Par                                        | Claro                 | Escuro                |
+  | ------------------------------------------ | --------------------- | --------------------- |
+  | ink sobre card / wash / paper              | 16,0 / 14,7 / 13,6    | 13,7 / 12,2 / 15,2    |
+  | muted sobre card / wash / paper            | 6,5 / 5,9 / 5,5       | 7,8 / 7,0 / 8,7       |
+  | faint sobre card / wash / paper            | 5,6 / 5,2 / 4,8       | 6,1 / 5,5 / 6,8       |
+  | pin sobre card / wash / pin-soft / paper   | 5,4 / 5,0 / 4,7 / 4,6 | 5,5 / 4,9 / 5,1 / 6,1 |
+  | card sobre ink (botão escuro)              | 16,0                  | 13,7                  |
+  | on-pin sobre pin                           | 5,4                   | 6,1                   |
+  | good sobre good-soft, info sobre info-soft | 5,0 / 6,1             | 6,9 / 6,9             |
+
+  Para isso o tema claro mudou de leve: `faint` `#687580` → `#5C6974` e `pin` `#D2452F` → `#BF3B26` (antes, `faint` sobre `paper` dava 4,0 e `pin` sobre `pin-soft` 3,8). O axe (WCAG 2.1 AA) passa sem problemas nas telas principais nos dois temas.
+
 - **Tipografia**: Archivo Variable (pacote `@fontsource-variable/archivo`, servido pelo próprio site), usando o eixo de largura (`wdth-semi`, `wdth-condensed`) em títulos e placar; números com `tabular-nums`. Sem rótulos em caixa-alta espaçada.
 - **Textos** em português natural, com vírgula ("Rio de Janeiro, 78.838 lugares", "assistência de X"), sem separadores "·".
 - **Ícones** desenhados à mão em SVG (`components/icons.tsx`), sem emoji.
@@ -431,6 +449,7 @@ A referência é o globo escolar de papel, não o "planeta de ficção científi
 - **Camadas por raio** (para não brigar no depth buffer): estados 1,0015 → hover 1,0025 → selecionado 1,0032 → grade 1,0036 → divisas 1,004 → contorno 1,0045.
 - País em foco: sai da textura base (evita halo borrado) e ganha um patch de alta resolução; os demais ficam esmaecidos. A costa de baixa resolução do mundo some quando há contorno detalhado dos estados.
 - `Canvas flat` (sem tone mapping ACES, que escurecia os pastéis), fundo transparente, luz ambiente forte e uma direcional fraca.
+- **Globo à noite** (`scenes/globe/theme.ts`): `GLOBE_DARK` tem oceano `#1D3A57`, os mesmos seis tons pastel misturados ~45% com o azul-noite e divisas, litoral e grade claros. `Earth` recebe a paleta e redesenha a textura base quando o tema muda.
 - **Alfinetes** (`MapPins.tsx`): elementos HTML ancorados na esfera (drei `Html`), escondidos quando ficam do lado de trás; estádio = alfinete em gota, ao vivo = etiqueta branca com ponto vermelho pulsando e placar.
 - **Clique nos alfinetes**: área de clique de 32×36 px (o desenho é menor); os eventos param na raiz do Html (React `stopPropagation`), para o mapa embaixo não ser selecionado junto. A cada quadro, alfinetes que se sobrepõem na tela ficam lado a lado (`separatePins`), em qualquer zoom.
 - **Clique × arrasto no globo** (`Earth.tsx`): país/estado só é selecionado se o ponteiro foi apertado no próprio canvas e andou menos de 6 px até soltar (`isPress`); girar o globo e soltar em cima de um estado não navega.

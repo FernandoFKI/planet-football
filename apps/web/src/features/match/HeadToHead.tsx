@@ -3,7 +3,8 @@ import { ClubCrest } from '../../components/ClubCrest';
 import { MatchList } from '../../components/MatchRow';
 import { SectionTitle } from '../../components/Panel';
 import { Empty } from '../../components/States';
-import { readableColor } from '../../utils/color';
+import { useDisplay } from '../../app/display';
+import { INK, readableColor } from '../../utils/color';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -17,8 +18,9 @@ export function HeadToHead({
   home: ClubSummaryDTO;
   away: ClubSummaryDTO;
 }) {
-  const homeColor = readableColor(home.primaryColor, home.secondaryColor, '#16232D');
-  let awayColor = readableColor(away.primaryColor, away.secondaryColor, '#5E89AC');
+  const { dark } = useDisplay();
+  const homeColor = readableColor(home.primaryColor, home.secondaryColor, INK, dark);
+  let awayColor = readableColor(away.primaryColor, away.secondaryColor, '#5E89AC', dark);
   if (awayColor.toLowerCase() === homeColor.toLowerCase()) awayColor = '#8B97A0';
 
   return (

@@ -4,6 +4,7 @@ import { useDisplay } from '../../app/display';
 import { ChevronRight } from '../../components/icons';
 import { acronym, Logo } from '../../components/Logo';
 import { Panel, SectionTitle } from '../../components/Panel';
+import { ThemePicker } from '../../components/ThemePicker';
 import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
 import { api } from '../../services/api';
@@ -65,11 +66,18 @@ export function LiteHome() {
         <button
           type="button"
           onClick={() => setLite(false)}
-          className="mt-6 w-full rounded-lg bg-ink px-4 py-2.5 text-[14.5px] font-semibold text-white hover:bg-ink/90"
+          className="mt-6 w-full rounded-lg bg-ink px-4 py-2.5 text-[14.5px] font-semibold text-card hover:bg-ink/90"
         >
           Ativar o planeta 3D
         </button>
       )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+        <span className="text-[13.5px] text-muted" aria-hidden>
+          Tema
+        </span>
+        <ThemePicker />
+      </div>
     </Panel>
   );
 }

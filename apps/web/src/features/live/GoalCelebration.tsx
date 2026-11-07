@@ -4,7 +4,8 @@ import { LIVE_ROOM, type ScoreUpdate } from '@pf/shared';
 import { matchPath } from '../../app/routes';
 import { ClubCrest } from '../../components/ClubCrest';
 import { useLiveRoom } from '../../hooks/useLive';
-import { readableColor } from '../../utils/color';
+import { useDisplay } from '../../app/display';
+import { INK, readableColor } from '../../utils/color';
 import { formatMinute } from '../../utils/format';
 
 const DURATION = 4200;
@@ -14,6 +15,7 @@ const DURATION = 4200;
  * Um cartão discreto que desce do topo, com a cor do clube na lateral.
  */
 export function GoalCelebration() {
+  const { dark } = useDisplay();
   const navigate = useNavigate();
   const [queue, setQueue] = useState<ScoreUpdate[]>([]);
   const [leaving, setLeaving] = useState(false);
@@ -44,8 +46,8 @@ export function GoalCelebration() {
   const goal = current.direction === 'up';
   const team = current.side === 'home' ? current.home : current.away;
   const stripe = goal
-    ? readableColor(team.primaryColor, team.secondaryColor, '#16232D')
-    : '#D2452F';
+    ? readableColor(team.primaryColor, team.secondaryColor, INK, dark)
+    : 'rgb(var(--pf-pin))';
   const teamName = team.shortName ?? team.name;
 
   return (

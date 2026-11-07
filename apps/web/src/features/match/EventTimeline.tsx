@@ -23,7 +23,7 @@ function Icon({ type }: { type: MatchEventDTO['type'] }) {
       return <SubIcon />;
     case 'VAR':
       return (
-        <span className="rounded bg-ink px-1 text-[9.5px] font-bold leading-4 text-white">VAR</span>
+        <span className="rounded bg-ink px-1 text-[9.5px] font-bold leading-4 text-card">VAR</span>
       );
   }
 }

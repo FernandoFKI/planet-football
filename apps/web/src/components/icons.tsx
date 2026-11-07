@@ -94,8 +94,8 @@ export const CardIcon = ({ color, second }: { color: string; second?: string }) 
 
 export const SubIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base({ width: 16, height: 16, ...p })}>
-    <path d="M7 4v13M3.5 13.5L7 17l3.5-3.5" stroke="#C0392B" />
-    <path d="M17 20V7M13.5 10.5L17 7l3.5 3.5" stroke="#2F8F5B" />
+    <path d="M7 4v13M3.5 13.5L7 17l3.5-3.5" stroke="rgb(var(--pf-pin))" />
+    <path d="M17 20V7M13.5 10.5L17 7l3.5 3.5" stroke="rgb(var(--pf-good))" />
   </svg>
 );
 

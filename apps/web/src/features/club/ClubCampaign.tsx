@@ -5,9 +5,9 @@ import { acronym, Logo } from '../../components/Logo';
 import { ChevronRight } from '../../components/icons';
 
 const ZONE_TEXT: Record<StandingZone, { text: string; cls: string }> = {
-  LIBERTADORES: { text: 'na zona da Libertadores', cls: 'bg-[#E3EDF7] text-[#24598F]' },
-  PRE_LIBERTADORES: { text: 'na zona da pré-Libertadores', cls: 'bg-[#E3EDF7] text-[#24598F]' },
-  SUDAMERICANA: { text: 'na zona da Sul-Americana', cls: 'bg-[#DDEFE2] text-[#24704A]' },
+  LIBERTADORES: { text: 'na zona da Libertadores', cls: 'bg-info-soft text-info' },
+  PRE_LIBERTADORES: { text: 'na zona da pré-Libertadores', cls: 'bg-info-soft text-info' },
+  SUDAMERICANA: { text: 'na zona da Sul-Americana', cls: 'bg-good-soft text-good' },
   RELEGATION: { text: 'na zona de rebaixamento', cls: 'bg-pin-soft text-pin' },
 };
 

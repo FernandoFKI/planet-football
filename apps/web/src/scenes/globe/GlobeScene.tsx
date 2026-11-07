@@ -7,8 +7,11 @@ import type { GlobeQuality } from '../../utils/device';
 import { CameraRig, PLANET_DISTANCE, type CameraTarget } from './CameraRig';
 import { Earth, type EarthProps } from './Earth';
 import { LivePins, StadiumPins } from './MapPins';
+import { globePalette } from './theme';
 
-interface GlobeSceneProps extends EarthProps {
+interface GlobeSceneProps extends Omit<EarthProps, 'palette'> {
+  /** Tema escuro: globo à noite. */
+  dark: boolean;
   /** Para onde a câmera deve ir (estádio, estado, país ou nada = planeta). */
   focus: CameraTarget | null;
   stadiums: StadiumSummaryDTO[];
@@ -58,6 +61,7 @@ export function GlobeScene({
   quality,
   panelOpen,
   paused = false,
+  dark,
   spin = true,
   reducedMotion = false,
   ...earth
@@ -83,7 +87,7 @@ export function GlobeScene({
       <ambientLight intensity={2.1} />
       <directionalLight position={[-3, 2.5, 5]} intensity={0.9} />
 
-      <Earth {...earth} quality={quality} />
+      <Earth {...earth} palette={globePalette(dark)} quality={quality} />
       <StadiumPins stadiums={stadiums} selectedId={selectedStadiumId} onSelect={onSelectStadium} />
       <LivePins matches={liveMatches} onSelect={onSelectMatch} />
 

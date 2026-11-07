@@ -70,7 +70,7 @@ function Pitch({ lineup }: { lineup: LineupDTO }) {
               </span>
               <Link
                 to={playerPath(p.playerId)}
-                className="max-w-full truncate rounded bg-white/90 px-1 text-[11px] font-medium leading-tight text-ink hover:bg-white hover:underline"
+                className="max-w-full truncate rounded bg-card/90 px-1 text-[11px] font-medium leading-tight text-ink hover:bg-card hover:underline"
               >
                 {shortName(p.name)}
               </Link>

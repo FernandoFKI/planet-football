@@ -11,7 +11,7 @@ import { uvToLonLat } from '../../utils/geo';
 import { drawBaseMap } from './drawCountries';
 import { FeaturePatch } from './FeaturePatch';
 import { GlobeLines, GlobePolylines } from './GlobeLines';
-import { globeTheme as t, landColor, regionColor } from './theme';
+import { landColor, regionColor, type GlobePalette } from './theme';
 
 /** Arrasto (em px) a partir do qual soltar o botão não é clique: girar o globo não navega. */
 const CLICK_TOLERANCE = 6;
@@ -53,6 +53,8 @@ export interface EarthProps {
   onHover: (hover: { country: Country | null; region: Region | null }) => void;
   onSelectCountry: (country: Country) => void;
   onSelectRegion: (region: Region) => void;
+  /** Cores do globo no tema atual (claro ou à noite). */
+  palette: GlobePalette;
 }
 
 export function Earth({
@@ -66,6 +68,7 @@ export function Earth({
   onHover,
   onSelectCountry,
   onSelectRegion,
+  palette: t,
   quality,
 }: EarthProps & { quality: GlobeQuality }) {
   const countries = useMemo(() => world?.countries ?? [], [world]);
@@ -84,12 +87,12 @@ export function Earth({
     return tex;
   }, [canvas]);
 
-  // A base só é redesenhada quando o país em foco muda (não no hover).
+  // A base só é redesenhada quando o país em foco ou o tema mudam (não no hover).
   const focusId = selectedCountry?.id ?? null;
   useEffect(() => {
-    drawBaseMap(canvas, countries, focusId);
+    drawBaseMap(canvas, countries, focusId, t);
     texture.needsUpdate = true;
-  }, [canvas, texture, countries, focusId]);
+  }, [canvas, texture, countries, focusId, t]);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
@@ -104,9 +107,9 @@ export function Earth({
   const regionLayer = useMemo(
     () => ({
       features: regions.map((r) => (lod === 'medium' ? r.featureDetailed : r.feature)),
-      fills: regions.map((r) => regionColor(r.colorIndex)),
+      fills: regions.map((r) => regionColor(t, r.colorIndex)),
     }),
-    [regions, lod],
+    [regions, lod, t],
   );
 
   // ---------- interação ----------
@@ -190,7 +193,7 @@ export function Earth({
       {selectedCountry && regions.length === 0 && (
         <FeaturePatch
           features={[selectedCountry.feature]}
-          fill={landColor(selectedCountry.colorIndex)}
+          fill={landColor(t, selectedCountry.colorIndex)}
           bounds={selectedCountry.bounds}
           radius={R.regions}
           pxPerDeg={quality.regionPxPerDeg}
@@ -213,7 +216,7 @@ export function Earth({
         <FeaturePatch
           features={[hoveredCountry.feature]}
           fill={t.hoverFill}
-          opacity={0.38}
+          opacity={t.hoverOpacity}
           bounds={hoveredCountry.bounds}
           radius={R.hover}
         />
@@ -222,7 +225,7 @@ export function Earth({
         <FeaturePatch
           features={[featureOf(hoveredRegion)]}
           fill={t.hoverFill}
-          opacity={0.38}
+          opacity={t.hoverOpacity}
           bounds={hoveredRegion.bounds}
           radius={R.hover}
           pxPerDeg={quality.regionPxPerDeg}
@@ -233,7 +236,7 @@ export function Earth({
       {selectedRegion && (
         <FeaturePatch
           features={[featureOf(selectedRegion)]}
-          fill={regionColor(selectedRegion.colorIndex)}
+          fill={regionColor(t, selectedRegion.colorIndex)}
           bounds={selectedRegion.bounds}
           radius={R.selected}
           pxPerDeg={selectedPx}
@@ -241,7 +244,13 @@ export function Earth({
       )}
 
       {/* grade de meridianos e paralelos, a cada 10° */}
-      <GlobePolylines lines={GRATICULE} color="#FFFFFF" opacity={0.16} width={1} radius={1.0036} />
+      <GlobePolylines
+        lines={GRATICULE}
+        color={t.graticule}
+        opacity={t.graticuleOpacity}
+        width={1}
+        radius={1.0036}
+      />
 
       {/* fronteiras vetoriais */}
       {world && (

@@ -24,7 +24,7 @@ export function ErrorBox({ error }: { error: ApiRequestError }) {
   const offline = error.code === 'OFFLINE';
   const notFound = error.status === 404;
   return (
-    <div className="rounded-xl bg-pin-soft px-4 py-3 text-sm text-[#8E2A1B]" role="alert">
+    <div className="rounded-xl bg-pin-soft px-4 py-3 text-sm text-pin" role="alert">
       <p className="font-semibold">
         {offline ? 'Não foi possível falar com o servidor.' : error.message}
       </p>
@@ -39,7 +39,7 @@ export function ErrorBox({ error }: { error: ApiRequestError }) {
         <button
           type="button"
           onClick={retryFailedRequests}
-          className="mt-2.5 rounded-lg bg-card px-3 py-1.5 text-[13.5px] font-semibold text-ink shadow-sm hover:bg-white"
+          className="mt-2.5 rounded-lg bg-card px-3 py-1.5 text-[13.5px] font-semibold text-ink shadow-sm hover:bg-wash"
         >
           Tentar de novo
         </button>

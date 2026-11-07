@@ -2,7 +2,7 @@ import { geoEquirectangular, geoPath } from 'd3-geo';
 import type { Feature, Geometry } from 'geojson';
 import type { Country } from '../../features/explore/countries';
 import type { Bounds } from '../../features/explore/geoItems';
-import { globeTheme as t, landColor } from './theme';
+import { landColor, type GlobePalette } from './theme';
 
 /** Resolução padrão dos remendos de destaque, em pixels por grau. */
 export const PX_PER_DEG = 4096 / 360;
@@ -17,6 +17,7 @@ export function drawBaseMap(
   canvas: HTMLCanvasElement,
   countries: Country[],
   focusId: string | null,
+  t: GlobePalette,
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -35,7 +36,7 @@ export function drawBaseMap(
     if (c.id === focusId) continue;
     ctx.beginPath();
     path(c.feature);
-    ctx.fillStyle = focusId ? t.landMuted : landColor(c.colorIndex);
+    ctx.fillStyle = focusId ? t.landMuted : landColor(t, c.colorIndex);
     ctx.fill();
     // sangria mínima da própria cor para não aparecer fresta de oceano entre vizinhos
     ctx.strokeStyle = ctx.fillStyle;

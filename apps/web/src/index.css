@@ -2,6 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Cores do tema (canais RGB, para o Tailwind aplicar opacidade: bg-card/85).
+ * Claro: globo político de mesa. Escuro: o mesmo globo à noite. Todo texto
+ * normal (ink, muted, faint, pin) passa de 4,5:1 sobre card, wash e paper nos
+ * dois temas (conta em docs/ARCHITECTURE.md). O <html> recebe data-theme antes
+ * do React (script no index.html), sem piscar o tema errado.
+ */
+:root {
+  color-scheme: light;
+  --pf-paper: 233 237 239;
+  --pf-card: 255 255 255;
+  --pf-ink: 22 35 45;
+  --pf-muted: 83 96 107;
+  --pf-faint: 92 105 116;
+  --pf-line: 216 223 227;
+  --pf-wash: 243 246 247;
+  --pf-pin: 191 59 38;
+  --pf-pin-soft: 252 235 231;
+  --pf-on-pin: 255 255 255;
+  --pf-ocean: 94 137 172;
+  --pf-good: 36 112 74;
+  --pf-good-soft: 221 239 226;
+  --pf-info: 36 89 143;
+  --pf-info-soft: 227 237 247;
+  --pf-shadow: 22 35 45;
+  --pf-shadow-strength: 0.18;
+  /* luz de mesa: centro mais claro, bordas um pouco mais frias */
+  --pf-desk: radial-gradient(ellipse 80% 70% at 45% 45%, #f6f8f9 0%, #e9edef 55%, #dde3e7 100%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --pf-paper: 14 24 35;
+  --pf-card: 22 34 46;
+  --pf-ink: 231 237 242;
+  --pf-muted: 169 182 193;
+  --pf-faint: 147 161 173;
+  --pf-line: 42 57 71;
+  --pf-wash: 29 43 56;
+  --pf-pin: 240 112 90;
+  --pf-pin-soft: 58 32 38;
+  --pf-on-pin: 14 24 35;
+  --pf-ocean: 29 58 87;
+  --pf-good: 127 209 160;
+  --pf-good-soft: 24 58 42;
+  --pf-info: 147 189 234;
+  --pf-info-soft: 26 48 73;
+  --pf-shadow: 0 0 0;
+  --pf-shadow-strength: 0.5;
+  /* abajur sobre a mesa à noite */
+  --pf-desk: radial-gradient(ellipse 80% 70% at 45% 45%, #18283a 0%, #0e1823 55%, #0a121b 100%);
+}
+
 html,
 body,
 #root {
@@ -26,18 +79,17 @@ label,
 
 body {
   @apply bg-paper font-sans text-ink antialiased;
-  /* luz de mesa: centro mais claro, bordas um pouco mais frias */
-  background: radial-gradient(ellipse 80% 70% at 45% 45%, #f6f8f9 0%, #e9edef 55%, #dde3e7 100%);
+  background: var(--pf-desk);
   overflow: hidden;
   font-feature-settings: 'ss01', 'cv11';
 }
 
 ::selection {
-  background: #fbe7e3;
+  background: rgb(var(--pf-pin-soft));
 }
 
 :focus-visible {
-  outline: 2px solid #d2452f;
+  outline: 2px solid rgb(var(--pf-pin));
   outline-offset: 2px;
   border-radius: 4px;
 }

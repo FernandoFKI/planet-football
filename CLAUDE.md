@@ -48,7 +48,8 @@ npm run media:prefetch -w @pf/api    # baixa escudos/logos e gera as versões We
 
 ## Regras de interface (siga sempre)
 
-- **Visual "globo político de mesa"**: fundo claro, tinta `ink`, cinzas `muted`/`faint`, **um único acento** (`pin`, vermelho). Use os tokens do `tailwind.config.js`, nunca cores soltas novas sem motivo.
+- **Visual "globo político de mesa"**, claro e escuro (o mesmo globo à noite): tinta `ink`, cinzas `muted`/`faint`, **um único acento** (`pin`, vermelho). Use só os tokens do `tailwind.config.js` (`paper card ink muted faint line wash pin pin-soft on-pin ocean good good-soft info info-soft`): eles são variáveis CSS com valor claro e escuro em `src/index.css`. Nunca cor solta (`#…`, `text-white`, `bg-white`) em tela que muda de tema: texto sobre `bg-ink` é `text-card`, sobre `bg-pin` é `text-on-pin`; em `style`, use `rgb(var(--pf-…))`. Cor nova = valor nos dois temas, com texto normal ≥ 4,5:1 sobre `card`, `wash` e `paper`. Cores fixas de verdade (cartão amarelo, gramado, cores dos clubes, modo noite do estádio) podem ficar.
+- **Tema**: Sistema (padrão), Claro ou Escuro (`ThemePicker`, `useDisplay().dark`). O `index.html` aplica `data-theme` antes do React; mudou a regra em `utils/theme.ts`, mude o script também (o teste compara os dois). Globo: `scenes/globe/theme.ts` (`GLOBE_LIGHT`/`GLOBE_DARK`).
 - Fonte Archivo (eixo de largura: `wdth-semi` em títulos/placar). Números em colunas: `tabular`.
 - Texto em pt-BR natural: só a primeira letra maiúscula, vírgula em vez de "·", sem rótulos em caixa-alta espaçada, reticências "…" em placeholders e carregamentos.
 - Escudo/logo/foto sempre por `ClubCrest`/`Logo`/`MediaImage` (tentam o cache da API, depois a CDN, depois a sigla nas cores do clube). Nunca `<img>` solto.

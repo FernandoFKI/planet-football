@@ -95,7 +95,7 @@ function MonthCalendar({ date, today }: { date: string; today: string }) {
                       aria-label={`${formatDayTitle(d)}${info ? `, ${info.count} ${info.count === 1 ? 'partida' : 'partidas'}` : ''}`}
                       className={`relative mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full text-[13.5px] tabular transition-colors ${
                         selected
-                          ? 'bg-ink font-semibold text-white'
+                          ? 'bg-ink font-semibold text-card'
                           : info
                             ? 'font-semibold text-ink hover:bg-wash'
                             : 'text-faint hover:bg-wash'
@@ -105,7 +105,7 @@ function MonthCalendar({ date, today }: { date: string; today: string }) {
                       {info && (
                         <span
                           className={`absolute bottom-1 h-1 w-1 rounded-full ${
-                            info.live ? 'bg-pin' : selected ? 'bg-white' : 'bg-ocean'
+                            info.live ? 'bg-pin' : selected ? 'bg-card' : 'bg-ocean'
                           }`}
                           aria-hidden
                         />

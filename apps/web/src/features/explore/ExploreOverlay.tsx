@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BackIcon, Mark } from '../../components/icons';
+import { ThemePicker } from '../../components/ThemePicker';
 import { TopNav } from '../../components/TopNav';
 import { formatCoords } from '../../utils/format';
 
@@ -97,7 +98,7 @@ export function ExploreOverlay({
             </p>
             {!title && !hint && !back && idle}
             {(title || hint) && (
-              <div className="inline-block rounded-2xl border border-white/60 bg-card/85 px-4 py-3 shadow-lift backdrop-blur">
+              <div className="inline-block rounded-2xl border border-card/60 bg-card/85 px-4 py-3 shadow-lift backdrop-blur">
                 {title && coords && (
                   <p className="mb-1 text-[12.5px] text-muted tabular">
                     {formatCoords(coords[1], coords[0])}
@@ -149,6 +150,10 @@ export function ExploreOverlay({
                   Ver sem o 3D
                 </button>
               )}
+              <ThemePicker
+                tone="light"
+                className="pointer-events-auto mt-2.5 inline-flex sm:ml-auto sm:flex sm:w-fit"
+              />
             </div>
           )}
         </footer>
