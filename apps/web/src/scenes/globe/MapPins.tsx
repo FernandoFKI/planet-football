@@ -8,6 +8,21 @@ import { formatMinute } from '../../utils/format';
 import { latLonToVector3 } from '../../utils/geo';
 
 const toCamera = new Vector3();
+const projected = new Vector3();
+
+/** Lado do ponto voltado para a câmera a partir do qual o alfinete aparece. */
+const FACING_MIN = 0.12;
+/** Área de clique de cada alfinete (px), mesmo com o desenho menor. */
+export const PIN_HIT = { width: 32, height: 36 };
+
+/**
+ * O clique num alfinete não pode chegar ao canvas: o drei Html fica dentro do
+ * mesmo elemento que recebe os eventos do R3F, e o mapa embaixo (estado/país)
+ * seria selecionado junto. Pelo React (não addEventListener): ele trata o evento
+ * na raiz do Html, que fica abaixo do elemento do R3F; parar antes disso
+ * impediria o próprio onClick do alfinete.
+ */
+const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
 /**
  * Elemento HTML preso a um ponto do globo. Some quando o ponto vai para o lado
@@ -32,14 +47,20 @@ function Anchored({
     if (!el.current) return;
     toCamera.copy(camera.position).sub(position).normalize();
     const facing = normal.dot(toCamera);
-    const visible = facing > 0.12;
-    el.current.style.opacity = visible ? String(Math.min(1, (facing - 0.12) * 6)) : '0';
+    const visible = facing > FACING_MIN;
+    el.current.style.opacity = visible ? String(Math.min(1, (facing - FACING_MIN) * 6)) : '0';
     el.current.style.pointerEvents = visible ? 'auto' : 'none';
   });
 
   return (
     <Html position={position} zIndexRange={[z + 10, z]} style={{ pointerEvents: 'none' }}>
-      <div ref={el} style={{ transition: 'opacity 120ms' }}>
+      <div
+        ref={el}
+        style={{ transition: 'opacity 120ms' }}
+        onPointerDown={stop}
+        onPointerUp={stop}
+        onClick={stop}
+      >
         {children}
       </div>
     </Html>
@@ -65,6 +86,49 @@ export function spreadPositions(stadiums: StadiumSummaryDTO[], radiusDeg = 0.05)
       const a = (i / list.length) * Math.PI * 2;
       out.set(s.id, { lat: lat + Math.sin(a) * radiusDeg, lng: lng + Math.cos(a) * radiusDeg });
     });
+  }
+  return out;
+}
+
+export interface ScreenPin {
+  id: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Alfinetes perto demais na tela (áreas de clique se sobrepondo) são afastados
+ * na horizontal, lado a lado, para os dois continuarem clicáveis. Vale em
+ * qualquer zoom; devolve o deslocamento em px de cada alfinete que mexeu.
+ */
+export function separatePins(
+  pins: ScreenPin[],
+  // 2 px de folga: o drei arredonda a posição de cada alfinete
+  gap = { width: PIN_HIT.width + 2, height: PIN_HIT.height },
+) {
+  const parent = pins.map((_, i) => i);
+  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  for (let i = 0; i < pins.length; i++)
+    for (let j = i + 1; j < pins.length; j++)
+      if (
+        Math.abs(pins[i].x - pins[j].x) < gap.width &&
+        Math.abs(pins[i].y - pins[j].y) < gap.height
+      )
+        parent[root(j)] = root(i);
+
+  const groups = new Map<number, ScreenPin[]>();
+  pins.forEach((p, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), p]));
+  const out = new Map<number, number>();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    group.sort((a, b) => a.x - b.x || a.id - b.id);
+    // um ao lado do outro, sem apertar os que já estavam afastados; depois centraliza
+    const xs: number[] = [];
+    group.forEach((p, i) => xs.push(i ? Math.max(p.x, xs[i - 1] + gap.width) : p.x));
+    const shift =
+      group.reduce((sum, p) => sum + p.x, 0) / group.length -
+      xs.reduce((sum, x) => sum + x, 0) / group.length;
+    group.forEach((p, i) => out.set(p.id, xs[i] + shift - p.x));
   }
   return out;
 }
@@ -100,6 +164,37 @@ export function StadiumPins({
   onSelect: (s: StadiumSummaryDTO) => void;
 }) {
   const positions = useMemo(() => spreadPositions(stadiums), [stadiums]);
+  const points = useMemo(
+    () =>
+      [...positions].map(([id, p]) => {
+        const v = latLonToVector3(p.lat, p.lng, 1.006);
+        return { id, v, normal: v.clone().normalize() };
+      }),
+    [positions],
+  );
+  const nodes = useRef(new Map<number, HTMLElement>());
+
+  // Projeta os alfinetes visíveis na tela e afasta os que se sobrepõem.
+  useFrame(({ camera, size }) => {
+    const screen: ScreenPin[] = [];
+    for (const p of points) {
+      toCamera.copy(camera.position).sub(p.v).normalize();
+      if (p.normal.dot(toCamera) <= FACING_MIN) continue;
+      projected.copy(p.v).project(camera);
+      screen.push({
+        id: p.id,
+        x: ((projected.x + 1) / 2) * size.width,
+        y: ((1 - projected.y) / 2) * size.height,
+      });
+    }
+    const offsets = separatePins(screen);
+    for (const [id, node] of nodes.current) {
+      const dx = offsets.get(id) ?? 0;
+      const next = dx ? `translateX(${dx.toFixed(1)}px)` : '';
+      if (node.style.transform !== next) node.style.transform = next;
+    }
+  });
+
   return (
     <>
       {stadiums
@@ -110,10 +205,20 @@ export function StadiumPins({
           return (
             <Anchored key={s.id} lat={p.lat} lng={p.lng} z={selected ? 40 : 10}>
               <button
+                ref={(node) => {
+                  if (node) nodes.current.set(s.id, node);
+                  else nodes.current.delete(s.id);
+                }}
                 type="button"
                 onClick={() => onSelect(s)}
-                className="group absolute bottom-0 left-0 -translate-x-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-pin focus-visible:ring-offset-2"
+                style={{
+                  width: PIN_HIT.width,
+                  height: PIN_HIT.height,
+                  marginLeft: -PIN_HIT.width / 2,
+                }}
+                className="group absolute bottom-0 left-0 flex items-end justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-pin focus-visible:ring-offset-2"
                 aria-label={`Estádio ${s.name}`}
+                data-stadium-id={s.id}
               >
                 <PinShape active={selected} />
                 <span

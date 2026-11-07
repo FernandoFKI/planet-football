@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { geoGraticule10 } from 'd3-geo';
 import type { MultiLineString } from 'geojson';
 import type { Country, World } from '../../features/explore/countries';
@@ -13,8 +13,16 @@ import { FeaturePatch } from './FeaturePatch';
 import { GlobeLines, GlobePolylines } from './GlobeLines';
 import { globeTheme as t, landColor, regionColor } from './theme';
 
-/** Arrasto (em px) acima do qual o clique é ignorado, para não selecionar ao girar. */
-const CLICK_TOLERANCE = 5;
+/** Arrasto (em px) a partir do qual soltar o botão não é clique: girar o globo não navega. */
+const CLICK_TOLERANCE = 6;
+
+/** Clique de verdade: apertou no próprio canvas e soltou quase no mesmo lugar. */
+export function isPress(
+  down: { x: number; y: number; onCanvas: boolean } | null,
+  up: { x: number; y: number },
+) {
+  return !!down && down.onCanvas && Math.hypot(up.x - down.x, up.y - down.y) < CLICK_TOLERANCE;
+}
 /** Distâncias da câmera para trocar o nível de detalhe (com folga para não piscar). */
 const LOD_IN = 1.7;
 const LOD_OUT = 1.85;
@@ -105,6 +113,18 @@ export function Earth({
 
   const lastHover = useRef<string | null>(null);
 
+  // Onde o ponteiro foi apertado. Na captura da janela, para valer mesmo quando
+  // o aperto foi num alfinete (que não deixa o evento chegar ao canvas).
+  const canvasEl = useThree((s) => s.gl.domElement);
+  const down = useRef<{ x: number; y: number; onCanvas: boolean } | null>(null);
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      down.current = { x: e.clientX, y: e.clientY, onCanvas: e.target === canvasEl };
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, [canvasEl]);
+
   const pick = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
     if (!e.uv) return { country: null, region: null };
     const [lon, lat] = uvToLonLat(e.uv.x, e.uv.y);
@@ -133,7 +153,9 @@ export function Earth({
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (e.delta > CLICK_TOLERANCE) return;
+    const press = down.current;
+    down.current = null;
+    if (!isPress(press, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY })) return;
     const hit = pick(e);
     if (hit.region) onSelectRegion(hit.region);
     else if (hit.country) onSelectCountry(hit.country);

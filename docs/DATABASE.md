@@ -78,6 +78,8 @@
 
 País e fuso vêm da cidade (sem duplicação).
 
+Estádio repetido: o provedor às vezes manda o mesmo estádio com outro ID (ou sem ID, `name:<nome>`). Na ingestão, um estádio novo com nome parecido (sem acentos, maiúsculas e palavras como "estádio"/"arena") a menos de 500 m de um existente (ou, sem coordenadas, na mesma cidade) reaproveita o existente (`ingestion/stadiumMatch.ts`). Para juntar os que já entraram: `npm run stadiums:dedupe -w @pf/api` (simulação; `--apply` grava; fica o de mais partidas).
+
 ### clubs
 
 | Coluna                                       | Tipo              | Notas     |

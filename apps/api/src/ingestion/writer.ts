@@ -22,6 +22,7 @@ import { STADIUM_OVERRIDES } from '../integrations/catalog/stadiums';
 import { findMunicipality } from '../integrations/geo/cityDirectory';
 import { normalizeName, resolveLocation, splitProviderCity, stadiumTypeFor } from './location';
 import { reconcileEvents, type StoredEvent } from './reconcile';
+import { findSameStadium, type StadiumCandidate } from './stadiumMatch';
 
 countriesLib.registerLocale(en);
 
@@ -161,6 +162,48 @@ export class IngestionWriter {
     const known = STADIUM_OVERRIDES.find((o) => o.match.some((m) => normalized.includes(m)));
     const city = await this.city(venue.city, countryName);
 
+    // O provedor às vezes manda o mesmo estádio com outro ID (ou sem ID, só o nome):
+    // se já existe um com nome parecido no mesmo lugar, reaproveita em vez de criar outro.
+    const existing = await this.knownStadiums();
+    if (!existing.some((s) => s.externalId === venue.externalId)) {
+      const same = findSameStadium(
+        {
+          name: known?.name ?? venue.name,
+          cityId: city?.id ?? null,
+          lat: known?.lat ?? null,
+          lng: known?.lng ?? null,
+        },
+        existing,
+      );
+      if (same) {
+        if (venue.capacity !== null || city)
+          await this.db
+            .update(t.stadiums)
+            .set({
+              capacity: sql`coalesce(${t.stadiums.capacity}, ${venue.capacity})`,
+              cityId: sql`coalesce(${t.stadiums.cityId}, ${city?.id ?? null})`,
+            })
+            .where(eq(t.stadiums.id, same.id));
+        const point =
+          same.lat !== null && same.lng !== null ? { lat: same.lat, lng: same.lng } : null;
+        const ref = {
+          id: same.id,
+          point: point ?? city?.point ?? null,
+          source: point
+            ? ('STADIUM' as const)
+            : city?.point
+              ? ('CITY' as const)
+              : ('NONE' as const),
+        };
+        if (!cached)
+          this.stats.warnings.push(
+            `Estádio "${venue.name}" (ID ${venue.externalId}) é o mesmo que "${same.name}" (#${same.id}): reaproveitado`,
+          );
+        this.stadiumIds.set(venue.externalId, ref);
+        return ref;
+      }
+    }
+
     await this.db
       .insert(t.stadiums)
       .values({
@@ -206,7 +249,41 @@ export class IngestionWriter {
     };
     if (!cached) this.stats.stadiums++;
     this.stadiumIds.set(venue.externalId, ref);
+    if (!existing.some((s) => s.id === row.id))
+      existing.push({
+        id: row.id,
+        externalId: venue.externalId,
+        name: known?.name ?? venue.name,
+        cityId: row.cityId,
+        lat: own ? Number(row.lat) : null,
+        lng: own ? Number(row.lng) : null,
+      });
     return ref;
+  }
+
+  private stadiumList: (StadiumCandidate & { externalId: string })[] | null = null;
+
+  /** Estádios deste provedor já no banco (lidos uma vez por importação). */
+  private async knownStadiums() {
+    if (!this.stadiumList) {
+      const rows = await this.db
+        .select({
+          id: t.stadiums.id,
+          externalId: t.stadiums.externalId,
+          name: t.stadiums.name,
+          cityId: t.stadiums.cityId,
+          lat: t.stadiums.lat,
+          lng: t.stadiums.lng,
+        })
+        .from(t.stadiums)
+        .where(eq(t.stadiums.provider, this.provider));
+      this.stadiumList = rows.map((r) => ({
+        ...r,
+        lat: r.lat === null ? null : Number(r.lat),
+        lng: r.lng === null ? null : Number(r.lng),
+      }));
+    }
+    return this.stadiumList;
   }
 
   async club(team: PlanetTeam) {

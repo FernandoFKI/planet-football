@@ -432,6 +432,8 @@ A referência é o globo escolar de papel, não o "planeta de ficção científi
 - País em foco: sai da textura base (evita halo borrado) e ganha um patch de alta resolução; os demais ficam esmaecidos. A costa de baixa resolução do mundo some quando há contorno detalhado dos estados.
 - `Canvas flat` (sem tone mapping ACES, que escurecia os pastéis), fundo transparente, luz ambiente forte e uma direcional fraca.
 - **Alfinetes** (`MapPins.tsx`): elementos HTML ancorados na esfera (drei `Html`), escondidos quando ficam do lado de trás; estádio = alfinete em gota, ao vivo = etiqueta branca com ponto vermelho pulsando e placar.
+- **Clique nos alfinetes**: área de clique de 32×36 px (o desenho é menor); os eventos param na raiz do Html (React `stopPropagation`), para o mapa embaixo não ser selecionado junto. A cada quadro, alfinetes que se sobrepõem na tela ficam lado a lado (`separatePins`), em qualquer zoom.
+- **Clique × arrasto no globo** (`Earth.tsx`): país/estado só é selecionado se o ponteiro foi apertado no próprio canvas e andou menos de 6 px até soltar (`isPress`); girar o globo e soltar em cima de um estado não navega.
 
 ### Estádio procedural
 
