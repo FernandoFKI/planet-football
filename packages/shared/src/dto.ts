@@ -103,6 +103,8 @@ export interface ClubDetailDTO extends ClubDTO {
 export interface ClubCampaignDTO {
   competition: { id: number; name: string; logoUrl: string | null };
   season: string;
+  /** "2024" ou "2024/25". */
+  seasonLabel: string;
   totalTeams: number;
   row: StandingRowDTO;
 }
@@ -208,11 +210,27 @@ export interface StandingRowDTO {
   points: number;
   /** Últimos 5 resultados, do mais antigo ao mais recente. */
   form: FormResult[];
-  /** Faixa da tabela (Libertadores, rebaixamento...), quando a competição define. */
+  /** Faixa da tabela (nível), quando a competição define. */
   zone: StandingZone | null;
+  /** Frase da faixa, ex.: "na zona da Champions League". */
+  zoneText: string | null;
 }
 
-export type StandingZone = 'LIBERTADORES' | 'PRE_LIBERTADORES' | 'SUDAMERICANA' | 'RELEGATION';
+/**
+ * Nível da faixa na tabela; o nome vem de cada liga (Libertadores, Champions
+ * League, Sul-Americana, Europa League, Conference League, acesso...).
+ */
+export type StandingZone = 'TOP' | 'TOP_QUALIFYING' | 'SECOND' | 'THIRD' | 'RELEGATION';
+
+export interface StandingZoneInfo {
+  zone: StandingZone;
+  /** Nome curto na legenda, ex.: "Champions League". */
+  label: string;
+  /** Frase, ex.: "na zona da Champions League". */
+  text: string;
+  from: number;
+  to: number;
+}
 
 export interface CompetitionSummaryDTO {
   id: number;
@@ -228,6 +246,8 @@ export interface CompetitionDTO {
   country: { code: string; name: string } | null;
   type: 'LEAGUE' | 'CUP' | 'INTERNATIONAL';
   seasons: string[];
+  /** Nome de exibição de cada temporada ("2024" ou "2024/25"). */
+  seasonLabels: Record<string, string>;
   /** Temporada mostrada por padrão (a mais recente com partidas). */
   currentSeason: string | null;
 }
@@ -237,7 +257,7 @@ export interface StandingsDTO {
   /** Partidas encerradas consideradas. */
   matchesCounted: number;
   rows: StandingRowDTO[];
-  zones: { zone: StandingZone; label: string; from: number; to: number }[];
+  zones: StandingZoneInfo[];
 }
 
 export interface RoundsDTO {
@@ -336,6 +356,8 @@ export interface CompetitionLeadersDTO {
 export interface PlayerOfficialSeasonDTO {
   competition: { id: number; name: string };
   season: string;
+  /** "2024" ou "2024/25". */
+  seasonLabel: string;
   provider: string;
   goals: number | null;
   assists: number | null;
@@ -356,5 +378,6 @@ export interface SquadPlayerDTO {
 export interface ClubSquadDTO {
   /** Temporada considerada (a da partida mais recente do clube). */
   season: string | null;
+  seasonLabel: string | null;
   players: SquadPlayerDTO[];
 }

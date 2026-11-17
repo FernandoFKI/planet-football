@@ -75,3 +75,30 @@ describe('computeTable', () => {
     expect(t[0]).toMatchObject({ played: 0, points: 0, form: [] });
   });
 });
+
+describe('desempate por liga', () => {
+  // 1 e 2 empatam com 6 pontos: 1 tem 2 vitórias e saldo -4; 2 tem 1 vitória e saldo +5
+  const games = [
+    m(1, 3, 1, 0),
+    m(1, 4, 1, 0),
+    m(5, 1, 3, 0),
+    m(6, 1, 3, 0),
+    m(2, 3, 5, 0),
+    m(2, 4, 0, 0),
+    m(2, 5, 0, 0),
+    m(2, 6, 0, 0),
+  ];
+
+  it('Brasileirão: vitórias antes do saldo', () => {
+    expect(
+      computeTable(games)
+        .slice(0, 2)
+        .map((r) => r.teamId),
+    ).toEqual([1, 2]);
+  });
+
+  it('Premier League: saldo antes; vitórias não contam', () => {
+    const t = computeTable(games, [], String, ['goalDifference', 'goalsFor']);
+    expect(t.slice(0, 2).map((r) => r.teamId)).toEqual([2, 1]);
+  });
+});

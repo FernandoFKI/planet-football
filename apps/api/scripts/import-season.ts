@@ -15,6 +15,7 @@
  * artilharia e assistências oficiais (import:leaders).
  * Rodar de novo continua de onde parou: só busca partidas ainda sem detalhes.
  */
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { env } from '../src/config/env';
@@ -44,14 +45,20 @@ async function main() {
   if (!env.databaseUrl) throw new Error('Falta DATABASE_URL no apps/api/.env');
 
   const log = (m: string) => console.log(m);
+  const cacheDir = join(process.cwd(), 'replays', 'raw', 'cache');
+  // O plano gratuito recusa partidas em lote (`ids`): depois da primeira recusa,
+  // fica anotado no cache e as próximas importações não gastam chamada testando.
+  const noBatchFlag = join(cacheDir, '.sem-lote');
   const client = new ApiFootballClient({
     key,
-    cacheDir: join(process.cwd(), 'replays', 'raw', 'cache'),
+    cacheDir,
     preferCache: !refresh,
     log,
   });
   const warnings: string[] = [];
-  const provider = new ApiFootballProvider(client, (w) => warnings.push(w));
+  const provider = new ApiFootballProvider(client, (w) => warnings.push(w), {
+    batch: !existsSync(noBatchFlag),
+  });
   const db = getDb();
   const writer = new IngestionWriter(db, provider.name);
 
@@ -73,6 +80,14 @@ async function main() {
     .update(t.competitions)
     .set({ isMonitored: true })
     .where(eq(t.competitions.id, competitionId));
+  // primeira e última partida da temporada: o site mostra "2024/25" quando atravessa o ano
+  await db.execute(sql`
+    update seasons s
+    join (
+      select season_id, date(min(scheduled_at_utc)) first_day, date(max(scheduled_at_utc)) last_day
+      from matches where competition_id = ${competitionId} group by season_id
+    ) m on m.season_id = s.id
+    set s.start_date = m.first_day, s.end_date = m.last_day`);
 
   // 3. Detalhes das partidas encerradas mais recentes que ainda não têm eventos
   const finished = fixtures
@@ -99,6 +114,7 @@ async function main() {
       `\n  Detalhes de ${toFetch.length} partidas (no plano gratuito, 1 chamada por partida, ~6 s cada)…`,
     );
     const results = await provider.getFixtureSnapshots(toFetch);
+    if (!provider.batchAllowed) writeFileSync(noBatchFlag, 'plano sem o parâmetro ids\n');
     for (const r of results) {
       if (r.ok) await writer.snapshot(r.snapshot);
       else warnings.push(`partida ${r.externalId}: ${r.reason}`);

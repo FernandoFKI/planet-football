@@ -16,12 +16,16 @@ const IDS_NOT_ALLOWED = /ids parameter/i;
 export class ApiFootballProvider implements FootballProvider {
   readonly name = 'api-football';
   /** Vira false na primeira recusa do `ids`; daí em diante, uma partida por chamada. */
-  private batchAllowed = true;
+  batchAllowed: boolean;
 
   constructor(
     private readonly client: ApiFootballClient,
     private readonly warn: (msg: string) => void = () => {},
-  ) {}
+    /** false: já se sabe que o plano não aceita lote (não gasta uma chamada para descobrir). */
+    opts: { batch?: boolean } = {},
+  ) {
+    this.batchAllowed = opts.batch ?? true;
+  }
 
   async getSeasonFixtures(leagueId: string, season: string): Promise<PlanetMatch[]> {
     // A Fase 0 já salvou este arquivo para a Série A; reaproveita quando existir.

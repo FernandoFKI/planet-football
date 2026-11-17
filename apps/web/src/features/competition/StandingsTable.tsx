@@ -6,10 +6,12 @@ import { usePreloadImages } from '../../components/MediaImage';
 import { useFavorites } from '../favorites/favorites';
 
 const ZONE_COLOR: Record<StandingZone, string> = {
-  // cores do tema (variáveis CSS): acompanham claro e escuro
-  LIBERTADORES: 'rgb(var(--pf-info))',
-  PRE_LIBERTADORES: 'rgb(var(--pf-info) / .5)',
-  SUDAMERICANA: 'rgb(var(--pf-good))',
+  // cores do tema (variáveis CSS): acompanham claro e escuro. O nome de cada
+  // faixa vem da liga (Libertadores, Champions League...); aqui só o nível.
+  TOP: 'rgb(var(--pf-info))',
+  TOP_QUALIFYING: 'rgb(var(--pf-info) / .5)',
+  SECOND: 'rgb(var(--pf-good))',
+  THIRD: 'rgb(var(--pf-good) / .5)',
   RELEGATION: 'rgb(var(--pf-pin))',
 };
 

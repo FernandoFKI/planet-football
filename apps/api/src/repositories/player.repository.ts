@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, isNotNull, like, ne, or, sql } from 'drizzle-orm';
 import type { ClubSummaryDTO, LeaderRowDTO, PlayerSummaryDTO } from '@pf/shared';
+import { seasonLabel } from '@pf/shared';
 import type { Db } from '../db/client';
 import {
   clubs,
@@ -242,14 +243,24 @@ async function withPhotos<T extends { scorers: LeaderRowDTO[]; assists: LeaderRo
 /** Escalações e lances do clube na temporada da partida mais recente dele. */
 export async function clubSquadRows(db: Db, clubId: number) {
   const [latest] = await db
-    .select({ seasonId: matches.seasonId, season: seasons.name })
+    .select({
+      seasonId: matches.seasonId,
+      season: seasons.name,
+      startDate: seasons.startDate,
+      endDate: seasons.endDate,
+    })
     .from(matches)
     .innerJoin(seasons, eq(seasons.id, matches.seasonId))
     .where(or(eq(matches.homeTeamId, clubId), eq(matches.awayTeamId, clubId)))
     .orderBy(desc(matches.scheduledAtUtc))
     .limit(1);
   if (!latest)
-    return { season: null, lineups: [] as SquadLineupRow[], events: [] as SquadEventRow[] };
+    return {
+      season: null,
+      seasonLabel: null,
+      lineups: [] as SquadLineupRow[],
+      events: [] as SquadEventRow[],
+    };
 
   const lineupRows: SquadLineupRow[] = await db
     .select({
@@ -282,7 +293,12 @@ export async function clubSquadRows(db: Db, clubId: number) {
         ne(matchEvents.status, 'CANCELLED'),
       ),
     );
-  return { season: latest.season, lineups: lineupRows, events };
+  return {
+    season: latest.season,
+    seasonLabel: seasonLabel(latest.season, latest.startDate, latest.endDate),
+    lineups: lineupRows,
+    events,
+  };
 }
 
 /** Nome do provedor para citar a fonte na tela. */
@@ -350,6 +366,8 @@ export async function officialSeasonsOfPlayer(db: Db, playerId: number) {
     .select({
       seasonId: seasonLeaders.seasonId,
       season: seasons.name,
+      startDate: seasons.startDate,
+      endDate: seasons.endDate,
       competitionId: competitions.id,
       competition: competitions.name,
       goals: seasonLeaders.goals,
@@ -368,6 +386,7 @@ export async function officialSeasonsOfPlayer(db: Db, playerId: number) {
   return [...bySeason.values()].map((r) => ({
     competition: { id: r.competitionId, name: r.competition },
     season: r.season,
+    seasonLabel: seasonLabel(r.season, r.startDate, r.endDate),
     provider: PROVIDER_LABEL[r.source] ?? r.source,
     goals: r.goals,
     assists: r.assists,

@@ -145,7 +145,9 @@ export function CompetitionPanel({ id, onClose }: { id: number; onClose: () => v
               className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-[14px] text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-pin"
             >
               {c.seasons.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {c.seasonLabels[s] ?? s}
+                </option>
               ))}
             </select>
           </label>

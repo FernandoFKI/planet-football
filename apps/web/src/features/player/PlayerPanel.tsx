@@ -156,10 +156,10 @@ export function PlayerPanel({
       {p.official.map((o) => (
         <section
           key={`${o.competition.id}-${o.season}`}
-          aria-label={`${o.competition.name} ${o.season}`}
+          aria-label={`${o.competition.name} ${o.seasonLabel}`}
         >
           <SectionTitle aside={<span translate="no">Fonte: {o.provider}</span>}>
-            {o.competition.name} {o.season}
+            {o.competition.name} {o.seasonLabel}
           </SectionTitle>
           <dl className="grid grid-cols-3 gap-2.5">
             {o.goals !== null && <Stat label="Gols" value={o.goals} />}

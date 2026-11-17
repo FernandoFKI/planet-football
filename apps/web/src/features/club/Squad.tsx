@@ -46,12 +46,14 @@ export function Squad({ clubId }: { clubId: number }) {
   const squad = useApi(`squad:${clubId}`, (s) => api.clubSquad(clubId, s));
   if (squad.status === 'error') return <ErrorBox error={squad.error} />;
   if (!squad.data) return <Loading />;
-  const { players, season } = squad.data;
+  const { players, seasonLabel } = squad.data;
   if (!players.length) return null;
 
   return (
     <section>
-      <SectionTitle aside={season ? `temporada ${season}` : undefined}>Elenco</SectionTitle>
+      <SectionTitle aside={seasonLabel ? `temporada ${seasonLabel}` : undefined}>
+        Elenco
+      </SectionTitle>
       <table className="w-full table-fixed">
         <thead>
           <tr className="text-[12px] text-muted">

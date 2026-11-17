@@ -4,11 +4,13 @@ import { competitionPath } from '../../app/routes';
 import { acronym, Logo } from '../../components/Logo';
 import { ChevronRight } from '../../components/icons';
 
-const ZONE_TEXT: Record<StandingZone, { text: string; cls: string }> = {
-  LIBERTADORES: { text: 'na zona da Libertadores', cls: 'bg-info-soft text-info' },
-  PRE_LIBERTADORES: { text: 'na zona da pré-Libertadores', cls: 'bg-info-soft text-info' },
-  SUDAMERICANA: { text: 'na zona da Sul-Americana', cls: 'bg-good-soft text-good' },
-  RELEGATION: { text: 'na zona de rebaixamento', cls: 'bg-pin-soft text-pin' },
+/** Cor do selo pelo nível da faixa; a frase vem da liga ("na zona da Champions League"). */
+const ZONE_CLASS: Record<StandingZone, string> = {
+  TOP: 'bg-info-soft text-info',
+  TOP_QUALIFYING: 'bg-info-soft text-info',
+  SECOND: 'bg-good-soft text-good',
+  THIRD: 'bg-good-soft text-good',
+  RELEGATION: 'bg-pin-soft text-pin',
 };
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -23,7 +25,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 /** Posição e números do clube na liga mais recente. */
 export function ClubCampaign({ campaign }: { campaign: ClubCampaignDTO }) {
   const { row, competition } = campaign;
-  const zone = row.zone ? ZONE_TEXT[row.zone] : null;
+  const zone = row.zone && row.zoneText ? { text: row.zoneText, cls: ZONE_CLASS[row.zone] } : null;
   const gd = row.goalDifference > 0 ? `+${row.goalDifference}` : String(row.goalDifference);
 
   return (
@@ -34,7 +36,7 @@ export function ClubCampaign({ campaign }: { campaign: ClubCampaignDTO }) {
       <div className="flex items-center gap-2.5">
         <Logo src={competition.logoUrl} fallback={acronym(competition.name)} size={28} />
         <p className="min-w-0 flex-1 truncate text-[14px] text-muted">
-          {competition.name} {campaign.season}
+          {competition.name} {campaign.seasonLabel}
         </p>
         <ChevronRight className="text-faint transition-transform group-hover:translate-x-0.5" />
       </div>

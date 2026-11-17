@@ -1,7 +1,8 @@
 /**
  * Classificação calculada a partir das partidas encerradas. Função pura.
  *
- * Critérios (Brasileirão): pontos, vitórias, saldo de gols, gols marcados.
+ * Critérios: pontos e, no empate, os de cada liga (`TIEBREAKS`): o Brasileirão
+ * olha vitórias antes do saldo; a Premier League, saldo e gols marcados.
  * Confronto direto e cartões, usados só em empates raros, ficam de fora
  * porque exigiriam dados que nem sempre temos.
  */
@@ -30,12 +31,19 @@ export interface TableRow {
 
 const POINTS = { W: 3, D: 1, L: 0 } as const;
 
+export type Tiebreak = 'wins' | 'goalDifference' | 'goalsFor';
+
+/** Desempate do Brasileirão (padrão quando a liga não define o seu). */
+export const BRAZIL_TIEBREAKS: Tiebreak[] = ['wins', 'goalDifference', 'goalsFor'];
+
 export function computeTable(
   matches: FinishedMatch[],
   /** Times que aparecem mesmo sem jogos (ex.: início da temporada). */
   teamIds: number[] = [],
   /** Nome para desempate final estável (ordem alfabética). */
   nameOf: (id: number) => string = (id) => String(id),
+  /** Critérios depois dos pontos, em ordem. */
+  tiebreaks: Tiebreak[] = BRAZIL_TIEBREAKS,
 ): TableRow[] {
   const rows = new Map<number, TableRow & { results: { at: number; r: FormResult }[] }>();
   const row = (teamId: number) => {
@@ -90,9 +98,7 @@ export function computeTable(
     .sort(
       (a, b) =>
         b.points - a.points ||
-        b.wins - a.wins ||
-        b.goalDifference - a.goalDifference ||
-        b.goalsFor - a.goalsFor ||
+        tiebreaks.reduce((d, k) => d || b[k] - a[k], 0) ||
         nameOf(a.teamId).localeCompare(nameOf(b.teamId), 'pt-BR'),
     );
 }

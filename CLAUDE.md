@@ -22,7 +22,7 @@ npm run media:check -w @pf/api       # diagnostica por que os escudos não carre
 npm run media:prefetch -w @pf/api    # baixa escudos/logos e gera as versões WebP 32/64/128
 ```
 
-⚠️ `npm run db:reset -w @pf/api` **apaga o banco inteiro** (inclusive a temporada importada). Nunca rode sem o João pedir. O `apps/api/.env` aponta para o banco real (Clever Cloud, temporada 2024): os testes de integração (`api`, `competition`, `scheduler`, `writer`) esperam só o seed e gravam partidas de teste, então **nunca** rode `npm test` nem `npm run e2e` contra ele. Use `npm run test:unit`; os outros dois só com banco local vazio e quando o João pedir.
+⚠️ `npm run db:reset -w @pf/api` **apaga o banco inteiro** (inclusive a temporada importada). Nunca rode sem o João pedir. O `apps/api/.env` aponta para o banco real (TiDB Cloud, compatível com MySQL, com TLS; temporada 2024): os testes de integração (`api`, `competition`, `scheduler`, `writer`) esperam só o seed e gravam partidas de teste, então **nunca** rode `npm test` nem `npm run e2e` contra ele. Use `npm run test:unit`; os outros dois só com banco local vazio e quando o João pedir.
 
 ## Antes de dizer que terminou
 
@@ -71,4 +71,4 @@ npm run media:prefetch -w @pf/api    # baixa escudos/logos e gera as versões We
 
 ## Ambiente do João
 
-Windows, projeto em `F:\planet-football`, banco MySQL no Clever Cloud (ou MariaDB local). Comandos de shell devem funcionar no PowerShell (evite `rm -rf`, `&&` encadeado longo em scripts npm; prefira scripts Node/tsx).
+Windows, projeto em `F:\planet-football`, banco no TiDB Cloud (o antigo, no Clever Cloud, fica como backup: não alterar), ou MariaDB local. Comandos de shell devem funcionar no PowerShell (evite `rm -rf`, `&&` encadeado longo em scripts npm; prefira scripts Node/tsx).

@@ -87,8 +87,8 @@ export async function getClub(db: Db, id: number): Promise<ClubDetailDTO> {
 
 export async function getClubSquad(db: Db, id: number): Promise<ClubSquadDTO> {
   if (!(await clubsRepo.findClub(db, id))) throw notFound('Clube');
-  const { season, lineups, events } = await playersRepo.clubSquadRows(db, id);
-  return { season, players: buildSquad(lineups, events) };
+  const { season, seasonLabel, lineups, events } = await playersRepo.clubSquadRows(db, id);
+  return { season, seasonLabel, players: buildSquad(lineups, events) };
 }
 
 /**
@@ -110,6 +110,10 @@ async function clubCampaign(
   return {
     competition: latest.competition,
     season: latest.season,
+    seasonLabel:
+      (await competitionsRepo.findCompetitionDetail(db, competition.id))?.seasonLabels[
+        latest.season
+      ] ?? latest.season,
     totalTeams: table.rows.length,
     row,
   };

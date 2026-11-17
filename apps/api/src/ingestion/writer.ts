@@ -4,8 +4,6 @@
  * fazer poucas idas e voltas.
  */
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import countriesLib from 'i18n-iso-countries';
-import en from 'i18n-iso-countries/langs/en.json' with { type: 'json' };
 import type { Db } from '../db/client';
 import * as t from '../db/schema';
 import { fromValues, keepIfNull } from '../db/upsert';
@@ -20,11 +18,16 @@ import type {
 import { CLUB_OVERRIDES } from '../integrations/catalog/clubs';
 import { STADIUM_OVERRIDES } from '../integrations/catalog/stadiums';
 import { findMunicipality } from '../integrations/geo/cityDirectory';
-import { normalizeName, resolveLocation, splitProviderCity, stadiumTypeFor } from './location';
+import {
+  isBrazil,
+  iso2ForProviderCountry,
+  normalizeName,
+  resolveLocation,
+  splitProviderCity,
+  stadiumTypeFor,
+} from './location';
 import { reconcileEvents, type StoredEvent } from './reconcile';
 import { findSameStadium, type StadiumCandidate } from './stadiumMatch';
-
-countriesLib.registerLocale(en);
 
 const chunk = <T>(list: T[], size: number) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
@@ -78,6 +81,8 @@ export class IngestionWriter {
     { id: number; point: Point | null; source: 'STADIUM' | 'CITY' | 'NONE' }
   >();
   private clubIds = new Map<string, { id: number; point: Point | null }>();
+  /** País de cada clube pelo id do provedor (as partidas não trazem país). */
+  private clubCountries = new Map<string, string>();
   private competitionIds = new Map<string, number>();
   private seasonIds = new Map<string, number>();
 
@@ -91,7 +96,7 @@ export class IngestionWriter {
   private async countryId(providerName: string | null): Promise<number | null> {
     const name = providerName ?? 'Brazil';
     if (this.countryIds.has(name)) return this.countryIds.get(name)!;
-    const iso2 = countriesLib.getAlpha2Code(name, 'en') ?? null;
+    const iso2 = iso2ForProviderCountry(name);
     let id: number | null = null;
     if (iso2) {
       const [row] = await this.db
@@ -123,7 +128,7 @@ export class IngestionWriter {
 
     let result: CityRef | null = null;
     const countryId = await this.countryId(countryName);
-    if (countryId && (countryName ?? 'Brazil') === 'Brazil') {
+    if (countryId && isBrazil(countryName)) {
       const m = findMunicipality(parts.city, parts.region);
       const regionId = m ? await this.regionId(m.uf) : null;
       if (m && regionId) {
@@ -152,6 +157,16 @@ export class IngestionWriter {
     return result;
   }
 
+  /** País da partida: o do mandante; senão, o da competição (exceto torneio internacional). */
+  private countryOf(m: PlanetMatch) {
+    return (
+      m.home.countryName ??
+      this.clubCountries.get(m.home.externalId) ??
+      (m.competition.type === 'INTERNATIONAL' ? null : m.competition.countryName) ??
+      'Brazil'
+    );
+  }
+
   // ─────────────── referência ───────────────
 
   async stadium(venue: PlanetVenue, countryName: string | null) {
@@ -159,7 +174,10 @@ export class IngestionWriter {
     if (cached && venue.capacity === null) return cached;
 
     const normalized = normalizeName(venue.name);
-    const known = STADIUM_OVERRIDES.find((o) => o.match.some((m) => normalized.includes(m)));
+    // catálogo editorial só cobre o Brasil: "independencia" não pode casar estádio de outro país
+    const known = isBrazil(countryName)
+      ? STADIUM_OVERRIDES.find((o) => o.match.some((m) => normalized.includes(m)))
+      : undefined;
     const city = await this.city(venue.city, countryName);
 
     // O provedor às vezes manda o mesmo estádio com outro ID (ou sem ID, só o nome):
@@ -291,13 +309,14 @@ export class IngestionWriter {
     // Times vindos da lista de partidas não trazem estádio; os de /teams trazem.
     if (cached && !team.venue) return cached;
 
-    const countryId = await this.countryId(team.countryName ?? 'Brazil');
+    const countryName = team.countryName ?? this.clubCountries.get(team.externalId) ?? 'Brazil';
+    const countryId = await this.countryId(countryName);
     if (!countryId) throw new Error(`País do clube ${team.name} não encontrado no seed.`);
-    const override = CLUB_OVERRIDES[normalizeName(team.name)];
-    const stadium = team.venue
-      ? await this.stadium(team.venue, team.countryName ?? 'Brazil')
-      : null;
-    const city = team.venue ? await this.city(team.venue.city, team.countryName ?? 'Brazil') : null;
+    this.clubCountries.set(team.externalId, countryName);
+    // nomes e cores do catálogo são de clubes brasileiros (evita "Nacional", "Racing"...)
+    const override = isBrazil(countryName) ? CLUB_OVERRIDES[normalizeName(team.name)] : undefined;
+    const stadium = team.venue ? await this.stadium(team.venue, countryName) : null;
+    const city = team.venue ? await this.city(team.venue.city, countryName) : null;
 
     await this.db
       .insert(t.clubs)
@@ -410,7 +429,8 @@ export class IngestionWriter {
       const seasonId = await this.season(competitionId, m.competition.externalId, m.season);
       const home = await this.club(m.home);
       const away = await this.club(m.away);
-      const stadium = m.venue ? await this.stadium(m.venue, m.home.countryName ?? 'Brazil') : null;
+      // a partida não traz país: vale o do mandante (gravado ao importar os times)
+      const stadium = m.venue ? await this.stadium(m.venue, this.countryOf(m)) : null;
       if (
         m.status === 'SCHEDULED' &&
         m.providerStatus &&

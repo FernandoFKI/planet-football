@@ -1,9 +1,10 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { CompetitionDTO, RoundsDTO, StandingsDTO } from '@pf/shared';
+import { seasonLabel } from '@pf/shared';
 import type { Db } from '../db/client';
 import { clubs, competitions, countries, matches, seasons } from '../db/schema';
 import { computeTable } from '../domain/standings';
-import { STANDING_ZONES } from '../integrations/catalog/competitions';
+import { standingZones, tiebreaksFor, zoneAt } from '../integrations/catalog/competitions';
 import { localMediaUrl } from '../services/media.service';
 import { club, clubColumns } from './mappers';
 
@@ -20,7 +21,7 @@ export async function findCompetitionDetail(db: Db, id: number): Promise<Competi
 
   // temporadas com pelo menos uma partida, da mais recente para a mais antiga
   const seasonRows = await db
-    .select({ name: seasons.name })
+    .select({ name: seasons.name, startDate: seasons.startDate, endDate: seasons.endDate })
     .from(seasons)
     .innerJoin(matches, eq(matches.seasonId, seasons.id))
     .where(eq(seasons.competitionId, id))
@@ -35,6 +36,9 @@ export async function findCompetitionDetail(db: Db, id: number): Promise<Competi
     country: row.countryCode ? { code: row.countryCode, name: row.countryName! } : null,
     type: row.c.type,
     seasons: names,
+    seasonLabels: Object.fromEntries(
+      seasonRows.map((s) => [s.name, seasonLabel(s.name, s.startDate, s.endDate)]),
+    ),
     currentSeason: names[0] ?? null,
   };
 }
@@ -84,10 +88,14 @@ export async function computeStandings(
     scheduledAtUtc: Date;
   }[];
 
-  const zones = STANDING_ZONES[`${comp.provider}:${comp.externalId}`] ?? [];
-  const zoneAt = (pos: number) => zones.find((z) => pos >= z.from && pos <= z.to)?.zone ?? null;
+  const zones = standingZones(comp.provider, comp.externalId, season);
 
-  const table = computeTable(finished, teamIds, (id) => byId.get(id)?.name ?? '');
+  const table = computeTable(
+    finished,
+    teamIds,
+    (id) => byId.get(id)?.name ?? '',
+    tiebreaksFor(comp.provider, comp.externalId),
+  );
   return {
     season,
     matchesCounted: finished.length,
@@ -104,7 +112,8 @@ export async function computeStandings(
       goalDifference: r.goalDifference,
       points: r.points,
       form: r.form,
-      zone: zoneAt(i + 1),
+      zone: zoneAt(zones, i + 1)?.zone ?? null,
+      zoneText: zoneAt(zones, i + 1)?.text ?? null,
     })),
   };
 }

@@ -110,6 +110,7 @@ describe('painéis', () => {
         campaign={{
           competition: { id: 1, name: 'Brasileirão Série A', logoUrl: null },
           season: '2024',
+          seasonLabel: '2024',
           totalTeams: 20,
           row: {
             position: 4,
@@ -123,7 +124,8 @@ describe('painéis', () => {
             goalDifference: 8,
             points: 33,
             form: [],
-            zone: 'LIBERTADORES',
+            zone: 'TOP',
+            zoneText: 'na zona da Libertadores',
           },
         }}
       />,

@@ -1,6 +1,35 @@
 /**
  * Regras de localização (ARCHITECTURE.md §7). Funções puras: sem banco.
  */
+import countriesLib from 'i18n-iso-countries';
+import en from 'i18n-iso-countries/langs/en.json' with { type: 'json' };
+
+countriesLib.registerLocale(en);
+
+/**
+ * Nomes de país do provedor que não são países ISO: as nações do Reino Unido
+ * (a Premier League vem como "England") e grafias próprias da API.
+ */
+const PROVIDER_COUNTRIES: Record<string, string> = {
+  england: 'GB',
+  scotland: 'GB',
+  wales: 'GB',
+  'northern ireland': 'GB',
+  usa: 'US',
+  'south korea': 'KR',
+  'czech republic': 'CZ',
+  turkey: 'TR',
+};
+
+/** "Brazil" → "BR", "England" → "GB". Null se não for um país conhecido. */
+export function iso2ForProviderCountry(name: string | null | undefined): string | null {
+  if (!name) return null;
+  return PROVIDER_COUNTRIES[normalizeName(name)] ?? countriesLib.getAlpha2Code(name, 'en') ?? null;
+}
+
+/** Sem país informado vale o Brasil (dados de exemplo e replay antigos). */
+export const isBrazil = (countryName: string | null | undefined) =>
+  (countryName ?? 'Brazil') === 'Brazil';
 
 /** "São Paulo " → "sao paulo". Usado para casar nomes do provedor com o seed. */
 export function normalizeName(value: string): string {

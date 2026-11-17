@@ -573,7 +573,13 @@ Regras:
 
 ## 14.1 Classificação (Fase 12+)
 
-`domain/standings.ts` calcula a tabela a partir das partidas encerradas (sem chamada à API): pontos, vitórias, saldo, gols marcados e, por fim, ordem alfabética. Confronto direto e cartões ficam de fora. As faixas (Libertadores, rebaixamento...) vêm de `integrations/catalog/competitions.ts` e são indicativas.
+`domain/standings.ts` calcula a tabela a partir das partidas encerradas (sem chamada à API): pontos, vitórias, saldo, gols marcados e, por fim, ordem alfabética. Confronto direto e cartões ficam de fora. As faixas vêm de `integrations/catalog/competitions.ts` e são indicativas (pela posição; campeões de copas mudam as vagas de verdade):
+
+- O nível é genérico (`TOP`, `TOP_QUALIFYING`, `SECOND`, `THIRD`, `RELEGATION`) e decide a cor; o nome e a frase vêm de cada liga ("Libertadores", "Champions League", "na zona da Europa League").
+- Chave `provedor:id` e, quando uma temporada foge da regra, `provedor:id:temporada` (ex.: Premier League 2024/25 com 5 vagas na Champions).
+- **Temporada**: o nome é o do provedor ("2024"); o site mostra "2024/25" quando a primeira e a última partida (`seasons.start_date`/`end_date`, gravadas pelo `import:season`) caem em anos diferentes (`seasonLabel` em `@pf/shared`).
+
+**Ligas de fora do Brasil** (etapa a do plano "mundo"): o provedor manda o país dos clubes em inglês, e as nações do Reino Unido ("England") viram `GB` (`iso2ForProviderCountry`). As partidas não trazem país: vale o do mandante. Os catálogos editoriais de clubes e estádios só valem para clubes brasileiros, para "Nacional" ou "Independencia" de outro país não pegarem nome, cor ou coordenada errados.
 
 ```text
 GET /api/competitions                       competições com partidas

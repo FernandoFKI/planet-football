@@ -17,7 +17,7 @@ const club = (id: number, name: string) => ({
 const data: StandingsDTO = {
   season: '2024',
   matchesCounted: 2,
-  zones: [{ zone: 'LIBERTADORES', label: 'Libertadores', from: 1, to: 4 }],
+  zones: [{ zone: 'TOP', label: 'Libertadores', text: 'na zona da Libertadores', from: 1, to: 4 }],
   rows: [
     {
       position: 1,
@@ -31,7 +31,8 @@ const data: StandingsDTO = {
       goalDifference: 4,
       points: 6,
       form: ['W', 'W'],
-      zone: 'LIBERTADORES',
+      zone: 'TOP',
+      zoneText: 'na zona da Libertadores',
     },
     {
       position: 2,
@@ -46,6 +47,7 @@ const data: StandingsDTO = {
       points: 1,
       form: ['D', 'L'],
       zone: null,
+      zoneText: null,
     },
   ],
 };

@@ -229,6 +229,17 @@ Custo: 1 chamada de times + 1 de partidas (0 se a Fase 0 já salvou) + detalhes.
 
 ---
 
+## Mundo — 5 grandes ligas da Europa e Libertadores (temporada 2024)
+
+Banco trocado do Clever Cloud (~10 MB no plano gratuito) para o TiDB Cloud (`db:copy`). Detalhes de 40 partidas por competição; plano gratuito da API: 1 chamada por partida, 100 por dia.
+
+- [x] (a) Premier League 2024/25 ponta a ponta: país "England" → GB, catálogos só para clubes brasileiros, faixas e desempate por liga, temporada "2024/25" (45 chamadas; times, partidas e líderes das outras ligas já no cache: +21)
+- [ ] (b) Coordenadas pelo GeoNames (CC BY 4.0) e alfinetes na Europa; "localização aproximada"; horário local; estádio da temporada (Everton no Goodison Park)
+- [ ] (c) Regiões dos países (Natural Earth admin-1, sob demanda); Inglaterra nas 9 regiões, Escócia, País de Gales e Irlanda do Norte inteiros
+- [ ] (d) La Liga, Serie A, Bundesliga e Ligue 1 (desempate por confronto direto na Espanha e na Itália; playoff de rebaixamento fora da tabela na Alemanha e na França); filtro por competição na agenda
+- [ ] (e) Libertadores: grupos e mata-mata, regiões dos países sul-americanos
+- [ ] (f) Opcional: coordenadas exatas pelo Wikidata (com revisão) e regravar o GIF
+
 ## Pós-MVP (sem ordem definida)
 
 Contas (favoritos entre aparelhos) · notificações · mais países e competições · modelos `.glb` especiais · histórico e rankings · PWA · cache com Redis · múltiplas instâncias do backend.
