@@ -3,11 +3,29 @@ import mysql from 'mysql2/promise';
 import { env } from '../config/env';
 import * as schema from './schema';
 
+/**
+ * TLS do banco: ligado com DATABASE_SSL=true ou quando o servidor é do TiDB Cloud,
+ * que recusa conexões sem criptografia. Usa os certificados que o Node já conhece
+ * (sem arquivo de CA) e confere o certificado do servidor.
+ */
+export function sslFor(url: string, forced = env.databaseSsl) {
+  let host = '';
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    // URL inválida: o próprio driver vai reclamar com uma mensagem melhor
+  }
+  return forced || host.endsWith('.tidbcloud.com')
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+    : undefined;
+}
+
 export function createPool(url = env.databaseUrl) {
   if (!url) throw new Error('DATABASE_URL não definido. Veja apps/api/.env.example.');
   // timezone 'Z': o driver lê e grava DATETIME como UTC (ARCHITECTURE.md §2, princípio 7)
   return mysql.createPool({
     uri: url,
+    ssl: sslFor(url),
     timezone: 'Z',
     connectionLimit: env.dbPoolSize,
     decimalNumbers: false,

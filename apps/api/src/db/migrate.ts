@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 import { migrate } from 'drizzle-orm/mysql2/migrator';
 import { env } from '../config/env';
-import { createDb, createPool } from './client';
+import { createDb, createPool, sslFor } from './client';
 
 const MIGRATIONS = fileURLToPath(new URL('./migrations', import.meta.url));
 
@@ -23,7 +23,7 @@ async function main() {
   const reset = process.argv.includes('--reset');
   const { server, database } = splitUrl(env.databaseUrl);
 
-  const admin = await mysql.createConnection({ uri: server });
+  const admin = await mysql.createConnection({ uri: server, ssl: sslFor(env.databaseUrl) });
   try {
     if (reset) {
       await admin.query(`DROP DATABASE IF EXISTS \`${database}\``);

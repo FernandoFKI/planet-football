@@ -14,6 +14,8 @@ npm run build                        # tipos da API + build do site
 npm run e2e                          # Playwright (precisa de banco com seed): só com banco local e se o João pedir
 npm run db:migrate -w @pf/api        # aplica migrations (seguro)
 npm run db:seed -w @pf/api           # dados de exemplo (idempotente)
+npm run db:migrate -w @pf/api -- --target new   # mesma coisa no banco de NEW_DATABASE_URL (troca de hospedagem)
+npm run db:copy -w @pf/api           # copia DATABASE_URL (só leitura) → NEW_DATABASE_URL e compara as contagens
 npm run import:season -w @pf/api -- --season 2024   # importa da API-Football (gasta cota)
 npm run import:leaders -w @pf/api -- --league 71 --season 2024   # artilharia/assistências oficiais (2 chamadas; depois, do cache)
 npm run media:check -w @pf/api       # diagnostica por que os escudos não carregam

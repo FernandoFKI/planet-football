@@ -596,6 +596,8 @@ GET /api/competitions/:id/matches?season=&round=
 - `npm run start:prod -w @pf/api`: aplica migrations, roda o seed (idempotente) e sobe o servidor. A importação da temporada é feita à parte (pode rodar da sua máquina apontando para o banco de produção).
 - `Dockerfile` (multi-stage, só dependências de produção na imagem final) e `render.yaml` (blueprint do Render) na raiz.
 - Desligamento limpo em `SIGTERM`.
+- **Banco com TLS**: ligado sozinho quando o servidor é do TiDB Cloud (`*.tidbcloud.com`, que exige TLS), ou com `DATABASE_SSL=true`. Usa as CAs que o Node já conhece e confere o certificado (`sslFor` em `db/client.ts`).
+- **Trocar de banco** (ex.: Clever Cloud → TiDB, por espaço: o plano gratuito do Clever Cloud tem ~10 MB): o banco novo fica em `NEW_DATABASE_URL`; `--target new` (ou `DB_TARGET=new`) faz um comando usar o banco novo sem mexer no `.env` (`npm run db:migrate -w @pf/api -- --target new`). `npm run db:copy -w @pf/api` copia todos os dados (origem só leitura, ordem das chaves, ids mantidos) e compara as contagens. Depois, troca-se a `DATABASE_URL` no `.env` e no Render.
 
 ---
 

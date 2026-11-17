@@ -20,7 +20,8 @@
     "start:prod": "tsx src/db/migrate.ts && tsx src/db/seed/index.ts && tsx src/server.ts",
     "media:check": "tsx scripts/media-check.ts",
     "media:prefetch": "tsx scripts/media-prefetch.ts",
-    "stadiums:dedupe": "tsx scripts/stadiums-dedupe.ts"
+    "stadiums:dedupe": "tsx scripts/stadiums-dedupe.ts",
+    "db:copy": "tsx scripts/db-copy.ts"
   },
   "dependencies": {
     "@pf/shared": "*",
