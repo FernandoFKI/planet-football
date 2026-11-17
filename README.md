@@ -1,10 +1,12 @@
 # Planet Football 3D
 
+**[▶ Abrir a demo: planet-football.onrender.com](https://planet-football.onrender.com)**: temporada 2024 do Brasileirão e uma partida sempre "ao vivo" em replay contínuo. No plano gratuito o servidor dorme após 15 minutos sem visitas, e o primeiro acesso depois disso demora cerca de 1 minuto.
+
 Explore o futebol a partir de um planeta Terra 3D: gire o globo, entre no Brasil, escolha um estado, abra um estádio e acompanhe a partida, com placar ao vivo pelo WebSocket.
 
 ![Navegação: planeta, Brasil, Rio de Janeiro, São Januário em 3D de dia e de noite, e a partida](docs/media/navegacao.gif)
 
-> Estado: **MVP de portfólio completo** (Fases 0 a 13 do [`docs/ROADMAP.md`](docs/ROADMAP.md) e os extras). Falta publicar a demo.
+> Estado: **MVP de portfólio completo e publicado** (Fases 0 a 13 do [`docs/ROADMAP.md`](docs/ROADMAP.md) e os extras), com a demo no Render e o banco no Clever Cloud.
 >
 > As imagens foram gravadas com renderização por software (sem placa de vídeo) e com os dados de exemplo do seed; com a temporada importada há escudos reais e muito mais partidas.
 
@@ -31,6 +33,7 @@ Explore o futebol a partir de um planeta Terra 3D: gire o globo, entre no Brasil
 - **Jogadores**: página com foto, gols, assistências, cartões e partidas; **elenco** de cada clube e **artilharia** do campeonato.
 - **Seguir clubes** sem criar conta (fica no navegador), com atalho na tela inicial e destaque na tabela.
 - **Ao vivo**: agendador por faixas (30 s em jogo, 10 min antes, 15 min depois, nada quando encerrada) e **modo replay**, que reapresenta partidas reais como se fossem ao vivo, incluindo gol anulado pelo VAR.
+- **Tema claro e escuro** (o globo de mesa à noite): segue o sistema ou a escolha de quem acessa, com contraste AA nos dois.
 - **Celular**: globo mais leve em aparelhos modestos, modo leve em lista sem 3D, 3D carregado sob demanda (carga inicial ~112 KB comprimidos).
 
 ## Arquitetura em uma imagem

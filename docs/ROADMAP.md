@@ -176,7 +176,8 @@ Custo: 1 chamada de times + 1 de partidas (0 se a Fase 0 já salvou) + detalhes.
 - [x] `ApiFootballProvider` com snapshots em lote (com recuo para 1 por chamada no plano gratuito)
 - [x] Agendador por faixas (`LiveScheduler` + `sync_state`), testado com relógio controlado
 - [x] Controle de rate limit pelos headers da API
-- [ ] Deploy de demonstração (modo replay) com link público — `Dockerfile` e `render.yaml` prontos, simulação local ok; falta publicar
+- [x] Deploy de demonstração (modo replay) com link público: https://planet-football.onrender.com (Render free + Clever Cloud)
+- [ ] Regravar o GIF e as imagens do README com a temporada importada (escudos reais)
 - [ ] Modo ao vivo real testado em pelo menos uma rodada do Brasileirão (exige plano pago)
 - [x] README com arquitetura resumida, instruções locais e de deploy
 - [x] GIF e telas no README (`docs/media/`; gravados localmente, regravar com GPU real e escudos depois de publicar)

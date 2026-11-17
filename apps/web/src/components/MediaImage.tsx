@@ -129,10 +129,15 @@ export function MediaImage({
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
+  // Endereço novo: recomeça do primeiro. Durante a renderização, não num efeito:
+  // com a imagem já na memória do navegador, o onLoad pode chegar antes do efeito
+  // de montagem, que então desfaria o "carregado" e deixaria o escudo invisível.
+  const [shownSrc, setShownSrc] = useState(src);
+  if (shownSrc !== src) {
+    setShownSrc(src);
     setIndex(0);
     setLoaded(false);
-  }, [src]);
+  }
 
   // Nova tentativa: espera um pouco antes de pedir de novo (o espaço neutro continua).
   // "Pronto" é marcado por tentativa, para o pedido não sair antes da espera.
