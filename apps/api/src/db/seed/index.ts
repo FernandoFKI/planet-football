@@ -38,23 +38,34 @@ async function seedGeography(db: Db) {
       ]),
     });
 
-  const [brazil] = await db
-    .select()
-    .from(t.countries)
-    .where(sql`${t.countries.iso2} = 'BR'`);
-  const regions = readJson('./data/br-regions.json');
+  // estados do Brasil e regiões dos outros países (Natural Earth admin-1)
+  const countryIds = new Map(
+    (await db.select({ id: t.countries.id, iso2: t.countries.iso2 }).from(t.countries)).map(
+      (c) => [c.iso2, c.id] as const,
+    ),
+  );
+  const brazilId = countryIds.get('BR')!;
+  const regions: {
+    countryIso2: string;
+    code: string;
+    name: string;
+    geoKey: string;
+    centroidLat: number;
+    centroidLng: number;
+  }[] = readJson('./data/regions.json');
   await db
     .insert(t.regions)
     .values(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      regions.map((r: any) => ({
-        countryId: brazil.id,
-        code: r.code,
-        name: r.name,
-        geoKey: r.geoKey,
-        centroidLat: String(r.centroidLat),
-        centroidLng: String(r.centroidLng),
-      })),
+      regions
+        .filter((r) => countryIds.has(r.countryIso2))
+        .map((r) => ({
+          countryId: countryIds.get(r.countryIso2)!,
+          code: r.code,
+          name: r.name,
+          geoKey: r.geoKey,
+          centroidLat: String(r.centroidLat),
+          centroidLng: String(r.centroidLng),
+        })),
     )
     .onDuplicateKeyUpdate({
       set: fromValues(t.regions, ['name', 'geoKey', 'centroidLat', 'centroidLng', 'updatedAt']),
@@ -62,7 +73,12 @@ async function seedGeography(db: Db) {
 
   // Capitais vêm da base de municípios; as demais cidades entram sob demanda na ingestão.
   const regionByCode = new Map(
-    (await db.select().from(t.regions)).map((r) => [r.code, r.id] as const),
+    (
+      await db
+        .select()
+        .from(t.regions)
+        .where(sql`${t.regions.countryId} = ${brazilId}`)
+    ).map((r) => [r.code, r.id] as const),
   );
   const municipalities: [string, string, number, number, string, number][] = readJson(
     '../../integrations/geo/data/br-municipalities.json',
@@ -73,7 +89,7 @@ async function seedGeography(db: Db) {
     .values(
       capitals.map(([name, uf, lat, lng, timezone]) => ({
         regionId: regionByCode.get(uf)!,
-        countryId: brazil.id,
+        countryId: brazilId,
         name,
         normalizedName: normalizeName(name),
         lat: String(lat),
@@ -86,7 +102,7 @@ async function seedGeography(db: Db) {
     });
 
   console.log(
-    `✔ ${countries.length} países, ${regions.length} estados, ${capitals.length} capitais`,
+    `✔ ${countries.length} países, ${regions.length} estados e regiões, ${capitals.length} capitais`,
   );
 }
 

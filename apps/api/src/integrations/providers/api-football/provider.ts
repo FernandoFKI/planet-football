@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import type { PlanetMatch, PlanetTeam } from '../../../domain/models';
 import type { FootballProvider, SnapshotResult } from '../types';
-import { ApiFootballError, type ApiFootballClient } from './client';
+import { ApiFootballError, BudgetExceededError, type ApiFootballClient } from './client';
 import { normalizeFixture, normalizeSnapshot, normalizeTeamEntry } from './normalizer';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -76,6 +76,7 @@ export class ApiFootballProvider implements FootballProvider {
           i += batch.length;
           continue;
         } catch (e) {
+          if (e instanceof BudgetExceededError) throw e;
           if (!(e instanceof ApiFootballError) || !IDS_NOT_ALLOWED.test(e.message)) throw e;
           this.batchAllowed = false;
           this.warn('plano não permite buscar partidas em lote; usando 1 chamada por partida');
@@ -85,6 +86,11 @@ export class ApiFootballProvider implements FootballProvider {
       try {
         toResults([id], await this.client.get('/fixtures', { id }));
       } catch (e) {
+        // sem cota: devolve o que já veio (quem chama grava e avisa para continuar amanhã)
+        if (e instanceof BudgetExceededError) {
+          results.push({ ok: false, externalId: id, reason: e.message, budget: true });
+          return results;
+        }
         results.push({ ok: false, externalId: id, reason: (e as Error).message });
       }
       i++;

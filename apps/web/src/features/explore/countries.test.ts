@@ -45,6 +45,31 @@ describe('estados do Brasil', () => {
   });
 
   it('não tem estados para países sem fonte', async () => {
-    expect(await loadRegions('AR')).toEqual([]);
+    expect(await loadRegions('JP')).toEqual([]);
+  });
+});
+
+describe('regiões de outros países', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('Inglaterra em 9 regiões e as outras nações do Reino Unido inteiras', async () => {
+    stubGeoFetch();
+    const gb = await loadRegions('GB');
+    expect(gb).toHaveLength(12);
+    expect(findItemAt(gb, -0.12, 51.5)?.name).toBe('Londres');
+    expect(findItemAt(gb, -2.24, 53.48)?.name).toBe('Noroeste da Inglaterra'); // Manchester
+    expect(findItemAt(gb, -4.25, 55.86)?.name).toBe('Escócia'); // Glasgow
+    expect(findItemAt(gb, -3.18, 51.48)?.name).toBe('País de Gales'); // Cardiff
+    expect(findItemAt(gb, -5.93, 54.6)?.name).toBe('Irlanda do Norte'); // Belfast
+  });
+
+  it('ligas da Europa e países da Libertadores', async () => {
+    stubGeoFetch();
+    expect(findItemAt(await loadRegions('ES'), -3.7, 40.42)?.name).toBe('Comunidade de Madri');
+    expect(findItemAt(await loadRegions('IT'), 9.19, 45.46)?.name).toBe('Lombardia'); // Milão
+    expect(findItemAt(await loadRegions('DE'), 11.58, 48.14)?.name).toBe('Baviera'); // Munique
+    expect(findItemAt(await loadRegions('FR'), 5.37, 43.3)?.code).toBe('PAC'); // Marselha
+    expect(findItemAt(await loadRegions('AR'), -58.38, -34.6)?.name).toBe('Cidade de Buenos Aires');
+    expect(findItemAt(await loadRegions('UY'), -56.17, -34.9)?.name).toBe('Montevidéu');
   });
 });

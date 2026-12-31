@@ -1,0 +1,80 @@
+{
+  "_aviso": "Dados de teste no formato do GET /leagues da API-Football. IDs e nomes inventados ou misturados de propósito: nunca use como ID real.",
+  "brazil": {
+    "get": "leagues",
+    "parameters": { "country": "Brazil" },
+    "errors": [],
+    "results": 6,
+    "response": [
+      {
+        "league": { "id": 9101, "name": "Serie B", "type": "League" },
+        "country": { "name": "Brazil", "code": "BR" },
+        "seasons": [
+          {
+            "year": 2024,
+            "coverage": {
+              "fixtures": { "events": true, "lineups": true, "statistics_fixtures": true },
+              "standings": true
+            }
+          }
+        ]
+      },
+      {
+        "league": { "id": 9102, "name": "Serie B Women", "type": "League" },
+        "country": { "name": "Brazil", "code": "BR" },
+        "seasons": [{ "year": 2024 }]
+      },
+      {
+        "league": { "id": 9103, "name": "Paulista - A1", "type": "League" },
+        "country": { "name": "Brazil", "code": "BR" },
+        "seasons": [
+          {
+            "year": 2024,
+            "coverage": {
+              "fixtures": { "events": true, "lineups": false, "statistics_fixtures": false },
+              "standings": true
+            }
+          }
+        ]
+      },
+      {
+        "league": { "id": 9104, "name": "Paulista - A2", "type": "League" },
+        "country": { "name": "Brazil", "code": "BR" },
+        "seasons": [{ "year": 2024 }]
+      },
+      {
+        "league": { "id": 9105, "name": "Copa Paulista", "type": "Cup" },
+        "country": { "name": "Brazil", "code": "BR" },
+        "seasons": [{ "year": 2024 }]
+      },
+      {
+        "league": { "id": 9106, "name": "Copa Do Brasil", "type": "Cup" },
+        "country": { "name": "Brazil", "code": "BR" },
+        "seasons": [{ "year": 2023 }]
+      }
+    ]
+  },
+  "spain": {
+    "get": "leagues",
+    "parameters": { "country": "Spain" },
+    "errors": [],
+    "results": 3,
+    "response": [
+      {
+        "league": { "id": 9201, "name": "Segunda División", "type": "League" },
+        "country": { "name": "Spain" },
+        "seasons": [{ "year": 2024 }]
+      },
+      {
+        "league": { "id": 9202, "name": "Segunda División RFEF - Group 1", "type": "League" },
+        "country": { "name": "Spain" },
+        "seasons": [{ "year": 2024 }]
+      },
+      {
+        "league": { "id": 9203, "name": "Primera División RFEF", "type": "League" },
+        "country": { "name": "Spain" },
+        "seasons": [{ "year": 2024 }]
+      }
+    ]
+  }
+}

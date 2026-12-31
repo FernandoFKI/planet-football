@@ -3,7 +3,7 @@
  * Pensado para banco remoto: operações em lote e caches de id para
  * fazer poucas idas e voltas.
  */
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import * as t from '../db/schema';
 import { fromValues, keepIfNull } from '../db/upsert';
@@ -18,6 +18,7 @@ import type {
 import { CLUB_OVERRIDES } from '../integrations/catalog/clubs';
 import { STADIUM_OVERRIDES } from '../integrations/catalog/stadiums';
 import { findMunicipality } from '../integrations/geo/cityDirectory';
+import { displayName, findWorldCity } from '../integrations/geo/worldCities';
 import {
   isBrazil,
   iso2ForProviderCountry,
@@ -34,10 +35,14 @@ const chunk = <T>(list: T[], size: number) =>
     list.slice(i * size, i * size + size),
   );
 
+import { catalogDisplayName } from '../integrations/catalog/leagueCatalog';
+
 const COMPETITION_NAMES: Record<string, string> = {
   'api-football:71': 'Brasileirão Série A',
   'api-football:72': 'Brasileirão Série B',
   'api-football:73': 'Copa do Brasil',
+  // o provedor chama de "CONMEBOL Libertadores"
+  'api-football:13': 'Copa Libertadores',
 };
 
 type Point = { lat: number; lng: number };
@@ -109,14 +114,15 @@ export class IngestionWriter {
     return id;
   }
 
-  private async regionId(uf: string) {
+  /** Id da região pelo código do globo (ISO 3166-2 ou próprio, ex.: "BR-RJ", "GB-NW"). */
+  private async regionId(geoKey: string) {
     if (!this.regionIds.size) {
       const rows = await this.db
         .select({ id: t.regions.id, geoKey: t.regions.geoKey })
         .from(t.regions);
       for (const r of rows) this.regionIds.set(r.geoKey, r.id);
     }
-    return this.regionIds.get(`BR-${uf}`) ?? null;
+    return this.regionIds.get(geoKey) ?? null;
   }
 
   /** Resolve "Cidade, Estado" do provedor para uma cidade do banco, criando-a se preciso. */
@@ -130,7 +136,7 @@ export class IngestionWriter {
     const countryId = await this.countryId(countryName);
     if (countryId && isBrazil(countryName)) {
       const m = findMunicipality(parts.city, parts.region);
-      const regionId = m ? await this.regionId(m.uf) : null;
+      const regionId = m ? await this.regionId(`BR-${m.uf}`) : null;
       if (m && regionId) {
         const normalized = normalizeName(m.name);
         await this.db
@@ -149,6 +155,63 @@ export class IngestionWriter {
           .select({ id: t.cities.id, lat: t.cities.lat, lng: t.cities.lng })
           .from(t.cities)
           .where(and(eq(t.cities.regionId, regionId), eq(t.cities.normalizedName, normalized)));
+        result = { id: row.id, point: { lat: Number(row.lat), lng: Number(row.lng) } };
+      }
+    } else if (countryId) {
+      // fora do Brasil: base do GeoNames, com a região do globo (etapa c)
+      const iso2 = iso2ForProviderCountry(countryName);
+      // "Capital Federal, Ciudad de Buenos Aires": tenta a cidade e, sem ela, a 2ª parte
+      const w = iso2
+        ? (findWorldCity(parts.city, iso2) ??
+          (parts.region ? findWorldCity(parts.region, iso2) : null))
+        : null;
+      if (w) {
+        const normalized = normalizeName(w.name);
+        const regionId = w.region ? await this.regionId(w.region) : null;
+        const find = () =>
+          this.db
+            .select({
+              id: t.cities.id,
+              lat: t.cities.lat,
+              lng: t.cities.lng,
+              regionId: t.cities.regionId,
+            })
+            .from(t.cities)
+            .where(
+              and(
+                eq(t.cities.countryId, countryId),
+                regionId ? eq(t.cities.regionId, regionId) : isNull(t.cities.regionId),
+                eq(t.cities.normalizedName, normalized),
+              ),
+            );
+        let [row] = await find();
+        if (!row && regionId) {
+          // cidade gravada antes das regiões (Premier League, etapa b): ganha a região agora
+          const [old] = await this.db
+            .select({ id: t.cities.id })
+            .from(t.cities)
+            .where(
+              and(
+                eq(t.cities.countryId, countryId),
+                isNull(t.cities.regionId),
+                eq(t.cities.normalizedName, normalized),
+              ),
+            );
+          if (old) await this.db.update(t.cities).set({ regionId }).where(eq(t.cities.id, old.id));
+          [row] = await find();
+        }
+        if (!row) {
+          await this.db.insert(t.cities).values({
+            regionId,
+            countryId,
+            name: displayName(w),
+            normalizedName: normalized,
+            lat: String(w.lat),
+            lng: String(w.lng),
+            timezone: w.timezone,
+          });
+          [row] = await find();
+        }
         result = { id: row.id, point: { lat: Number(row.lat), lng: Number(row.lng) } };
       }
     }
@@ -372,6 +435,56 @@ export class IngestionWriter {
     return ref;
   }
 
+  /**
+   * Estádio principal de cada mandante da temporada = onde ele mais mandou jogos
+   * nela (o /teams do provedor traz o estádio de hoje: o Everton aparece no
+   * Hill Dickinson, mas a temporada 2024/25 foi no Goodison Park). Só vale para
+   * clubes sem partidas em casa depois desta temporada, para uma temporada
+   * antiga importada depois não desfazer a mais nova. Devolve as trocas feitas.
+   */
+  async seasonHomeStadiums(seasonId: number) {
+    const [rows] = (await this.db.execute(sql`
+      select m.home_team_id club_id, c.name club, m.stadium_id, s.name stadium, count(*) games
+      from matches m
+      join clubs c on c.id = m.home_team_id
+      join stadiums s on s.id = m.stadium_id
+      where m.season_id = ${seasonId}
+        and not exists (
+          select 1 from matches later
+          where later.home_team_id = m.home_team_id and later.season_id <> ${seasonId}
+            and later.scheduled_at_utc > (
+              select max(scheduled_at_utc) from matches x where x.season_id = ${seasonId}
+            )
+        )
+      group by m.home_team_id, c.name, m.stadium_id, s.name
+      order by m.home_team_id, games desc, m.stadium_id`)) as unknown as [
+      { club_id: number; club: string; stadium_id: number; stadium: string; games: number }[],
+    ];
+    const best = new Map<number, (typeof rows)[number]>();
+    for (const r of rows) if (!best.has(Number(r.club_id))) best.set(Number(r.club_id), r);
+    const changed: string[] = [];
+    for (const [clubId, r] of best) {
+      const stadiumId = Number(r.stadium_id);
+      const links = await this.db
+        .select({ stadiumId: t.clubStadiums.stadiumId, isPrimary: t.clubStadiums.isPrimary })
+        .from(t.clubStadiums)
+        .where(eq(t.clubStadiums.clubId, clubId));
+      if (links.some((l) => l.stadiumId === stadiumId && l.isPrimary)) continue;
+      await this.db
+        .update(t.clubStadiums)
+        .set({ isPrimary: false })
+        .where(eq(t.clubStadiums.clubId, clubId));
+      if (links.some((l) => l.stadiumId === stadiumId))
+        await this.db
+          .update(t.clubStadiums)
+          .set({ isPrimary: true })
+          .where(and(eq(t.clubStadiums.clubId, clubId), eq(t.clubStadiums.stadiumId, stadiumId)));
+      else await this.db.insert(t.clubStadiums).values({ clubId, stadiumId, isPrimary: true });
+      changed.push(`${r.club}: ${r.stadium} (${r.games} jogos em casa)`);
+    }
+    return changed;
+  }
+
   async competition(c: PlanetCompetition) {
     if (this.competitionIds.has(c.externalId)) return this.competitionIds.get(c.externalId)!;
     const countryId = c.type === 'INTERNATIONAL' ? null : await this.countryId(c.countryName);
@@ -381,7 +494,16 @@ export class IngestionWriter {
         provider: this.provider,
         externalId: c.externalId,
         countryId,
-        name: COMPETITION_NAMES[`${this.provider}:${c.externalId}`] ?? c.name,
+        name:
+          COMPETITION_NAMES[`${this.provider}:${c.externalId}`] ??
+          // nome do catálogo em português ("Paulista - A1" → "Paulistão")
+          catalogDisplayName({
+            provider: this.provider,
+            externalId: c.externalId,
+            name: c.name,
+            countryName: c.type === 'INTERNATIONAL' ? null : c.countryName,
+          }) ??
+          c.name,
         type: c.type,
         logoUrl: c.logoUrl,
       })

@@ -16,6 +16,7 @@ const PROVIDER_COUNTRIES: Record<string, string> = {
   wales: 'GB',
   'northern ireland': 'GB',
   usa: 'US',
+  'saudi arabia': 'SA',
   'south korea': 'KR',
   'czech republic': 'CZ',
   turkey: 'TR',

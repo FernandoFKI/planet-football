@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeLeaders, plausibleLeaders } from '../src/ingestion/leaders';
+import {
+  normalizeLeaders,
+  normalizeTransfers,
+  plausibleLeaders,
+  seasonClub,
+} from '../src/ingestion/leaders';
 
 // Formato da API-Football (/players/topscorers), com dados de teste.
 const stat = (
@@ -73,5 +78,46 @@ describe('líderes oficiais da temporada', () => {
   it('sem saber quantos jogos o clube fez, mantém', () => {
     const list = normalizeLeaders([row(7, stat(10, 71, 62, 16))], '71');
     expect(plausibleLeaders(list, () => null).kept).toHaveLength(1);
+  });
+
+  it('linha idêntica em outro clube fica anotada (cópia para o clube novo)', () => {
+    const [l] = normalizeLeaders([row(8, stat(10, 71, 33, 15), stat(20, 71, 33, 15))], '71');
+    expect(l.goals).toBe(15);
+    expect(l.team?.externalId).toBe('10');
+    expect(l.alsoListedFor).toEqual([{ externalId: '20', name: 'Time 20' }]);
+  });
+
+  it('linha única não anota outros clubes', () => {
+    const [l] = normalizeLeaders([row(9, stat(10, 71, 33, 15))], '71');
+    expect(l).not.toHaveProperty('alsoListedFor');
+  });
+});
+
+describe('clube da temporada de quem aparece em dois clubes', () => {
+  const end = '2031-05-25';
+
+  it('vale o único clube com o jogador nas escalações da temporada', () => {
+    expect(seasonClub(['10', '20'], new Set(['20']), null, end)).toBe('20');
+  });
+
+  it('sem escalações, tira o clube para onde ele foi depois da temporada', () => {
+    const transfers = normalizeTransfers([
+      {
+        transfers: [
+          { date: '2031-07-01', teams: { in: { id: 20 }, out: { id: 10 } } },
+          { date: '2028-01-15', teams: { in: { id: 10 }, out: { id: 99 } } },
+        ],
+      },
+    ]);
+    expect(transfers).toEqual([
+      { date: '2031-07-01', toTeam: '20' },
+      { date: '2028-01-15', toTeam: '10' },
+    ]);
+    expect(seasonClub(['10', '20'], new Set(), transfers, end)).toBe('10');
+  });
+
+  it('sem como decidir, não chuta', () => {
+    expect(seasonClub(['10', '20'], new Set(), null, end)).toBeNull();
+    expect(seasonClub(['10', '20'], new Set(['10', '20']), [], end)).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
 import { api } from '../../services/api';
 import { formatCapacity } from '../../utils/format';
+import { SeeOnGlobe } from './LitePanels';
 
 /** Estádios do estado: o caminho em lista até a partida. */
 export function RegionPanel({ regionId, name }: { regionId: string; name: string }) {
@@ -15,6 +16,7 @@ export function RegionPanel({ regionId, name }: { regionId: string; name: string
 
   return (
     <Panel kicker={`Estádios, ${name}`}>
+      <SeeOnGlobe className="mb-3" />
       {stadiums.status === 'error' && <ErrorBox error={stadiums.error} />}
       {stadiums.status === 'loading' && !stadiums.data && <Loading />}
       {stadiums.data && count === 0 && (

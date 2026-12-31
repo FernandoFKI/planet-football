@@ -8,6 +8,7 @@ const at = (id: number, lat: number, lng: number): StadiumSummaryDTO => ({
   capacity: null,
   cityName: null,
   regionId: null,
+  countryCode: null,
   location: { lat, lng, source: 'CITY' },
   clubs: [],
 });
@@ -32,18 +33,48 @@ describe('separatePins', () => {
     ).toBe(0);
   });
 
-  it('põe lado a lado os que se sobrepõem, sem sair do centro', () => {
-    const pins = [
+  const after = (pins: { id: number; x: number; y: number }[]) => {
+    const off = separatePins(pins);
+    return pins.map((p) => ({
+      ...p,
+      x: p.x + (off.get(p.id)?.dx ?? 0),
+      y: p.y + (off.get(p.id)?.dy ?? 0),
+    }));
+  };
+  const overlapping = (l: { x: number; y: number }[]) =>
+    l.some((a, i) =>
+      l.some(
+        (b, j) =>
+          i < j && Math.abs(a.x - b.x) < PIN_HIT.width && Math.abs(a.y - b.y) < PIN_HIT.height,
+      ),
+    );
+  const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+
+  it('dois que se sobrepõem ficam lado a lado, na ordem em que estavam', () => {
+    const [a, b] = after([
       { id: 1, x: 100, y: 100 },
       { id: 2, x: 104, y: 110 },
-      { id: 3, x: 101, y: 95 },
+    ]);
+    expect(b.x - a.x).toBeGreaterThanOrEqual(PIN_HIT.width);
+    expect(a.y).toBe(b.y);
+  });
+
+  it('muitos no mesmo ponto viram um bloco compacto em volta dele, sem sobrepor', () => {
+    const pins = [1, 2, 3, 4, 5, 6].map((id) => ({ id, x: 500, y: 300 }));
+    const moved = after(pins);
+    expect(overlapping(moved)).toBe(false);
+    expect(mean(moved.map((p) => p.x))).toBeCloseTo(500);
+    expect(mean(moved.map((p) => p.y))).toBeCloseTo(300);
+    // 3 x 2: nada a mais de 1,5 alfinete do centro na horizontal
+    for (const p of moved) expect(Math.abs(p.x - 500)).toBeLessThanOrEqual(PIN_HIT.width * 1.5);
+  });
+
+  it('bloco que cairia em cima de um vizinho junta os dois grupos', () => {
+    const pins = [
+      ...[1, 2, 3, 4].map((id) => ({ id, x: 300, y: 300 })),
+      { id: 5, x: 300 + PIN_HIT.width + 10, y: 300 },
     ];
-    const off = separatePins(pins);
-    const xs = pins.map((p) => p.x + (off.get(p.id) ?? 0)).sort((a, b) => a - b);
-    expect(xs[1] - xs[0]).toBeGreaterThanOrEqual(PIN_HIT.width);
-    expect(xs[2] - xs[1]).toBeGreaterThanOrEqual(PIN_HIT.width);
-    const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
-    expect(mean(xs)).toBeCloseTo(mean(pins.map((p) => p.x)));
+    expect(overlapping(after(pins))).toBe(false);
   });
 
   it('alfinetes um acima do outro (sem sobrepor) ficam onde estão', () => {

@@ -3,8 +3,9 @@
  *
  *   npm run import:leaders -w @pf/api -- --league 71 --season 2024
  *
- * Custo: 2 chamadas da API (topscorers + topassists); rodar de novo usa as
- * respostas salvas em replays/raw/cache. --refresh chama a API outra vez.
+ * Custo: 2 chamadas da API (topscorers + topassists), mais 1 ou 2 por jogador
+ * com dado inconsistente na lista (ficha em /players e, se preciso, /transfers);
+ * rodar de novo usa as respostas salvas em replays/raw/cache. --refresh chama a API outra vez.
  * Baixa também as fotos desses jogadores (media:prefetch). O import:season já faz
  * tudo isso no fim.
  */

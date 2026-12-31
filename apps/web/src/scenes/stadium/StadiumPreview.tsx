@@ -5,23 +5,17 @@ import { OrbitControls } from '@react-three/drei';
 import type { StadiumDTO } from '@pf/shared';
 import { useDisplay } from '../../app/display';
 import { ExpandIcon } from '../../components/icons';
+import { overviewReach } from './cameraViews';
 import { GenericStadium } from './GenericStadium';
-import { stadiumSpec } from './stadiumSpec';
+import { stadiumLayout } from './layout';
+import { specForStadium } from './stadiumSpec';
 
 /** Miniatura 3D girando devagar, nas cores do clube da casa. Arraste para olhar em volta. */
 export function StadiumPreview({ stadium, expandTo }: { stadium: StadiumDTO; expandTo?: string }) {
-  const home = stadium.clubs[0];
   const { reducedMotion } = useDisplay();
   const [spinning, setSpinning] = useState(!reducedMotion);
-  const spec = useMemo(
-    () =>
-      stadiumSpec(stadium.stadiumType, stadium.hasRoof, {
-        primary: home?.primaryColor ?? null,
-        secondary: home?.secondaryColor ?? null,
-      }),
-    [stadium.stadiumType, stadium.hasRoof, home?.primaryColor, home?.secondaryColor],
-  );
-  const reach = 9 + spec.tiers * spec.tierDepth * 1.6;
+  const spec = useMemo(() => specForStadium(stadium), [stadium]);
+  const reach = useMemo(() => overviewReach(stadiumLayout(spec)) * 0.92, [spec]);
 
   return (
     <div className="relative -mx-5 mb-5 h-52 overflow-hidden bg-[linear-gradient(180deg,#DCE6EC_0%,#F3F6F7_70%)] sm:-mx-6">
@@ -33,18 +27,21 @@ export function StadiumPreview({ stadium, expandTo }: { stadium: StadiumDTO; exp
       >
         <Canvas
           flat
-          camera={{ position: [reach, reach * 0.62, reach * 0.9], fov: 40 }}
-          dpr={[1, 2]}
+          // parado, só desenha quando a pessoa arrasta: sem gastar bateria à toa
+          frameloop={spinning ? 'always' : 'demand'}
+          camera={{ position: [reach * 0.75, reach * 0.62, reach * 0.9], fov: 40, far: 200 }}
+          dpr={[1, 1.75]}
         >
-          <ambientLight intensity={1.5} />
-          <directionalLight position={[8, 14, 6]} intensity={1.6} />
+          <fog attach="fog" args={['#E3EBEF', reach * 1.6, reach * 4]} />
+          <hemisphereLight args={['#F1F6F9', '#93A884', 1.15]} />
+          <directionalLight position={[8, 14, 6]} intensity={1.7} />
           <Suspense fallback={null}>
             <GenericStadium spec={spec} />
           </Suspense>
           <OrbitControls
             enablePan={false}
             enableZoom={false}
-            autoRotate
+            autoRotate={spinning}
             autoRotateSpeed={0.8}
             minPolarAngle={0.35}
             maxPolarAngle={1.25}

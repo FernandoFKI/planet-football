@@ -28,6 +28,7 @@ import * as playersRepo from '../repositories/player.repository';
 import { aggregatePlayer, usualPosition } from './playerStats';
 import { num } from '../repositories/mappers';
 import { summarizeHeadToHead } from './headToHead';
+import { findCatalogEntry } from '../integrations/catalog/leagueCatalog';
 import { playerPhotoUrl } from './media.service';
 import { buildSquad } from './squad';
 import { countByLocalDay, daysBetween, localDate, localDayRange, localDaysRange } from './calendar';
@@ -44,6 +45,7 @@ export function getHealth(): HealthResponse {
 // ---------- geografia ----------
 
 export const listCountries = (db: Db) => geo.listCountries(db);
+export const listCountriesWithStadiums = (db: Db) => geo.listCountriesWithStadiums(db);
 
 async function requireCountry(db: Db, code: string) {
   const country = await geo.findCountry(db, code);
@@ -100,10 +102,21 @@ async function clubCampaign(
   clubId: number,
   recent: MatchSummaryDTO[],
 ): Promise<ClubCampaignDTO | null> {
-  const latest = recent[0];
-  if (!latest) return null;
-  const competition = await clubsRepo.findCompetition(db, latest.competition.id);
-  if (competition?.type !== 'LEAGUE') return null;
+  // a partida mais recente numa liga (a Libertadores pode ter sido depois)
+  let latest: MatchSummaryDTO | null = null;
+  let competition: Awaited<ReturnType<typeof clubsRepo.findCompetition>> | null = null;
+  for (const m of recent) {
+    const c = await clubsRepo.findCompetition(db, m.competition.id);
+    // estadual também é "LEAGUE" no banco, mas a campanha é a da liga nacional
+    const kind = c
+      ? findCatalogEntry({ provider: c.provider, externalId: c.externalId })?.kind
+      : null;
+    if (c?.type === 'LEAGUE' && kind !== 'STATE') {
+      [latest, competition] = [m, c];
+      break;
+    }
+  }
+  if (!latest || !competition) return null;
   const table = await competitionsRepo.computeStandings(db, competition.id, latest.season);
   const row = table?.rows.find((r) => r.club.id === clubId);
   if (!table || !row || row.played === 0) return null;
@@ -123,7 +136,7 @@ export const listCompetitions = (db: Db) => competitionsRepo.listCompetitions(db
 
 export async function getCompetition(db: Db, id: number) {
   const c = await competitionsRepo.findCompetitionDetail(db, id);
-  if (!c) throw notFound('Competição');
+  if (!c) throw notFound('Competição', true);
   return c;
 }
 
@@ -131,8 +144,13 @@ export async function getCompetition(db: Db, id: number) {
 async function seasonOrCurrent(db: Db, id: number, season?: string) {
   const c = await getCompetition(db, id);
   const chosen = season ?? c.currentSeason;
-  if (!chosen || !c.seasons.includes(chosen)) throw notFound('Temporada');
+  if (!chosen || !c.seasons.includes(chosen)) throw notFound('Temporada', true);
   return chosen;
+}
+
+/** Grupos e mata-mata (Libertadores). */
+export async function getCupStages(db: Db, id: number, season?: string) {
+  return (await competitionsRepo.computeCupStages(db, id, await seasonOrCurrent(db, id, season)))!;
 }
 
 export async function getStandings(db: Db, id: number, season?: string) {
@@ -153,7 +171,8 @@ export async function getCompetitionLeaders(
   // Lista oficial do provedor quando importada (import:leaders); senão, contada pelos lances.
   const official = await playersRepo.officialLeaders(db, sid);
   if (official.scorers.length || official.assists.length) {
-    return { season: chosen, source: 'official', matchesWithEvents: null, ...official };
+    const partial = await competitionsRepo.leadersPartial(db, sid);
+    return { season: chosen, source: 'official', matchesWithEvents: null, partial, ...official };
   }
   const [counted, matchesWithEvents] = await Promise.all([
     playersRepo.competitionLeaders(db, id, sid),
@@ -172,26 +191,35 @@ export async function listCompetitionMatches(db: Db, id: number, season?: string
 export const listLiveMatches = (db: Db) => matchesRepo.listLiveMatches(db);
 
 /** Partidas de um dia (AAAA-MM-DD) no fuso de quem consulta (`offset` em minutos; 0 = UTC). */
-export function listMatchesOnDate(db: Db, date: string, offset = 0) {
+export function listMatchesOnDate(db: Db, date: string, offset = 0, competitionId?: number) {
   const { from, to } = localDayRange(date, offset);
-  return matchesRepo.listMatchesBetween(db, from, to);
+  return matchesRepo.listMatchesBetween(db, from, to, competitionId);
 }
 
 /** Quantas partidas há em cada dia do intervalo (para o calendário). */
-export async function listMatchDays(db: Db, first: string, last: string, offset = 0) {
+export async function listMatchDays(
+  db: Db,
+  first: string,
+  last: string,
+  offset = 0,
+  competitionId?: number,
+) {
   if (daysBetween(first, last) < 0) throw badRequest('O fim do intervalo vem antes do início.');
   if (daysBetween(first, last) > 62) throw badRequest('Intervalo máximo de 62 dias.');
   const { from, to } = localDaysRange(first, last, offset);
-  return countByLocalDay(await matchesRepo.listKickoffsBetween(db, from, to), offset);
+  return countByLocalDay(
+    await matchesRepo.listKickoffsBetween(db, from, to, competitionId),
+    offset,
+  );
 }
 
 /**
  * Dia com partidas mais perto de `date`: o próprio dia, se tiver jogo; senão o mais
  * próximo para trás ou para frente (empate: o de frente). `null` sem nenhuma partida.
  */
-export async function nearestMatchDay(db: Db, date: string, offset = 0) {
+export async function nearestMatchDay(db: Db, date: string, offset = 0, competitionId?: number) {
   const { from, to } = localDayRange(date, offset);
-  const { before, after } = await matchesRepo.nearestKickoffs(db, from);
+  const { before, after } = await matchesRepo.nearestKickoffs(db, from, competitionId);
   if (after && after < to) return { date };
   const candidates = [after, before].filter((t): t is Date => !!t);
   if (!candidates.length) return { date: null };
@@ -202,7 +230,7 @@ export async function nearestMatchDay(db: Db, date: string, offset = 0) {
 
 export async function getMatch(db: Db, id: number) {
   const match = await matchesRepo.findMatch(db, id);
-  if (!match) throw notFound('Partida');
+  if (!match) throw notFound('Partida', true);
   return match;
 }
 
@@ -217,7 +245,7 @@ async function sides(db: Db, id: number) {
     .select({ homeTeamId: matchesTable.homeTeamId, awayTeamId: matchesTable.awayTeamId })
     .from(matchesTable)
     .where(eq(matchesTable.id, id));
-  if (!m) throw notFound('Partida');
+  if (!m) throw notFound('Partida', true);
   return m;
 }
 
@@ -291,8 +319,14 @@ export async function getPlayer(db: Db, id: number): Promise<PlayerDTO> {
 
 // ---------- busca ----------
 
+/**
+ * `%`, `_` e `\` digitados viram texto comum no LIKE (senão "%%" listaria tudo).
+ * Não é questão de injeção (as consultas são parametrizadas), é de resultado certo.
+ */
+export const escapeLike = (text: string) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
+
 export async function search(db: Db, query: string): Promise<SearchResultDTO> {
-  const q = query.trim();
+  const q = escapeLike(query.trim());
   const pattern = `%${q}%`;
   // utf8mb4_unicode_ci ignora acento e caixa: "sao" encontra "São".
   const [clubs, players, stadiums, competitions, countryRows, regionRows] = await Promise.all([
@@ -316,7 +350,7 @@ export async function search(db: Db, query: string): Promise<SearchResultDTO> {
   ]);
 
   return {
-    query: q,
+    query: query.trim(),
     clubs,
     players,
     stadiums,

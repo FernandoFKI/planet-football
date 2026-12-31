@@ -43,6 +43,8 @@ export function CameraRig({
 }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  // com o globo sob demanda (frameloop="demand"), cada quadro do voo é pedido
+  const invalidate = useThree((s) => s.invalidate);
   const flight = useRef<Flight | null>(null);
 
   useEffect(() => {
@@ -58,8 +60,14 @@ export function CameraRig({
       toDist,
       elapsed: reducedMotion ? DURATION : 0,
     };
+    invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus?.id, camera]);
+
+  // ligar o giro (ou voltar ao planeta) precisa de um quadro para começar
+  useEffect(() => {
+    invalidate();
+  }, [spin, invalidate]);
 
   useFrame((_, delta) => {
     if (controls) {
@@ -87,6 +95,7 @@ export function CameraRig({
       }
     }
     if (f.elapsed >= DURATION) flight.current = null;
+    else invalidate();
   });
 
   return null;

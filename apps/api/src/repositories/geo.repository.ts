@@ -1,5 +1,5 @@
 import { asc, count, eq, sql } from 'drizzle-orm';
-import type { CountryDTO, RegionDTO } from '@pf/shared';
+import type { CountryDTO, CountryWithStadiumsDTO, RegionDTO } from '@pf/shared';
 import type { Db } from '../db/client';
 import { cities, countries, regions, stadiums } from '../db/schema';
 import { num } from './mappers';
@@ -15,6 +15,23 @@ const toCountry = (c: typeof countries.$inferSelect): CountryDTO => ({
 export async function listCountries(db: Db): Promise<CountryDTO[]> {
   const rows = await db.select().from(countries).orderBy(asc(countries.name));
   return rows.map(toCountry);
+}
+
+/** Países que têm estádio (pela cidade do estádio), com mais estádios primeiro. */
+export async function listCountriesWithStadiums(db: Db): Promise<CountryWithStadiumsDTO[]> {
+  const rows = await db
+    .select({
+      code: countries.code,
+      iso2: countries.iso2,
+      name: countries.name,
+      stadiumCount: count(stadiums.id),
+    })
+    .from(countries)
+    .innerJoin(cities, eq(cities.countryId, countries.id))
+    .innerJoin(stadiums, eq(stadiums.cityId, cities.id))
+    .groupBy(countries.id)
+    .orderBy(sql`count(${stadiums.id}) desc`, asc(countries.name));
+  return rows.map((r) => ({ ...r, stadiumCount: Number(r.stadiumCount) }));
 }
 
 export async function findCountry(db: Db, code: string) {

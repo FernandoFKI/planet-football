@@ -2,6 +2,7 @@
  * Converte respostas da API-Football (v3) para os modelos internos.
  * Regras levantadas na Fase 0 — ARCHITECTURE.md §7.1. Funções puras.
  */
+import { roundLabel } from '../../../domain/rounds';
 import type {
   EventType,
   MatchPeriod,
@@ -42,8 +43,9 @@ const STATUS: Record<string, { status: MatchStatus; period?: MatchPeriod }> = {
   PST: { status: 'POSTPONED' },
   CANC: { status: 'CANCELLED' },
   ABD: { status: 'CANCELLED' },
-  AWD: { status: 'CANCELLED' },
-  WO: { status: 'CANCELLED' },
+  // W.O. e vitória decretada valem como jogo encerrado, com o placar que o provedor manda
+  AWD: { status: 'FINISHED' },
+  WO: { status: 'FINISHED' },
 };
 
 /** null = código desconhecido (quem chama mantém o status anterior e registra em log). */
@@ -103,13 +105,12 @@ export function normalizeFixture(raw: Raw): PlanetMatch {
   const short = raw.fixture.status.short as string;
   const mapped = mapStatus(short);
   const round = typeof raw.league.round === 'string' ? raw.league.round : null;
-  const roundNumber = round ? /Regular Season - (\d+)$/.exec(round)?.[1] : undefined;
 
   return {
     externalId: String(raw.fixture.id),
     competition: normalizeCompetition(raw.league),
     season: String(raw.league.season),
-    round: roundNumber ? `Rodada ${roundNumber}` : round,
+    round: roundLabel(round),
     home: normalizeTeam(raw.teams.home),
     away: normalizeTeam(raw.teams.away),
     venue: normalizeVenue(raw.fixture.venue),

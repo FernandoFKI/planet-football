@@ -47,6 +47,7 @@ function toSummary(r: Row, clubList: ReturnType<typeof club>[] = []): StadiumSum
     capacity: s.capacity,
     cityName: r.cityName,
     regionId: r.regionId,
+    countryCode: r.countryCode,
     // Coordenada própria do estádio; sem ela, a da cidade (§7).
     location: located(s.lat, s.lng, 'STADIUM') ?? located(r.cityLat, r.cityLng, 'CITY'),
     clubs: clubList,
@@ -72,19 +73,22 @@ export const listStadiumsByCountry = (db: Db, countryId: number) =>
 export const searchStadiums = (db: Db, q: string, limit = 8) =>
   list(db, like(stadiums.name, `%${q}%`), limit);
 
+/** Estádios do clube, o principal primeiro (o globo e o painel usam o primeiro). */
 export async function listStadiumsByClub(db: Db, clubId: number) {
   const links = await db
-    .select({ stadiumId: clubStadiums.stadiumId })
+    .select({ stadiumId: clubStadiums.stadiumId, isPrimary: clubStadiums.isPrimary })
     .from(clubStadiums)
     .where(eq(clubStadiums.clubId, clubId));
   if (!links.length) return [];
-  return list(
+  const primary = new Set(links.filter((l) => l.isPrimary).map((l) => l.stadiumId));
+  const found = await list(
     db,
     inArray(
       stadiums.id,
       links.map((l) => l.stadiumId),
     ),
   );
+  return [...found].sort((a, b) => Number(primary.has(b.id)) - Number(primary.has(a.id)));
 }
 
 export async function findStadium(db: Db, id: number): Promise<StadiumDTO | null> {

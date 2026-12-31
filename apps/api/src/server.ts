@@ -58,7 +58,10 @@ async function main() {
 
   const webDist = env.webDist ? resolve(env.webDist) : null;
   const http = createServer(createApp({ replay, scheduler, webDist }));
-  emit = createRealtime(http, env.corsOrigin).emit;
+  emit = createRealtime(http, env.corsOrigin, {
+    maxPerIp: env.socketMaxPerIp,
+    trustProxy: env.trustProxy,
+  }).emit;
 
   http.listen(env.port, () => {
     console.log(`[api] rodando em http://localhost:${env.port}/api/health`);

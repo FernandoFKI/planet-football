@@ -1,0 +1,3026 @@
+[
+  {
+    "countryIso2": "AR",
+    "code": "A",
+    "name": "Salta",
+    "geoKey": "AR-A",
+    "centroidLat": -24.29022,
+    "centroidLng": -64.80804
+  },
+  {
+    "countryIso2": "AR",
+    "code": "B",
+    "name": "Província de Buenos Aires",
+    "geoKey": "AR-B",
+    "centroidLat": -36.661211,
+    "centroidLng": -60.545484
+  },
+  {
+    "countryIso2": "AR",
+    "code": "C",
+    "name": "Cidade de Buenos Aires",
+    "geoKey": "AR-C",
+    "centroidLat": -34.642734,
+    "centroidLng": -58.450904
+  },
+  {
+    "countryIso2": "AR",
+    "code": "D",
+    "name": "San Luis",
+    "geoKey": "AR-D",
+    "centroidLat": -33.742342,
+    "centroidLng": -66.034018
+  },
+  {
+    "countryIso2": "AR",
+    "code": "E",
+    "name": "Entre Ríos",
+    "geoKey": "AR-E",
+    "centroidLat": -32.030453,
+    "centroidLng": -59.204625
+  },
+  {
+    "countryIso2": "AR",
+    "code": "F",
+    "name": "La Rioja",
+    "geoKey": "AR-F",
+    "centroidLat": -29.663382,
+    "centroidLng": -67.211879
+  },
+  {
+    "countryIso2": "AR",
+    "code": "G",
+    "name": "Santiago del Estero",
+    "geoKey": "AR-G",
+    "centroidLat": -27.718759,
+    "centroidLng": -63.290462
+  },
+  {
+    "countryIso2": "AR",
+    "code": "H",
+    "name": "Chaco",
+    "geoKey": "AR-H",
+    "centroidLat": -26.391701,
+    "centroidLng": -60.769655
+  },
+  {
+    "countryIso2": "AR",
+    "code": "J",
+    "name": "San Juan",
+    "geoKey": "AR-J",
+    "centroidLat": -30.822846,
+    "centroidLng": -68.884213
+  },
+  {
+    "countryIso2": "AR",
+    "code": "K",
+    "name": "Catamarca",
+    "geoKey": "AR-K",
+    "centroidLat": -27.311315,
+    "centroidLng": -66.98965
+  },
+  {
+    "countryIso2": "AR",
+    "code": "L",
+    "name": "La Pampa",
+    "geoKey": "AR-L",
+    "centroidLat": -37.128085,
+    "centroidLng": -65.445891
+  },
+  {
+    "countryIso2": "AR",
+    "code": "M",
+    "name": "Mendoza",
+    "geoKey": "AR-M",
+    "centroidLat": -34.587813,
+    "centroidLng": -68.60835
+  },
+  {
+    "countryIso2": "AR",
+    "code": "N",
+    "name": "Misiones",
+    "geoKey": "AR-N",
+    "centroidLat": -26.866481,
+    "centroidLng": -54.652251
+  },
+  {
+    "countryIso2": "AR",
+    "code": "P",
+    "name": "Formosa",
+    "geoKey": "AR-P",
+    "centroidLat": -24.893851,
+    "centroidLng": -59.94912
+  },
+  {
+    "countryIso2": "AR",
+    "code": "Q",
+    "name": "Neuquén",
+    "geoKey": "AR-Q",
+    "centroidLat": -38.626663,
+    "centroidLng": -70.113178
+  },
+  {
+    "countryIso2": "AR",
+    "code": "R",
+    "name": "Río Negro",
+    "geoKey": "AR-R",
+    "centroidLat": -40.422638,
+    "centroidLng": -67.230941
+  },
+  {
+    "countryIso2": "AR",
+    "code": "S",
+    "name": "Santa Fe",
+    "geoKey": "AR-S",
+    "centroidLat": -30.668381,
+    "centroidLng": -60.93469
+  },
+  {
+    "countryIso2": "AR",
+    "code": "T",
+    "name": "Tucumán",
+    "geoKey": "AR-T",
+    "centroidLat": -26.94747,
+    "centroidLng": -65.363768
+  },
+  {
+    "countryIso2": "AR",
+    "code": "U",
+    "name": "Chubut",
+    "geoKey": "AR-U",
+    "centroidLat": -43.804181,
+    "centroidLng": -68.518007
+  },
+  {
+    "countryIso2": "AR",
+    "code": "V",
+    "name": "Terra do Fogo",
+    "geoKey": "AR-V",
+    "centroidLat": -54.322528,
+    "centroidLng": -67.453183
+  },
+  {
+    "countryIso2": "AR",
+    "code": "W",
+    "name": "Corrientes",
+    "geoKey": "AR-W",
+    "centroidLat": -28.758787,
+    "centroidLng": -57.790617
+  },
+  {
+    "countryIso2": "AR",
+    "code": "X",
+    "name": "Córdoba",
+    "geoKey": "AR-X",
+    "centroidLat": -32.074041,
+    "centroidLng": -63.767916
+  },
+  {
+    "countryIso2": "AR",
+    "code": "Y",
+    "name": "Jujuy",
+    "geoKey": "AR-Y",
+    "centroidLat": -23.31476,
+    "centroidLng": -65.781394
+  },
+  {
+    "countryIso2": "AR",
+    "code": "Z",
+    "name": "Santa Cruz",
+    "geoKey": "AR-Z",
+    "centroidLat": -48.766528,
+    "centroidLng": -69.896452
+  },
+  {
+    "countryIso2": "BO",
+    "code": "B",
+    "name": "El Beni",
+    "geoKey": "BO-B",
+    "centroidLat": -13.784307,
+    "centroidLng": -65.230627
+  },
+  {
+    "countryIso2": "BO",
+    "code": "C",
+    "name": "Cochabamba",
+    "geoKey": "BO-C",
+    "centroidLat": -17.204503,
+    "centroidLng": -65.621776
+  },
+  {
+    "countryIso2": "BO",
+    "code": "H",
+    "name": "Chuquisaca",
+    "geoKey": "BO-H",
+    "centroidLat": -20.031868,
+    "centroidLng": -64.318162
+  },
+  {
+    "countryIso2": "BO",
+    "code": "L",
+    "name": "La Paz",
+    "geoKey": "BO-L",
+    "centroidLat": -15.180862,
+    "centroidLng": -68.147273
+  },
+  {
+    "countryIso2": "BO",
+    "code": "N",
+    "name": "Pando",
+    "geoKey": "BO-N",
+    "centroidLat": -11.086125,
+    "centroidLng": -67.342519
+  },
+  {
+    "countryIso2": "BO",
+    "code": "O",
+    "name": "Oruro",
+    "geoKey": "BO-O",
+    "centroidLat": -18.649145,
+    "centroidLng": -67.69798
+  },
+  {
+    "countryIso2": "BO",
+    "code": "P",
+    "name": "Potosí",
+    "geoKey": "BO-P",
+    "centroidLat": -20.566691,
+    "centroidLng": -66.727904
+  },
+  {
+    "countryIso2": "BO",
+    "code": "S",
+    "name": "Santa Cruz",
+    "geoKey": "BO-S",
+    "centroidLat": -17.237271,
+    "centroidLng": -61.510574
+  },
+  {
+    "countryIso2": "BO",
+    "code": "T",
+    "name": "Tarija",
+    "geoKey": "BO-T",
+    "centroidLat": -21.592215,
+    "centroidLng": -63.875865
+  },
+  {
+    "countryIso2": "BR",
+    "code": "AC",
+    "name": "Acre",
+    "geoKey": "BR-AC",
+    "centroidLat": -9.299432,
+    "centroidLng": -70.481823
+  },
+  {
+    "countryIso2": "BR",
+    "code": "AL",
+    "name": "Alagoas",
+    "geoKey": "BR-AL",
+    "centroidLat": -9.517293,
+    "centroidLng": -36.626822
+  },
+  {
+    "countryIso2": "BR",
+    "code": "AM",
+    "name": "Amazonas",
+    "geoKey": "BR-AM",
+    "centroidLat": -4.185884,
+    "centroidLng": -64.71417
+  },
+  {
+    "countryIso2": "BR",
+    "code": "AP",
+    "name": "Amapá",
+    "geoKey": "BR-AP",
+    "centroidLat": 1.453726,
+    "centroidLng": -51.968237
+  },
+  {
+    "countryIso2": "BR",
+    "code": "BA",
+    "name": "Bahia",
+    "geoKey": "BR-BA",
+    "centroidLat": -12.469108,
+    "centroidLng": -41.701495
+  },
+  {
+    "countryIso2": "BR",
+    "code": "CE",
+    "name": "Ceará",
+    "geoKey": "BR-CE",
+    "centroidLat": -5.096164,
+    "centroidLng": -39.627938
+  },
+  {
+    "countryIso2": "BR",
+    "code": "DF",
+    "name": "Distrito Federal",
+    "geoKey": "BR-DF",
+    "centroidLat": -15.77042,
+    "centroidLng": -47.785243
+  },
+  {
+    "countryIso2": "BR",
+    "code": "ES",
+    "name": "Espírito Santo",
+    "geoKey": "BR-ES",
+    "centroidLat": -19.565464,
+    "centroidLng": -40.663084
+  },
+  {
+    "countryIso2": "BR",
+    "code": "GO",
+    "name": "Goiás",
+    "geoKey": "BR-GO",
+    "centroidLat": -16.01876,
+    "centroidLng": -49.591654
+  },
+  {
+    "countryIso2": "BR",
+    "code": "MA",
+    "name": "Maranhão",
+    "geoKey": "BR-MA",
+    "centroidLat": -5.087726,
+    "centroidLng": -45.287795
+  },
+  {
+    "countryIso2": "BR",
+    "code": "MG",
+    "name": "Minas Gerais",
+    "geoKey": "BR-MG",
+    "centroidLat": -18.440157,
+    "centroidLng": -44.664244
+  },
+  {
+    "countryIso2": "BR",
+    "code": "MS",
+    "name": "Mato Grosso do Sul",
+    "geoKey": "BR-MS",
+    "centroidLat": -20.325705,
+    "centroidLng": -54.849038
+  },
+  {
+    "countryIso2": "BR",
+    "code": "MT",
+    "name": "Mato Grosso",
+    "geoKey": "BR-MT",
+    "centroidLat": -12.954105,
+    "centroidLng": -55.931266
+  },
+  {
+    "countryIso2": "BR",
+    "code": "PA",
+    "name": "Pará",
+    "geoKey": "BR-PA",
+    "centroidLat": -4.039006,
+    "centroidLng": -53.133724
+  },
+  {
+    "countryIso2": "BR",
+    "code": "PB",
+    "name": "Paraíba",
+    "geoKey": "BR-PB",
+    "centroidLat": -7.119186,
+    "centroidLng": -36.82239
+  },
+  {
+    "countryIso2": "BR",
+    "code": "PE",
+    "name": "Pernambuco",
+    "geoKey": "BR-PE",
+    "centroidLat": -8.334484,
+    "centroidLng": -37.993012
+  },
+  {
+    "countryIso2": "BR",
+    "code": "PI",
+    "name": "Piauí",
+    "geoKey": "BR-PI",
+    "centroidLat": -7.408516,
+    "centroidLng": -42.983056
+  },
+  {
+    "countryIso2": "BR",
+    "code": "PR",
+    "name": "Paraná",
+    "geoKey": "BR-PR",
+    "centroidLat": -24.633358,
+    "centroidLng": -51.630995
+  },
+  {
+    "countryIso2": "BR",
+    "code": "RJ",
+    "name": "Rio de Janeiro",
+    "geoKey": "BR-RJ",
+    "centroidLat": -22.19097,
+    "centroidLng": -42.66016
+  },
+  {
+    "countryIso2": "BR",
+    "code": "RN",
+    "name": "Rio Grande do Norte",
+    "geoKey": "BR-RN",
+    "centroidLat": -5.84189,
+    "centroidLng": -36.680861
+  },
+  {
+    "countryIso2": "BR",
+    "code": "RO",
+    "name": "Rondônia",
+    "geoKey": "BR-RO",
+    "centroidLat": -10.914168,
+    "centroidLng": -62.848781
+  },
+  {
+    "countryIso2": "BR",
+    "code": "RR",
+    "name": "Roraima",
+    "geoKey": "BR-RR",
+    "centroidLat": 2.066822,
+    "centroidLng": -61.405282
+  },
+  {
+    "countryIso2": "BR",
+    "code": "RS",
+    "name": "Rio Grande do Sul",
+    "geoKey": "BR-RS",
+    "centroidLat": -29.727163,
+    "centroidLng": -53.318436
+  },
+  {
+    "countryIso2": "BR",
+    "code": "SC",
+    "name": "Santa Catarina",
+    "geoKey": "BR-SC",
+    "centroidLat": -27.249236,
+    "centroidLng": -50.491526
+  },
+  {
+    "countryIso2": "BR",
+    "code": "SE",
+    "name": "Sergipe",
+    "geoKey": "BR-SE",
+    "centroidLat": -10.580529,
+    "centroidLng": -37.443977
+  },
+  {
+    "countryIso2": "BR",
+    "code": "SP",
+    "name": "São Paulo",
+    "geoKey": "BR-SP",
+    "centroidLat": -22.261832,
+    "centroidLng": -48.73828
+  },
+  {
+    "countryIso2": "BR",
+    "code": "TO",
+    "name": "Tocantins",
+    "geoKey": "BR-TO",
+    "centroidLat": -10.130444,
+    "centroidLng": -48.32511
+  },
+  {
+    "countryIso2": "CA",
+    "code": "AB",
+    "name": "Alberta",
+    "geoKey": "CA-AB",
+    "centroidLat": 55.013476,
+    "centroidLng": -114.408076
+  },
+  {
+    "countryIso2": "CA",
+    "code": "BC",
+    "name": "Colúmbia Britânica",
+    "geoKey": "CA-BC",
+    "centroidLat": 54.687347,
+    "centroidLng": -124.432775
+  },
+  {
+    "countryIso2": "CA",
+    "code": "MB",
+    "name": "Manitoba",
+    "geoKey": "CA-MB",
+    "centroidLat": 54.763824,
+    "centroidLng": -97.487911
+  },
+  {
+    "countryIso2": "CA",
+    "code": "NB",
+    "name": "Nova Brunswick",
+    "geoKey": "CA-NB",
+    "centroidLat": 46.625732,
+    "centroidLng": -66.38883
+  },
+  {
+    "countryIso2": "CA",
+    "code": "NL",
+    "name": "Terra Nova e Labrador",
+    "geoKey": "CA-NL",
+    "centroidLat": 52.754852,
+    "centroidLng": -60.204534
+  },
+  {
+    "countryIso2": "CA",
+    "code": "NS",
+    "name": "Nova Escócia",
+    "geoKey": "CA-NS",
+    "centroidLat": 45.162733,
+    "centroidLng": -63.326951
+  },
+  {
+    "countryIso2": "CA",
+    "code": "NT",
+    "name": "Territórios do Noroeste",
+    "geoKey": "CA-NT",
+    "centroidLat": 65.755981,
+    "centroidLng": -118.470908
+  },
+  {
+    "countryIso2": "CA",
+    "code": "NU",
+    "name": "Nunavut",
+    "geoKey": "CA-NU",
+    "centroidLat": 69.70018,
+    "centroidLng": -90.396074
+  },
+  {
+    "countryIso2": "CA",
+    "code": "ON",
+    "name": "Ontario",
+    "geoKey": "CA-ON",
+    "centroidLat": 49.941848,
+    "centroidLng": -85.445539
+  },
+  {
+    "countryIso2": "CA",
+    "code": "PE",
+    "name": "Ilha do Príncipe Eduardo",
+    "geoKey": "CA-PE",
+    "centroidLat": 46.396591,
+    "centroidLng": -63.27895
+  },
+  {
+    "countryIso2": "CA",
+    "code": "QC",
+    "name": "Quebec",
+    "geoKey": "CA-QC",
+    "centroidLat": 53.04078,
+    "centroidLng": -71.785478
+  },
+  {
+    "countryIso2": "CA",
+    "code": "SK",
+    "name": "Saskatchewan",
+    "geoKey": "CA-SK",
+    "centroidLat": 54.239437,
+    "centroidLng": -105.879145
+  },
+  {
+    "countryIso2": "CA",
+    "code": "YT",
+    "name": "Yukon",
+    "geoKey": "CA-YT",
+    "centroidLat": 63.559957,
+    "centroidLng": -135.304156
+  },
+  {
+    "countryIso2": "CL",
+    "code": "AI",
+    "name": "Aisén del General Carlos Ibáñez del Campo",
+    "geoKey": "CL-AI",
+    "centroidLat": -46.442478,
+    "centroidLng": -73.22126
+  },
+  {
+    "countryIso2": "CL",
+    "code": "AN",
+    "name": "Antofagasta",
+    "geoKey": "CL-AN",
+    "centroidLat": -23.463683,
+    "centroidLng": -69.114622
+  },
+  {
+    "countryIso2": "CL",
+    "code": "AP",
+    "name": "Arica y Parinacota",
+    "geoKey": "CL-AP",
+    "centroidLat": -18.484065,
+    "centroidLng": -69.636818
+  },
+  {
+    "countryIso2": "CL",
+    "code": "AR",
+    "name": "La Araucanía",
+    "geoKey": "CL-AR",
+    "centroidLat": -38.708057,
+    "centroidLng": -72.282533
+  },
+  {
+    "countryIso2": "CL",
+    "code": "AT",
+    "name": "Atacama",
+    "geoKey": "CL-AT",
+    "centroidLat": -27.373352,
+    "centroidLng": -69.922879
+  },
+  {
+    "countryIso2": "CL",
+    "code": "BI",
+    "name": "Bío-Bío",
+    "geoKey": "CL-BI",
+    "centroidLat": -37.498312,
+    "centroidLng": -72.399444
+  },
+  {
+    "countryIso2": "CL",
+    "code": "CO",
+    "name": "Coquimbo",
+    "geoKey": "CL-CO",
+    "centroidLat": -30.629632,
+    "centroidLng": -70.888591
+  },
+  {
+    "countryIso2": "CL",
+    "code": "LI",
+    "name": "Libertador General Bernardo O'Higgins",
+    "geoKey": "CL-LI",
+    "centroidLat": -34.467053,
+    "centroidLng": -71.076942
+  },
+  {
+    "countryIso2": "CL",
+    "code": "LL",
+    "name": "Los Lagos",
+    "geoKey": "CL-LL",
+    "centroidLat": -42.008181,
+    "centroidLng": -72.896726
+  },
+  {
+    "countryIso2": "CL",
+    "code": "LR",
+    "name": "Los Ríos",
+    "geoKey": "CL-LR",
+    "centroidLat": -40.065061,
+    "centroidLng": -72.60905
+  },
+  {
+    "countryIso2": "CL",
+    "code": "MA",
+    "name": "Magallanes y Antártica Chilena",
+    "geoKey": "CL-MA",
+    "centroidLat": -52.423157,
+    "centroidLng": -71.935817
+  },
+  {
+    "countryIso2": "CL",
+    "code": "ML",
+    "name": "Maule",
+    "geoKey": "CL-ML",
+    "centroidLat": -35.624671,
+    "centroidLng": -71.457298
+  },
+  {
+    "countryIso2": "CL",
+    "code": "NB",
+    "name": "Ñuble",
+    "geoKey": "CL-NB",
+    "centroidLat": -36.627267,
+    "centroidLng": -71.98167
+  },
+  {
+    "countryIso2": "CL",
+    "code": "RM",
+    "name": "Região Metropolitana de Santiago",
+    "geoKey": "CL-RM",
+    "centroidLat": -33.60542,
+    "centroidLng": -70.660728
+  },
+  {
+    "countryIso2": "CL",
+    "code": "TA",
+    "name": "Tarapacá",
+    "geoKey": "CL-TA",
+    "centroidLat": -20.192694,
+    "centroidLng": -69.412695
+  },
+  {
+    "countryIso2": "CL",
+    "code": "VS",
+    "name": "Valparaíso",
+    "geoKey": "CL-VS",
+    "centroidLat": -32.75094,
+    "centroidLng": -71.339294
+  },
+  {
+    "countryIso2": "CO",
+    "code": "AMA",
+    "name": "Amazonas",
+    "geoKey": "CO-AMA",
+    "centroidLat": -1.529394,
+    "centroidLng": -71.501165
+  },
+  {
+    "countryIso2": "CO",
+    "code": "ANT",
+    "name": "Antioquia",
+    "geoKey": "CO-ANT",
+    "centroidLat": 6.922041,
+    "centroidLng": -75.580946
+  },
+  {
+    "countryIso2": "CO",
+    "code": "ARA",
+    "name": "Arauca",
+    "geoKey": "CO-ARA",
+    "centroidLat": 6.564051,
+    "centroidLng": -70.968309
+  },
+  {
+    "countryIso2": "CO",
+    "code": "ATL",
+    "name": "Atlántico",
+    "geoKey": "CO-ATL",
+    "centroidLat": 10.687402,
+    "centroidLng": -74.967262
+  },
+  {
+    "countryIso2": "CO",
+    "code": "BOL",
+    "name": "Bolívar",
+    "geoKey": "CO-BOL",
+    "centroidLat": 8.744343,
+    "centroidLng": -74.512577
+  },
+  {
+    "countryIso2": "CO",
+    "code": "BOY",
+    "name": "Boyacá",
+    "geoKey": "CO-BOY",
+    "centroidLat": 5.772951,
+    "centroidLng": -73.104837
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CAL",
+    "name": "Caldas",
+    "geoKey": "CO-CAL",
+    "centroidLat": 5.33873,
+    "centroidLng": -75.315408
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CAQ",
+    "name": "Caquetá",
+    "geoKey": "CO-CAQ",
+    "centroidLat": 0.806542,
+    "centroidLng": -73.96115
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CAS",
+    "name": "Casanare",
+    "geoKey": "CO-CAS",
+    "centroidLat": 5.405575,
+    "centroidLng": -71.607502
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CAU",
+    "name": "Cauca",
+    "geoKey": "CO-CAU",
+    "centroidLat": 2.395627,
+    "centroidLng": -76.848904
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CES",
+    "name": "Cesar",
+    "geoKey": "CO-CES",
+    "centroidLat": 9.52936,
+    "centroidLng": -73.52341
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CHO",
+    "name": "Chocó",
+    "geoKey": "CO-CHO",
+    "centroidLat": 5.972922,
+    "centroidLng": -76.94495
+  },
+  {
+    "countryIso2": "CO",
+    "code": "COR",
+    "name": "Córdoba",
+    "geoKey": "CO-COR",
+    "centroidLat": 8.354067,
+    "centroidLng": -75.800156
+  },
+  {
+    "countryIso2": "CO",
+    "code": "CUN",
+    "name": "Cundinamarca",
+    "geoKey": "CO-CUN",
+    "centroidLat": 4.826089,
+    "centroidLng": -74.102828
+  },
+  {
+    "countryIso2": "CO",
+    "code": "DC",
+    "name": "Bogotá",
+    "geoKey": "CO-DC",
+    "centroidLat": 4.282512,
+    "centroidLng": -74.197471
+  },
+  {
+    "countryIso2": "CO",
+    "code": "GUA",
+    "name": "Guainía",
+    "geoKey": "CO-GUA",
+    "centroidLat": 2.726058,
+    "centroidLng": -68.817002
+  },
+  {
+    "countryIso2": "CO",
+    "code": "GUV",
+    "name": "Guaviare",
+    "geoKey": "CO-GUV",
+    "centroidLat": 1.925629,
+    "centroidLng": -72.118971
+  },
+  {
+    "countryIso2": "CO",
+    "code": "HUI",
+    "name": "Huila",
+    "geoKey": "CO-HUI",
+    "centroidLat": 2.540505,
+    "centroidLng": -75.618804
+  },
+  {
+    "countryIso2": "CO",
+    "code": "LAG",
+    "name": "La Guajira",
+    "geoKey": "CO-LAG",
+    "centroidLat": 11.490789,
+    "centroidLng": -72.437958
+  },
+  {
+    "countryIso2": "CO",
+    "code": "MAG",
+    "name": "Magdalena",
+    "geoKey": "CO-MAG",
+    "centroidLat": 10.231646,
+    "centroidLng": -74.257671
+  },
+  {
+    "countryIso2": "CO",
+    "code": "MET",
+    "name": "Meta",
+    "geoKey": "CO-MET",
+    "centroidLat": 3.353965,
+    "centroidLng": -72.936768
+  },
+  {
+    "countryIso2": "CO",
+    "code": "NAR",
+    "name": "Nariño",
+    "geoKey": "CO-NAR",
+    "centroidLat": 1.556945,
+    "centroidLng": -77.877912
+  },
+  {
+    "countryIso2": "CO",
+    "code": "NSA",
+    "name": "Norte de Santander",
+    "geoKey": "CO-NSA",
+    "centroidLat": 8.092782,
+    "centroidLng": -72.88686
+  },
+  {
+    "countryIso2": "CO",
+    "code": "PUT",
+    "name": "Putumayo",
+    "geoKey": "CO-PUT",
+    "centroidLat": 0.45883,
+    "centroidLng": -75.86014
+  },
+  {
+    "countryIso2": "CO",
+    "code": "QUI",
+    "name": "Quindío",
+    "geoKey": "CO-QUI",
+    "centroidLat": 4.458902,
+    "centroidLng": -75.690841
+  },
+  {
+    "countryIso2": "CO",
+    "code": "RIS",
+    "name": "Risaralda",
+    "geoKey": "CO-RIS",
+    "centroidLat": 5.077588,
+    "centroidLng": -75.840089
+  },
+  {
+    "countryIso2": "CO",
+    "code": "SAN",
+    "name": "Santander",
+    "geoKey": "CO-SAN",
+    "centroidLat": 6.700345,
+    "centroidLng": -73.488265
+  },
+  {
+    "countryIso2": "CO",
+    "code": "SAP",
+    "name": "San Andrés y Providencia",
+    "geoKey": "CO-SAP",
+    "centroidLat": 12.917793,
+    "centroidLng": -81.548057
+  },
+  {
+    "countryIso2": "CO",
+    "code": "SUC",
+    "name": "Sucre",
+    "geoKey": "CO-SUC",
+    "centroidLat": 9.075883,
+    "centroidLng": -75.121225
+  },
+  {
+    "countryIso2": "CO",
+    "code": "TOL",
+    "name": "Tolima",
+    "geoKey": "CO-TOL",
+    "centroidLat": 4.030369,
+    "centroidLng": -75.264039
+  },
+  {
+    "countryIso2": "CO",
+    "code": "VAC",
+    "name": "Valle del Cauca",
+    "geoKey": "CO-VAC",
+    "centroidLat": 3.87067,
+    "centroidLng": -76.515493
+  },
+  {
+    "countryIso2": "CO",
+    "code": "VAU",
+    "name": "Vaupés",
+    "geoKey": "CO-VAU",
+    "centroidLat": 0.670254,
+    "centroidLng": -70.575313
+  },
+  {
+    "countryIso2": "CO",
+    "code": "VID",
+    "name": "Vichada",
+    "geoKey": "CO-VID",
+    "centroidLat": 4.725609,
+    "centroidLng": -69.408154
+  },
+  {
+    "countryIso2": "DE",
+    "code": "BB",
+    "name": "Brandemburgo",
+    "geoKey": "DE-BB",
+    "centroidLat": 52.464511,
+    "centroidLng": 13.399254
+  },
+  {
+    "countryIso2": "DE",
+    "code": "BE",
+    "name": "Berlim",
+    "geoKey": "DE-BE",
+    "centroidLat": 52.500212,
+    "centroidLng": 13.404602
+  },
+  {
+    "countryIso2": "DE",
+    "code": "BW",
+    "name": "Baden-Württemberg",
+    "geoKey": "DE-BW",
+    "centroidLat": 48.537757,
+    "centroidLng": 9.049749
+  },
+  {
+    "countryIso2": "DE",
+    "code": "BY",
+    "name": "Baviera",
+    "geoKey": "DE-BY",
+    "centroidLat": 48.93326,
+    "centroidLng": 11.419188
+  },
+  {
+    "countryIso2": "DE",
+    "code": "HB",
+    "name": "Bremen",
+    "geoKey": "DE-HB",
+    "centroidLat": 53.192188,
+    "centroidLng": 8.753649
+  },
+  {
+    "countryIso2": "DE",
+    "code": "HE",
+    "name": "Hesse",
+    "geoKey": "DE-HE",
+    "centroidLat": 50.597448,
+    "centroidLng": 9.032252
+  },
+  {
+    "countryIso2": "DE",
+    "code": "HH",
+    "name": "Hamburgo",
+    "geoKey": "DE-HH",
+    "centroidLat": 53.544118,
+    "centroidLng": 10.03044
+  },
+  {
+    "countryIso2": "DE",
+    "code": "MV",
+    "name": "Mecklemburgo-Pomerânia Ocidental",
+    "geoKey": "DE-MV",
+    "centroidLat": 53.749989,
+    "centroidLng": 12.51258
+  },
+  {
+    "countryIso2": "DE",
+    "code": "NI",
+    "name": "Baixa Saxônia",
+    "geoKey": "DE-NI",
+    "centroidLat": 52.761387,
+    "centroidLng": 9.159707
+  },
+  {
+    "countryIso2": "DE",
+    "code": "NW",
+    "name": "Renânia do Norte-Vestfália",
+    "geoKey": "DE-NW",
+    "centroidLat": 51.47074,
+    "centroidLng": 7.545304
+  },
+  {
+    "countryIso2": "DE",
+    "code": "RP",
+    "name": "Renânia-Palatinado",
+    "geoKey": "DE-RP",
+    "centroidLat": 49.903426,
+    "centroidLng": 7.446313
+  },
+  {
+    "countryIso2": "DE",
+    "code": "SH",
+    "name": "Schleswig-Holstein",
+    "geoKey": "DE-SH",
+    "centroidLat": 54.176483,
+    "centroidLng": 9.843502
+  },
+  {
+    "countryIso2": "DE",
+    "code": "SL",
+    "name": "Sarre",
+    "geoKey": "DE-SL",
+    "centroidLat": 49.376792,
+    "centroidLng": 6.945874
+  },
+  {
+    "countryIso2": "DE",
+    "code": "SN",
+    "name": "Saxônia",
+    "geoKey": "DE-SN",
+    "centroidLat": 51.045345,
+    "centroidLng": 13.341387
+  },
+  {
+    "countryIso2": "DE",
+    "code": "ST",
+    "name": "Saxônia-Anhalt",
+    "geoKey": "DE-ST",
+    "centroidLat": 51.996136,
+    "centroidLng": 11.698954
+  },
+  {
+    "countryIso2": "DE",
+    "code": "TH",
+    "name": "Turíngia",
+    "geoKey": "DE-TH",
+    "centroidLat": 50.895678,
+    "centroidLng": 11.02562
+  },
+  {
+    "countryIso2": "EC",
+    "code": "A",
+    "name": "Azuay",
+    "geoKey": "EC-A",
+    "centroidLat": -2.998718,
+    "centroidLng": -79.16927
+  },
+  {
+    "countryIso2": "EC",
+    "code": "B",
+    "name": "Bolívar",
+    "geoKey": "EC-B",
+    "centroidLat": -1.599149,
+    "centroidLng": -79.104516
+  },
+  {
+    "countryIso2": "EC",
+    "code": "C",
+    "name": "Carchi",
+    "geoKey": "EC-C",
+    "centroidLat": 0.744426,
+    "centroidLng": -78.043645
+  },
+  {
+    "countryIso2": "EC",
+    "code": "D",
+    "name": "Orellana",
+    "geoKey": "EC-D",
+    "centroidLat": -0.778635,
+    "centroidLng": -76.384434
+  },
+  {
+    "countryIso2": "EC",
+    "code": "E",
+    "name": "Esmeraldas",
+    "geoKey": "EC-E",
+    "centroidLat": 0.693274,
+    "centroidLng": -79.224202
+  },
+  {
+    "countryIso2": "EC",
+    "code": "F",
+    "name": "Cañar",
+    "geoKey": "EC-F",
+    "centroidLat": -2.50265,
+    "centroidLng": -78.966995
+  },
+  {
+    "countryIso2": "EC",
+    "code": "G",
+    "name": "Guayas",
+    "geoKey": "EC-G",
+    "centroidLat": -2.081054,
+    "centroidLng": -79.898801
+  },
+  {
+    "countryIso2": "EC",
+    "code": "H",
+    "name": "Chimborazo",
+    "geoKey": "EC-H",
+    "centroidLat": -1.915579,
+    "centroidLng": -78.725583
+  },
+  {
+    "countryIso2": "EC",
+    "code": "I",
+    "name": "Imbabura",
+    "geoKey": "EC-I",
+    "centroidLat": 0.408746,
+    "centroidLng": -78.34789
+  },
+  {
+    "countryIso2": "EC",
+    "code": "L",
+    "name": "Loja",
+    "geoKey": "EC-L",
+    "centroidLat": -4.094094,
+    "centroidLng": -79.661868
+  },
+  {
+    "countryIso2": "EC",
+    "code": "M",
+    "name": "Manabí",
+    "geoKey": "EC-M",
+    "centroidLat": -0.730525,
+    "centroidLng": -80.130065
+  },
+  {
+    "countryIso2": "EC",
+    "code": "N",
+    "name": "Napo",
+    "geoKey": "EC-N",
+    "centroidLat": -1.28965,
+    "centroidLng": -78.504069
+  },
+  {
+    "countryIso2": "EC",
+    "code": "O",
+    "name": "El Oro",
+    "geoKey": "EC-O",
+    "centroidLat": -3.507934,
+    "centroidLng": -79.839887
+  },
+  {
+    "countryIso2": "EC",
+    "code": "P",
+    "name": "Pichincha",
+    "geoKey": "EC-P",
+    "centroidLat": -0.109733,
+    "centroidLng": -78.588525
+  },
+  {
+    "countryIso2": "EC",
+    "code": "R",
+    "name": "Los Ríos",
+    "geoKey": "EC-R",
+    "centroidLat": -1.329883,
+    "centroidLng": -79.488127
+  },
+  {
+    "countryIso2": "EC",
+    "code": "S",
+    "name": "Morona Santiago",
+    "geoKey": "EC-S",
+    "centroidLat": -2.557266,
+    "centroidLng": -78.01404
+  },
+  {
+    "countryIso2": "EC",
+    "code": "SD",
+    "name": "Santo Domingo de los Tsáchilas",
+    "geoKey": "EC-SD",
+    "centroidLat": -0.279331,
+    "centroidLng": -79.191349
+  },
+  {
+    "countryIso2": "EC",
+    "code": "SE",
+    "name": "Santa Elena",
+    "geoKey": "EC-SE",
+    "centroidLat": -2.127293,
+    "centroidLng": -80.570295
+  },
+  {
+    "countryIso2": "EC",
+    "code": "T",
+    "name": "Tungurahua",
+    "geoKey": "EC-T",
+    "centroidLat": -0.656262,
+    "centroidLng": -77.822073
+  },
+  {
+    "countryIso2": "EC",
+    "code": "U",
+    "name": "Sucumbíos",
+    "geoKey": "EC-U",
+    "centroidLat": -0.00326,
+    "centroidLng": -76.592781
+  },
+  {
+    "countryIso2": "EC",
+    "code": "W",
+    "name": "Galápagos",
+    "geoKey": "EC-W",
+    "centroidLat": -0.556331,
+    "centroidLng": -90.931651
+  },
+  {
+    "countryIso2": "EC",
+    "code": "X",
+    "name": "Cotopaxi",
+    "geoKey": "EC-X",
+    "centroidLat": -0.859656,
+    "centroidLng": -78.857293
+  },
+  {
+    "countryIso2": "EC",
+    "code": "Y",
+    "name": "Pastaza",
+    "geoKey": "EC-Y",
+    "centroidLat": -1.706415,
+    "centroidLng": -76.891833
+  },
+  {
+    "countryIso2": "EC",
+    "code": "Z",
+    "name": "Zamora Chinchipe",
+    "geoKey": "EC-Z",
+    "centroidLat": -4.163653,
+    "centroidLng": -78.912425
+  },
+  {
+    "countryIso2": "ES",
+    "code": "AN",
+    "name": "Andaluzia",
+    "geoKey": "ES-AN",
+    "centroidLat": 37.469441,
+    "centroidLng": -4.5774
+  },
+  {
+    "countryIso2": "ES",
+    "code": "AR",
+    "name": "Aragão",
+    "geoKey": "ES-AR",
+    "centroidLat": 41.509514,
+    "centroidLng": -0.665026
+  },
+  {
+    "countryIso2": "ES",
+    "code": "AS",
+    "name": "Astúrias",
+    "geoKey": "ES-AS",
+    "centroidLat": 43.299656,
+    "centroidLng": -5.98531
+  },
+  {
+    "countryIso2": "ES",
+    "code": "CB",
+    "name": "Cantábria",
+    "geoKey": "ES-CB",
+    "centroidLat": 43.197721,
+    "centroidLng": -4.037552
+  },
+  {
+    "countryIso2": "ES",
+    "code": "CE",
+    "name": "Ceuta",
+    "geoKey": "ES-CE",
+    "centroidLat": 35.892456,
+    "centroidLng": -5.347428
+  },
+  {
+    "countryIso2": "ES",
+    "code": "CL",
+    "name": "Castela e Leão",
+    "geoKey": "ES-CL",
+    "centroidLat": 41.751919,
+    "centroidLng": -4.79267
+  },
+  {
+    "countryIso2": "ES",
+    "code": "CM",
+    "name": "Castela-La Mancha",
+    "geoKey": "ES-CM",
+    "centroidLat": 39.583244,
+    "centroidLng": -3.003732
+  },
+  {
+    "countryIso2": "ES",
+    "code": "CN",
+    "name": "Canárias",
+    "geoKey": "ES-CN",
+    "centroidLat": 28.338451,
+    "centroidLng": -15.681825
+  },
+  {
+    "countryIso2": "ES",
+    "code": "CT",
+    "name": "Catalunha",
+    "geoKey": "ES-CT",
+    "centroidLat": 41.793412,
+    "centroidLng": 1.526781
+  },
+  {
+    "countryIso2": "ES",
+    "code": "EX",
+    "name": "Estremadura",
+    "geoKey": "ES-EX",
+    "centroidLat": 39.185975,
+    "centroidLng": -6.163554
+  },
+  {
+    "countryIso2": "ES",
+    "code": "GA",
+    "name": "Galiza",
+    "geoKey": "ES-GA",
+    "centroidLat": 42.756616,
+    "centroidLng": -7.911228
+  },
+  {
+    "countryIso2": "ES",
+    "code": "IB",
+    "name": "Ilhas Baleares",
+    "geoKey": "ES-IB",
+    "centroidLat": 39.575268,
+    "centroidLng": 2.895024
+  },
+  {
+    "countryIso2": "ES",
+    "code": "MC",
+    "name": "Região de Múrcia",
+    "geoKey": "ES-MC",
+    "centroidLat": 38.002053,
+    "centroidLng": -1.484381
+  },
+  {
+    "countryIso2": "ES",
+    "code": "MD",
+    "name": "Comunidade de Madri",
+    "geoKey": "ES-MD",
+    "centroidLat": 40.494882,
+    "centroidLng": -3.716349
+  },
+  {
+    "countryIso2": "ES",
+    "code": "ML",
+    "name": "Melilla",
+    "geoKey": "ES-ML",
+    "centroidLat": 35.295387,
+    "centroidLng": -2.944488
+  },
+  {
+    "countryIso2": "ES",
+    "code": "NC",
+    "name": "Navarra",
+    "geoKey": "ES-NC",
+    "centroidLat": 42.669416,
+    "centroidLng": -1.643042
+  },
+  {
+    "countryIso2": "ES",
+    "code": "PV",
+    "name": "País Basco",
+    "geoKey": "ES-PV",
+    "centroidLat": 43.052239,
+    "centroidLng": -2.619243
+  },
+  {
+    "countryIso2": "ES",
+    "code": "RI",
+    "name": "La Rioja",
+    "geoKey": "ES-RI",
+    "centroidLat": 42.28146,
+    "centroidLng": -2.492888
+  },
+  {
+    "countryIso2": "ES",
+    "code": "VC",
+    "name": "Comunidade Valenciana",
+    "geoKey": "ES-VC",
+    "centroidLat": 39.393543,
+    "centroidLng": -0.554942
+  },
+  {
+    "countryIso2": "FR",
+    "code": "COR",
+    "name": "Córsega",
+    "geoKey": "FR-20R",
+    "centroidLat": 42.145856,
+    "centroidLng": 9.102303
+  },
+  {
+    "countryIso2": "FR",
+    "code": "ARA",
+    "name": "Auvérnia-Ródano-Alpes",
+    "geoKey": "FR-ARA",
+    "centroidLat": 45.516369,
+    "centroidLng": 4.535855
+  },
+  {
+    "countryIso2": "FR",
+    "code": "BFC",
+    "name": "Borgonha-Franco-Condado",
+    "geoKey": "FR-BFC",
+    "centroidLat": 47.234224,
+    "centroidLng": 4.804513
+  },
+  {
+    "countryIso2": "FR",
+    "code": "BRE",
+    "name": "Bretanha",
+    "geoKey": "FR-BRE",
+    "centroidLat": 48.187414,
+    "centroidLng": -2.834284
+  },
+  {
+    "countryIso2": "FR",
+    "code": "CVL",
+    "name": "Centro-Vale do Loire",
+    "geoKey": "FR-CVL",
+    "centroidLat": 47.475405,
+    "centroidLng": 1.687559
+  },
+  {
+    "countryIso2": "FR",
+    "code": "GES",
+    "name": "Grande Leste",
+    "geoKey": "FR-GES",
+    "centroidLat": 48.682414,
+    "centroidLng": 5.611922
+  },
+  {
+    "countryIso2": "FR",
+    "code": "HDF",
+    "name": "Altos da França",
+    "geoKey": "FR-HDF",
+    "centroidLat": 49.961735,
+    "centroidLng": 2.766797
+  },
+  {
+    "countryIso2": "FR",
+    "code": "IDF",
+    "name": "Île-de-France",
+    "geoKey": "FR-IDF",
+    "centroidLat": 48.707449,
+    "centroidLng": 2.495462
+  },
+  {
+    "countryIso2": "FR",
+    "code": "NAQ",
+    "name": "Nova Aquitânia",
+    "geoKey": "FR-NAQ",
+    "centroidLat": 45.182045,
+    "centroidLng": 0.193398
+  },
+  {
+    "countryIso2": "FR",
+    "code": "NOR",
+    "name": "Normandia",
+    "geoKey": "FR-NOR",
+    "centroidLat": 49.118216,
+    "centroidLng": 0.100573
+  },
+  {
+    "countryIso2": "FR",
+    "code": "OCC",
+    "name": "Occitânia",
+    "geoKey": "FR-OCC",
+    "centroidLat": 43.697597,
+    "centroidLng": 2.140596
+  },
+  {
+    "countryIso2": "FR",
+    "code": "PAC",
+    "name": "Provença-Alpes-Costa d'Azur",
+    "geoKey": "FR-PAC",
+    "centroidLat": 43.953556,
+    "centroidLng": 6.053176
+  },
+  {
+    "countryIso2": "FR",
+    "code": "PDL",
+    "name": "Países do Loire",
+    "geoKey": "FR-PDL",
+    "centroidLat": 47.480417,
+    "centroidLng": -0.80966
+  },
+  {
+    "countryIso2": "GB",
+    "code": "EE",
+    "name": "Leste da Inglaterra",
+    "geoKey": "GB-EE",
+    "centroidLat": 52.24749,
+    "centroidLng": 0.541614
+  },
+  {
+    "countryIso2": "GB",
+    "code": "EM",
+    "name": "Midlands Orientais",
+    "geoKey": "GB-EM",
+    "centroidLat": 52.917917,
+    "centroidLng": -0.800942
+  },
+  {
+    "countryIso2": "GB",
+    "code": "LO",
+    "name": "Londres",
+    "geoKey": "GB-LO",
+    "centroidLat": 51.497176,
+    "centroidLng": -0.100263
+  },
+  {
+    "countryIso2": "GB",
+    "code": "NE",
+    "name": "Nordeste da Inglaterra",
+    "geoKey": "GB-NE",
+    "centroidLat": 55.01509,
+    "centroidLng": -1.892829
+  },
+  {
+    "countryIso2": "GB",
+    "code": "NIR",
+    "name": "Irlanda do Norte",
+    "geoKey": "GB-NIR",
+    "centroidLat": 54.607972,
+    "centroidLng": -6.698664
+  },
+  {
+    "countryIso2": "GB",
+    "code": "NW",
+    "name": "Noroeste da Inglaterra",
+    "geoKey": "GB-NW",
+    "centroidLat": 54.048314,
+    "centroidLng": -2.712355
+  },
+  {
+    "countryIso2": "GB",
+    "code": "SCT",
+    "name": "Escócia",
+    "geoKey": "GB-SCT",
+    "centroidLat": 56.793193,
+    "centroidLng": -4.177022
+  },
+  {
+    "countryIso2": "GB",
+    "code": "SE",
+    "name": "Sudeste da Inglaterra",
+    "geoKey": "GB-SE",
+    "centroidLat": 51.280944,
+    "centroidLng": -0.527119
+  },
+  {
+    "countryIso2": "GB",
+    "code": "SW",
+    "name": "Sudoeste da Inglaterra",
+    "geoKey": "GB-SW",
+    "centroidLat": 51.002361,
+    "centroidLng": -3.14537
+  },
+  {
+    "countryIso2": "GB",
+    "code": "WLS",
+    "name": "País de Gales",
+    "geoKey": "GB-WLS",
+    "centroidLat": 52.332154,
+    "centroidLng": -3.759801
+  },
+  {
+    "countryIso2": "GB",
+    "code": "WM",
+    "name": "Midlands Ocidentais",
+    "geoKey": "GB-WM",
+    "centroidLat": 52.473859,
+    "centroidLng": -2.264243
+  },
+  {
+    "countryIso2": "GB",
+    "code": "YH",
+    "name": "Yorkshire e Humber",
+    "geoKey": "GB-YH",
+    "centroidLat": 53.959457,
+    "centroidLng": -1.219883
+  },
+  {
+    "countryIso2": "IT",
+    "code": "PIE",
+    "name": "Piemonte",
+    "geoKey": "IT-21",
+    "centroidLat": 45.060498,
+    "centroidLng": 7.909023
+  },
+  {
+    "countryIso2": "IT",
+    "code": "VDA",
+    "name": "Vale de Aosta",
+    "geoKey": "IT-23",
+    "centroidLat": 45.73181,
+    "centroidLng": 7.375204
+  },
+  {
+    "countryIso2": "IT",
+    "code": "LOM",
+    "name": "Lombardia",
+    "geoKey": "IT-25",
+    "centroidLat": 45.622421,
+    "centroidLng": 9.774589
+  },
+  {
+    "countryIso2": "IT",
+    "code": "TAA",
+    "name": "Trentino-Alto Ádige",
+    "geoKey": "IT-32",
+    "centroidLat": 46.442975,
+    "centroidLng": 11.282685
+  },
+  {
+    "countryIso2": "IT",
+    "code": "VEN",
+    "name": "Vêneto",
+    "geoKey": "IT-34",
+    "centroidLat": 45.657115,
+    "centroidLng": 11.850297
+  },
+  {
+    "countryIso2": "IT",
+    "code": "FVG",
+    "name": "Friul-Veneza Júlia",
+    "geoKey": "IT-36",
+    "centroidLat": 46.157768,
+    "centroidLng": 13.051342
+  },
+  {
+    "countryIso2": "IT",
+    "code": "LIG",
+    "name": "Ligúria",
+    "geoKey": "IT-42",
+    "centroidLat": 44.265049,
+    "centroidLng": 8.668198
+  },
+  {
+    "countryIso2": "IT",
+    "code": "EMR",
+    "name": "Emília-Romanha",
+    "geoKey": "IT-45",
+    "centroidLat": 44.528508,
+    "centroidLng": 11.038853
+  },
+  {
+    "countryIso2": "IT",
+    "code": "TOS",
+    "name": "Toscana",
+    "geoKey": "IT-52",
+    "centroidLat": 43.451823,
+    "centroidLng": 11.129023
+  },
+  {
+    "countryIso2": "IT",
+    "code": "UMB",
+    "name": "Úmbria",
+    "geoKey": "IT-55",
+    "centroidLat": 42.962446,
+    "centroidLng": 12.491816
+  },
+  {
+    "countryIso2": "IT",
+    "code": "MAR",
+    "name": "Marcas",
+    "geoKey": "IT-57",
+    "centroidLat": 43.353448,
+    "centroidLng": 13.13569
+  },
+  {
+    "countryIso2": "IT",
+    "code": "LAZ",
+    "name": "Lácio",
+    "geoKey": "IT-62",
+    "centroidLat": 41.979509,
+    "centroidLng": 12.76043
+  },
+  {
+    "countryIso2": "IT",
+    "code": "ABR",
+    "name": "Abruzzo",
+    "geoKey": "IT-65",
+    "centroidLat": 42.229656,
+    "centroidLng": 13.849938
+  },
+  {
+    "countryIso2": "IT",
+    "code": "MOL",
+    "name": "Molise",
+    "geoKey": "IT-67",
+    "centroidLat": 41.685546,
+    "centroidLng": 14.595673
+  },
+  {
+    "countryIso2": "IT",
+    "code": "CAM",
+    "name": "Campânia",
+    "geoKey": "IT-72",
+    "centroidLat": 40.860203,
+    "centroidLng": 14.838744
+  },
+  {
+    "countryIso2": "IT",
+    "code": "PUG",
+    "name": "Apúlia",
+    "geoKey": "IT-75",
+    "centroidLat": 40.983847,
+    "centroidLng": 16.637605
+  },
+  {
+    "countryIso2": "IT",
+    "code": "BAS",
+    "name": "Basilicata",
+    "geoKey": "IT-77",
+    "centroidLat": 40.49907,
+    "centroidLng": 16.076883
+  },
+  {
+    "countryIso2": "IT",
+    "code": "CAL",
+    "name": "Calábria",
+    "geoKey": "IT-78",
+    "centroidLat": 39.068207,
+    "centroidLng": 16.347075
+  },
+  {
+    "countryIso2": "IT",
+    "code": "SIC",
+    "name": "Sicília",
+    "geoKey": "IT-82",
+    "centroidLat": 37.58949,
+    "centroidLng": 14.150904
+  },
+  {
+    "countryIso2": "IT",
+    "code": "SAR",
+    "name": "Sardenha",
+    "geoKey": "IT-88",
+    "centroidLat": 40.082675,
+    "centroidLng": 9.028206
+  },
+  {
+    "countryIso2": "PE",
+    "code": "AMA",
+    "name": "Amazonas",
+    "geoKey": "PE-AMA",
+    "centroidLat": -5.062848,
+    "centroidLng": -78.056815
+  },
+  {
+    "countryIso2": "PE",
+    "code": "ANC",
+    "name": "Áncash",
+    "geoKey": "PE-ANC",
+    "centroidLat": -9.383438,
+    "centroidLng": -77.686246
+  },
+  {
+    "countryIso2": "PE",
+    "code": "APU",
+    "name": "Apurímac",
+    "geoKey": "PE-APU",
+    "centroidLat": -14.029449,
+    "centroidLng": -72.980537
+  },
+  {
+    "countryIso2": "PE",
+    "code": "ARE",
+    "name": "Arequipa",
+    "geoKey": "PE-ARE",
+    "centroidLat": -15.856796,
+    "centroidLng": -72.460691
+  },
+  {
+    "countryIso2": "PE",
+    "code": "AYA",
+    "name": "Ayacucho",
+    "geoKey": "PE-AYA",
+    "centroidLat": -14.10096,
+    "centroidLng": -74.084395
+  },
+  {
+    "countryIso2": "PE",
+    "code": "CAJ",
+    "name": "Cajamarca",
+    "geoKey": "PE-CAJ",
+    "centroidLat": -6.446819,
+    "centroidLng": -78.765393
+  },
+  {
+    "countryIso2": "PE",
+    "code": "CAL",
+    "name": "Callao",
+    "geoKey": "PE-CAL",
+    "centroidLat": -12.060147,
+    "centroidLng": -77.162442
+  },
+  {
+    "countryIso2": "PE",
+    "code": "CUS",
+    "name": "Cusco",
+    "geoKey": "PE-CUS",
+    "centroidLat": -13.161564,
+    "centroidLng": -72.186131
+  },
+  {
+    "countryIso2": "PE",
+    "code": "HUC",
+    "name": "Huánuco",
+    "geoKey": "PE-HUC",
+    "centroidLat": -9.428892,
+    "centroidLng": -76.031262
+  },
+  {
+    "countryIso2": "PE",
+    "code": "HUV",
+    "name": "Huancavelica",
+    "geoKey": "PE-HUV",
+    "centroidLat": -13.033909,
+    "centroidLng": -75.013351
+  },
+  {
+    "countryIso2": "PE",
+    "code": "ICA",
+    "name": "Ica",
+    "geoKey": "PE-ICA",
+    "centroidLat": -14.238424,
+    "centroidLng": -75.579909
+  },
+  {
+    "countryIso2": "PE",
+    "code": "JUN",
+    "name": "Junín",
+    "geoKey": "PE-JUN",
+    "centroidLat": -11.518922,
+    "centroidLng": -74.909955
+  },
+  {
+    "countryIso2": "PE",
+    "code": "LAL",
+    "name": "La Libertad",
+    "geoKey": "PE-LAL",
+    "centroidLat": -7.940085,
+    "centroidLng": -78.339157
+  },
+  {
+    "countryIso2": "PE",
+    "code": "LAM",
+    "name": "Lambayeque",
+    "geoKey": "PE-LAM",
+    "centroidLat": -6.376631,
+    "centroidLng": -79.841431
+  },
+  {
+    "countryIso2": "PE",
+    "code": "LIM",
+    "name": "Lima",
+    "geoKey": "PE-LIM",
+    "centroidLat": -11.765723,
+    "centroidLng": -76.605396
+  },
+  {
+    "countryIso2": "PE",
+    "code": "LMA",
+    "name": "Lima Metropolitana",
+    "geoKey": "PE-LMA",
+    "centroidLat": -12.017331,
+    "centroidLng": -76.927258
+  },
+  {
+    "countryIso2": "PE",
+    "code": "LOR",
+    "name": "Loreto",
+    "geoKey": "PE-LOR",
+    "centroidLat": -4.091954,
+    "centroidLng": -74.425637
+  },
+  {
+    "countryIso2": "PE",
+    "code": "MDD",
+    "name": "Madre de Dios",
+    "geoKey": "PE-MDD",
+    "centroidLat": -11.963268,
+    "centroidLng": -70.560722
+  },
+  {
+    "countryIso2": "PE",
+    "code": "MOQ",
+    "name": "Moquegua",
+    "geoKey": "PE-MOQ",
+    "centroidLat": -16.858952,
+    "centroidLng": -70.845157
+  },
+  {
+    "countryIso2": "PE",
+    "code": "PAS",
+    "name": "Pasco",
+    "geoKey": "PE-PAS",
+    "centroidLat": -10.401137,
+    "centroidLng": -75.37608
+  },
+  {
+    "countryIso2": "PE",
+    "code": "PIU",
+    "name": "Piura",
+    "geoKey": "PE-PIU",
+    "centroidLat": -5.138362,
+    "centroidLng": -80.352058
+  },
+  {
+    "countryIso2": "PE",
+    "code": "PUN",
+    "name": "Puno",
+    "geoKey": "PE-PUN",
+    "centroidLat": -14.988276,
+    "centroidLng": -69.943714
+  },
+  {
+    "countryIso2": "PE",
+    "code": "SAM",
+    "name": "San Martín",
+    "geoKey": "PE-SAM",
+    "centroidLat": -7.066021,
+    "centroidLng": -76.683077
+  },
+  {
+    "countryIso2": "PE",
+    "code": "TAC",
+    "name": "Tacna",
+    "geoKey": "PE-TAC",
+    "centroidLat": -17.648145,
+    "centroidLng": -70.302187
+  },
+  {
+    "countryIso2": "PE",
+    "code": "TUM",
+    "name": "Tumbes",
+    "geoKey": "PE-TUM",
+    "centroidLat": -3.849154,
+    "centroidLng": -80.568808
+  },
+  {
+    "countryIso2": "PE",
+    "code": "UCA",
+    "name": "Ucayali",
+    "geoKey": "PE-UCA",
+    "centroidLat": -9.625642,
+    "centroidLng": -73.457454
+  },
+  {
+    "countryIso2": "PY",
+    "code": "1",
+    "name": "Concepción",
+    "geoKey": "PY-1",
+    "centroidLat": -22.838765,
+    "centroidLng": -57.102205
+  },
+  {
+    "countryIso2": "PY",
+    "code": "10",
+    "name": "Alto Paraná",
+    "geoKey": "PY-10",
+    "centroidLat": -25.37678,
+    "centroidLng": -54.950363
+  },
+  {
+    "countryIso2": "PY",
+    "code": "11",
+    "name": "Central",
+    "geoKey": "PY-11",
+    "centroidLat": -25.552658,
+    "centroidLng": -57.487345
+  },
+  {
+    "countryIso2": "PY",
+    "code": "12",
+    "name": "Ñeembucú",
+    "geoKey": "PY-12",
+    "centroidLat": -26.761818,
+    "centroidLng": -57.882561
+  },
+  {
+    "countryIso2": "PY",
+    "code": "13",
+    "name": "Amambay",
+    "geoKey": "PY-13",
+    "centroidLat": -22.872373,
+    "centroidLng": -56.059032
+  },
+  {
+    "countryIso2": "PY",
+    "code": "14",
+    "name": "Canindeyú",
+    "geoKey": "PY-14",
+    "centroidLat": -24.234023,
+    "centroidLng": -55.209157
+  },
+  {
+    "countryIso2": "PY",
+    "code": "15",
+    "name": "Presidente Hayes",
+    "geoKey": "PY-15",
+    "centroidLat": -23.625483,
+    "centroidLng": -58.670403
+  },
+  {
+    "countryIso2": "PY",
+    "code": "16",
+    "name": "Alto Paraguay",
+    "geoKey": "PY-16",
+    "centroidLat": -20.597007,
+    "centroidLng": -59.404047
+  },
+  {
+    "countryIso2": "PY",
+    "code": "19",
+    "name": "Boquerón",
+    "geoKey": "PY-19",
+    "centroidLat": -21.894776,
+    "centroidLng": -61.073054
+  },
+  {
+    "countryIso2": "PY",
+    "code": "2",
+    "name": "San Pedro",
+    "geoKey": "PY-2",
+    "centroidLat": -24.168403,
+    "centroidLng": -56.618933
+  },
+  {
+    "countryIso2": "PY",
+    "code": "3",
+    "name": "Cordillera",
+    "geoKey": "PY-3",
+    "centroidLat": -25.226963,
+    "centroidLng": -56.925094
+  },
+  {
+    "countryIso2": "PY",
+    "code": "4",
+    "name": "Guairá",
+    "geoKey": "PY-4",
+    "centroidLat": -25.813775,
+    "centroidLng": -56.261199
+  },
+  {
+    "countryIso2": "PY",
+    "code": "5",
+    "name": "Caaguazú",
+    "geoKey": "PY-5",
+    "centroidLat": -25.197893,
+    "centroidLng": -55.876335
+  },
+  {
+    "countryIso2": "PY",
+    "code": "6",
+    "name": "Caazapá",
+    "geoKey": "PY-6",
+    "centroidLat": -26.232751,
+    "centroidLng": -56.032402
+  },
+  {
+    "countryIso2": "PY",
+    "code": "7",
+    "name": "Itapúa",
+    "geoKey": "PY-7",
+    "centroidLat": -26.811868,
+    "centroidLng": -55.702968
+  },
+  {
+    "countryIso2": "PY",
+    "code": "8",
+    "name": "Misiones",
+    "geoKey": "PY-8",
+    "centroidLat": -26.939973,
+    "centroidLng": -57.037449
+  },
+  {
+    "countryIso2": "PY",
+    "code": "9",
+    "name": "Paraguarí",
+    "geoKey": "PY-9",
+    "centroidLat": -26.074453,
+    "centroidLng": -57.099782
+  },
+  {
+    "countryIso2": "PY",
+    "code": "ASU",
+    "name": "Assunção",
+    "geoKey": "PY-ASU",
+    "centroidLat": -25.314613,
+    "centroidLng": -57.600504
+  },
+  {
+    "countryIso2": "SA",
+    "code": "01",
+    "name": "Riad",
+    "geoKey": "SA-01",
+    "centroidLat": 23.05227,
+    "centroidLng": 45.552892
+  },
+  {
+    "countryIso2": "SA",
+    "code": "02",
+    "name": "Meca",
+    "geoKey": "SA-02",
+    "centroidLat": 21.625632,
+    "centroidLng": 41.203503
+  },
+  {
+    "countryIso2": "SA",
+    "code": "03",
+    "name": "Medina",
+    "geoKey": "SA-03",
+    "centroidLat": 24.884784,
+    "centroidLng": 39.52722
+  },
+  {
+    "countryIso2": "SA",
+    "code": "04",
+    "name": "Província Oriental",
+    "geoKey": "SA-04",
+    "centroidLat": 22.877539,
+    "centroidLng": 50.201228
+  },
+  {
+    "countryIso2": "SA",
+    "code": "05",
+    "name": "Qassim",
+    "geoKey": "SA-05",
+    "centroidLat": 25.942172,
+    "centroidLng": 43.2183
+  },
+  {
+    "countryIso2": "SA",
+    "code": "06",
+    "name": "Hail",
+    "geoKey": "SA-06",
+    "centroidLat": 27.346105,
+    "centroidLng": 41.606921
+  },
+  {
+    "countryIso2": "SA",
+    "code": "07",
+    "name": "Tabuk",
+    "geoKey": "SA-07",
+    "centroidLat": 27.38316,
+    "centroidLng": 37.305019
+  },
+  {
+    "countryIso2": "SA",
+    "code": "08",
+    "name": "Fronteira Norte",
+    "geoKey": "SA-08",
+    "centroidLat": 29.937539,
+    "centroidLng": 42.120939
+  },
+  {
+    "countryIso2": "SA",
+    "code": "09",
+    "name": "Jazã",
+    "geoKey": "SA-09",
+    "centroidLat": 17.385854,
+    "centroidLng": 42.605165
+  },
+  {
+    "countryIso2": "SA",
+    "code": "10",
+    "name": "Najrã",
+    "geoKey": "SA-10",
+    "centroidLat": 18.289184,
+    "centroidLng": 45.830998
+  },
+  {
+    "countryIso2": "SA",
+    "code": "11",
+    "name": "Baha",
+    "geoKey": "SA-11",
+    "centroidLat": 20.103338,
+    "centroidLng": 41.41004
+  },
+  {
+    "countryIso2": "SA",
+    "code": "12",
+    "name": "Jawf",
+    "geoKey": "SA-12",
+    "centroidLat": 29.68092,
+    "centroidLng": 38.732155
+  },
+  {
+    "countryIso2": "SA",
+    "code": "14",
+    "name": "Asir",
+    "geoKey": "SA-14",
+    "centroidLat": 19.26595,
+    "centroidLng": 42.991241
+  },
+  {
+    "countryIso2": "US",
+    "code": "AK",
+    "name": "Alaska",
+    "geoKey": "US-AK",
+    "centroidLat": 63.994938,
+    "centroidLng": -152.44284
+  },
+  {
+    "countryIso2": "US",
+    "code": "AL",
+    "name": "Alabama",
+    "geoKey": "US-AL",
+    "centroidLat": 32.776768,
+    "centroidLng": -86.831067
+  },
+  {
+    "countryIso2": "US",
+    "code": "AR",
+    "name": "Arkansas",
+    "geoKey": "US-AR",
+    "centroidLat": 34.906751,
+    "centroidLng": -92.448398
+  },
+  {
+    "countryIso2": "US",
+    "code": "AZ",
+    "name": "Arizona",
+    "geoKey": "US-AZ",
+    "centroidLat": 34.284205,
+    "centroidLng": -111.655609
+  },
+  {
+    "countryIso2": "US",
+    "code": "CA",
+    "name": "Califórnia",
+    "geoKey": "US-CA",
+    "centroidLat": 37.187388,
+    "centroidLng": -119.469668
+  },
+  {
+    "countryIso2": "US",
+    "code": "CO",
+    "name": "Colorado",
+    "geoKey": "US-CO",
+    "centroidLat": 39.01582,
+    "centroidLng": -105.545098
+  },
+  {
+    "countryIso2": "US",
+    "code": "CT",
+    "name": "Connecticut",
+    "geoKey": "US-CT",
+    "centroidLat": 41.62445,
+    "centroidLng": -72.727815
+  },
+  {
+    "countryIso2": "US",
+    "code": "DC",
+    "name": "Distrito de Colúmbia",
+    "geoKey": "US-DC",
+    "centroidLat": 38.909136,
+    "centroidLng": -77.014105
+  },
+  {
+    "countryIso2": "US",
+    "code": "DE",
+    "name": "Delaware",
+    "geoKey": "US-DE",
+    "centroidLat": 38.99265,
+    "centroidLng": -75.50413
+  },
+  {
+    "countryIso2": "US",
+    "code": "FL",
+    "name": "Flórida",
+    "geoKey": "US-FL",
+    "centroidLat": 28.645864,
+    "centroidLng": -82.444542
+  },
+  {
+    "countryIso2": "US",
+    "code": "GA",
+    "name": "Geórgia",
+    "geoKey": "US-GA",
+    "centroidLat": 32.64499,
+    "centroidLng": -83.442905
+  },
+  {
+    "countryIso2": "US",
+    "code": "HI",
+    "name": "Havaí",
+    "geoKey": "US-HI",
+    "centroidLat": 20.240117,
+    "centroidLng": -156.328585
+  },
+  {
+    "countryIso2": "US",
+    "code": "IA",
+    "name": "Iowa",
+    "geoKey": "US-IA",
+    "centroidLat": 42.088287,
+    "centroidLng": -93.494775
+  },
+  {
+    "countryIso2": "US",
+    "code": "ID",
+    "name": "Idaho",
+    "geoKey": "US-ID",
+    "centroidLat": 44.359889,
+    "centroidLng": -114.608174
+  },
+  {
+    "countryIso2": "US",
+    "code": "IL",
+    "name": "Illinois",
+    "geoKey": "US-IL",
+    "centroidLat": 40.105256,
+    "centroidLng": -89.156022
+  },
+  {
+    "countryIso2": "US",
+    "code": "IN",
+    "name": "Indiana",
+    "geoKey": "US-IN",
+    "centroidLat": 39.90665,
+    "centroidLng": -86.290681
+  },
+  {
+    "countryIso2": "US",
+    "code": "KS",
+    "name": "Kansas",
+    "geoKey": "US-KS",
+    "centroidLat": 38.527806,
+    "centroidLng": -98.382599
+  },
+  {
+    "countryIso2": "US",
+    "code": "KY",
+    "name": "Kentucky",
+    "geoKey": "US-KY",
+    "centroidLat": 37.538797,
+    "centroidLng": -85.299592
+  },
+  {
+    "countryIso2": "US",
+    "code": "LA",
+    "name": "Luisiana",
+    "geoKey": "US-LA",
+    "centroidLat": 31.076552,
+    "centroidLng": -92.009414
+  },
+  {
+    "countryIso2": "US",
+    "code": "MA",
+    "name": "Massachusetts",
+    "geoKey": "US-MA",
+    "centroidLat": 42.264255,
+    "centroidLng": -71.807682
+  },
+  {
+    "countryIso2": "US",
+    "code": "MD",
+    "name": "Maryland",
+    "geoKey": "US-MD",
+    "centroidLat": 39.063047,
+    "centroidLng": -76.792637
+  },
+  {
+    "countryIso2": "US",
+    "code": "ME",
+    "name": "Maine",
+    "geoKey": "US-ME",
+    "centroidLat": 45.380517,
+    "centroidLng": -69.246957
+  },
+  {
+    "countryIso2": "US",
+    "code": "MI",
+    "name": "Michigan",
+    "geoKey": "US-MI",
+    "centroidLat": 44.839321,
+    "centroidLng": -85.671753
+  },
+  {
+    "countryIso2": "US",
+    "code": "MN",
+    "name": "Minnesota",
+    "geoKey": "US-MN",
+    "centroidLat": 46.320974,
+    "centroidLng": -94.201815
+  },
+  {
+    "countryIso2": "US",
+    "code": "MO",
+    "name": "Missúri",
+    "geoKey": "US-MO",
+    "centroidLat": 38.365674,
+    "centroidLng": -92.465663
+  },
+  {
+    "countryIso2": "US",
+    "code": "MS",
+    "name": "Mississippi",
+    "geoKey": "US-MS",
+    "centroidLat": 32.749902,
+    "centroidLng": -89.673175
+  },
+  {
+    "countryIso2": "US",
+    "code": "MT",
+    "name": "Montana",
+    "geoKey": "US-MT",
+    "centroidLat": 47.114857,
+    "centroidLng": -109.648103
+  },
+  {
+    "countryIso2": "US",
+    "code": "NC",
+    "name": "Carolina do Norte",
+    "geoKey": "US-NC",
+    "centroidLat": 35.562441,
+    "centroidLng": -79.395164
+  },
+  {
+    "countryIso2": "US",
+    "code": "ND",
+    "name": "Dakota do Norte",
+    "geoKey": "US-ND",
+    "centroidLat": 47.484567,
+    "centroidLng": -100.47096
+  },
+  {
+    "countryIso2": "US",
+    "code": "NE",
+    "name": "Nebraska",
+    "geoKey": "US-NE",
+    "centroidLat": 41.563915,
+    "centroidLng": -99.807707
+  },
+  {
+    "countryIso2": "US",
+    "code": "NH",
+    "name": "Nova Hampshire",
+    "geoKey": "US-NH",
+    "centroidLat": 43.680977,
+    "centroidLng": -71.579506
+  },
+  {
+    "countryIso2": "US",
+    "code": "NJ",
+    "name": "Nova Jersey",
+    "geoKey": "US-NJ",
+    "centroidLat": 40.190488,
+    "centroidLng": -74.671619
+  },
+  {
+    "countryIso2": "US",
+    "code": "NM",
+    "name": "Novo México",
+    "geoKey": "US-NM",
+    "centroidLat": 34.422637,
+    "centroidLng": -106.116198
+  },
+  {
+    "countryIso2": "US",
+    "code": "NV",
+    "name": "Nevada",
+    "geoKey": "US-NV",
+    "centroidLat": 39.332119,
+    "centroidLng": -116.626766
+  },
+  {
+    "countryIso2": "US",
+    "code": "NY",
+    "name": "Nova York",
+    "geoKey": "US-NY",
+    "centroidLat": 42.996921,
+    "centroidLng": -75.691604
+  },
+  {
+    "countryIso2": "US",
+    "code": "OH",
+    "name": "Ohio",
+    "geoKey": "US-OH",
+    "centroidLat": 40.410275,
+    "centroidLng": -82.717881
+  },
+  {
+    "countryIso2": "US",
+    "code": "OK",
+    "name": "Oklahoma",
+    "geoKey": "US-OK",
+    "centroidLat": 35.615102,
+    "centroidLng": -97.505085
+  },
+  {
+    "countryIso2": "US",
+    "code": "OR",
+    "name": "Oregon",
+    "geoKey": "US-OR",
+    "centroidLat": 43.943229,
+    "centroidLng": -120.551384
+  },
+  {
+    "countryIso2": "US",
+    "code": "PA",
+    "name": "Pensilvânia",
+    "geoKey": "US-PA",
+    "centroidLat": 40.911173,
+    "centroidLng": -77.838059
+  },
+  {
+    "countryIso2": "US",
+    "code": "RI",
+    "name": "Rhode Island",
+    "geoKey": "US-RI",
+    "centroidLat": 41.687647,
+    "centroidLng": -71.566102
+  },
+  {
+    "countryIso2": "US",
+    "code": "SC",
+    "name": "Carolina do Sul",
+    "geoKey": "US-SC",
+    "centroidLat": 33.91383,
+    "centroidLng": -80.891492
+  },
+  {
+    "countryIso2": "US",
+    "code": "SD",
+    "name": "Dakota do Sul",
+    "geoKey": "US-SD",
+    "centroidLat": 44.4756,
+    "centroidLng": -100.226002
+  },
+  {
+    "countryIso2": "US",
+    "code": "TN",
+    "name": "Tennessee",
+    "geoKey": "US-TN",
+    "centroidLat": 35.863293,
+    "centroidLng": -86.346643
+  },
+  {
+    "countryIso2": "US",
+    "code": "TX",
+    "name": "Texas",
+    "geoKey": "US-TX",
+    "centroidLat": 31.484058,
+    "centroidLng": -99.330861
+  },
+  {
+    "countryIso2": "US",
+    "code": "UT",
+    "name": "Utah",
+    "geoKey": "US-UT",
+    "centroidLat": 39.319514,
+    "centroidLng": -111.665966
+  },
+  {
+    "countryIso2": "US",
+    "code": "VA",
+    "name": "Virgínia",
+    "geoKey": "US-VA",
+    "centroidLat": 37.524763,
+    "centroidLng": -78.850159
+  },
+  {
+    "countryIso2": "US",
+    "code": "VT",
+    "name": "Vermont",
+    "geoKey": "US-VT",
+    "centroidLat": 44.073496,
+    "centroidLng": -72.666561
+  },
+  {
+    "countryIso2": "US",
+    "code": "WA",
+    "name": "Washington",
+    "geoKey": "US-WA",
+    "centroidLat": 47.393027,
+    "centroidLng": -120.436887
+  },
+  {
+    "countryIso2": "US",
+    "code": "WI",
+    "name": "Wisconsin",
+    "geoKey": "US-WI",
+    "centroidLat": 44.631359,
+    "centroidLng": -89.711471
+  },
+  {
+    "countryIso2": "US",
+    "code": "WV",
+    "name": "Virgínia Ocidental",
+    "geoKey": "US-WV",
+    "centroidLat": 38.64319,
+    "centroidLng": -80.622495
+  },
+  {
+    "countryIso2": "US",
+    "code": "WY",
+    "name": "Wyoming",
+    "geoKey": "US-WY",
+    "centroidLat": 43.020121,
+    "centroidLng": -107.55537
+  },
+  {
+    "countryIso2": "UY",
+    "code": "AR",
+    "name": "Artigas",
+    "geoKey": "UY-AR",
+    "centroidLat": -30.621711,
+    "centroidLng": -56.972691
+  },
+  {
+    "countryIso2": "UY",
+    "code": "CA",
+    "name": "Canelones",
+    "geoKey": "UY-CA",
+    "centroidLat": -34.545447,
+    "centroidLng": -55.922566
+  },
+  {
+    "countryIso2": "UY",
+    "code": "CL",
+    "name": "Cerro Largo",
+    "geoKey": "UY-CL",
+    "centroidLat": -32.441787,
+    "centroidLng": -54.336163
+  },
+  {
+    "countryIso2": "UY",
+    "code": "CO",
+    "name": "Colonia",
+    "geoKey": "UY-CO",
+    "centroidLat": -34.132991,
+    "centroidLng": -57.65207
+  },
+  {
+    "countryIso2": "UY",
+    "code": "DU",
+    "name": "Durazno",
+    "geoKey": "UY-DU",
+    "centroidLat": -33.031237,
+    "centroidLng": -56.021485
+  },
+  {
+    "countryIso2": "UY",
+    "code": "FD",
+    "name": "Florida",
+    "geoKey": "UY-FD",
+    "centroidLat": -33.779963,
+    "centroidLng": -55.857337
+  },
+  {
+    "countryIso2": "UY",
+    "code": "FS",
+    "name": "Flores",
+    "geoKey": "UY-FS",
+    "centroidLat": -33.575856,
+    "centroidLng": -56.891235
+  },
+  {
+    "countryIso2": "UY",
+    "code": "LA",
+    "name": "Lavalleja",
+    "geoKey": "UY-LA",
+    "centroidLat": -33.921256,
+    "centroidLng": -54.96591
+  },
+  {
+    "countryIso2": "UY",
+    "code": "MA",
+    "name": "Maldonado",
+    "geoKey": "UY-MA",
+    "centroidLat": -34.57046,
+    "centroidLng": -54.855502
+  },
+  {
+    "countryIso2": "UY",
+    "code": "MO",
+    "name": "Montevidéu",
+    "geoKey": "UY-MO",
+    "centroidLat": -34.822157,
+    "centroidLng": -56.218777
+  },
+  {
+    "countryIso2": "UY",
+    "code": "PA",
+    "name": "Paysandú",
+    "geoKey": "UY-PA",
+    "centroidLat": -32.084101,
+    "centroidLng": -57.345276
+  },
+  {
+    "countryIso2": "UY",
+    "code": "RN",
+    "name": "Río Negro",
+    "geoKey": "UY-RN",
+    "centroidLat": -32.784157,
+    "centroidLng": -57.428998
+  },
+  {
+    "countryIso2": "UY",
+    "code": "RO",
+    "name": "Rocha",
+    "geoKey": "UY-RO",
+    "centroidLat": -33.951061,
+    "centroidLng": -54.00218
+  },
+  {
+    "countryIso2": "UY",
+    "code": "RV",
+    "name": "Rivera",
+    "geoKey": "UY-RV",
+    "centroidLat": -31.484138,
+    "centroidLng": -55.26277
+  },
+  {
+    "countryIso2": "UY",
+    "code": "SA",
+    "name": "Salto",
+    "geoKey": "UY-SA",
+    "centroidLat": -31.332994,
+    "centroidLng": -57.023451
+  },
+  {
+    "countryIso2": "UY",
+    "code": "SJ",
+    "name": "San José",
+    "geoKey": "UY-SJ",
+    "centroidLat": -34.321188,
+    "centroidLng": -56.718198
+  },
+  {
+    "countryIso2": "UY",
+    "code": "SO",
+    "name": "Soriano",
+    "geoKey": "UY-SO",
+    "centroidLat": -33.518653,
+    "centroidLng": -57.750528
+  },
+  {
+    "countryIso2": "UY",
+    "code": "TA",
+    "name": "Tacuarembó",
+    "geoKey": "UY-TA",
+    "centroidLat": -32.122174,
+    "centroidLng": -55.777524
+  },
+  {
+    "countryIso2": "UY",
+    "code": "TT",
+    "name": "Treinta y Tres",
+    "geoKey": "UY-TT",
+    "centroidLat": -33.060805,
+    "centroidLng": -54.246945
+  },
+  {
+    "countryIso2": "VE",
+    "code": "A",
+    "name": "Distrito Capital",
+    "geoKey": "VE-A",
+    "centroidLat": 10.476072,
+    "centroidLng": -66.987866
+  },
+  {
+    "countryIso2": "VE",
+    "code": "B",
+    "name": "Anzoátegui",
+    "geoKey": "VE-B",
+    "centroidLat": 8.942141,
+    "centroidLng": -64.412825
+  },
+  {
+    "countryIso2": "VE",
+    "code": "C",
+    "name": "Apure",
+    "geoKey": "VE-C",
+    "centroidLat": 7.151019,
+    "centroidLng": -68.803928
+  },
+  {
+    "countryIso2": "VE",
+    "code": "D",
+    "name": "Aragua",
+    "geoKey": "VE-D",
+    "centroidLat": 10.015793,
+    "centroidLng": -67.157684
+  },
+  {
+    "countryIso2": "VE",
+    "code": "E",
+    "name": "Barinas",
+    "geoKey": "VE-E",
+    "centroidLat": 8.165601,
+    "centroidLng": -69.926572
+  },
+  {
+    "countryIso2": "VE",
+    "code": "F",
+    "name": "Bolívar",
+    "geoKey": "VE-F",
+    "centroidLat": 6.240074,
+    "centroidLng": -63.526682
+  },
+  {
+    "countryIso2": "VE",
+    "code": "G",
+    "name": "Carabobo",
+    "geoKey": "VE-G",
+    "centroidLat": 10.175992,
+    "centroidLng": -68.013929
+  },
+  {
+    "countryIso2": "VE",
+    "code": "H",
+    "name": "Cojedes",
+    "geoKey": "VE-H",
+    "centroidLat": 9.349759,
+    "centroidLng": -68.35127
+  },
+  {
+    "countryIso2": "VE",
+    "code": "I",
+    "name": "Falcón",
+    "geoKey": "VE-I",
+    "centroidLat": 11.077085,
+    "centroidLng": -69.798464
+  },
+  {
+    "countryIso2": "VE",
+    "code": "J",
+    "name": "Guárico",
+    "geoKey": "VE-J",
+    "centroidLat": 8.83593,
+    "centroidLng": -66.531469
+  },
+  {
+    "countryIso2": "VE",
+    "code": "K",
+    "name": "Lara",
+    "geoKey": "VE-K",
+    "centroidLat": 10.157396,
+    "centroidLng": -69.777443
+  },
+  {
+    "countryIso2": "VE",
+    "code": "L",
+    "name": "Mérida",
+    "geoKey": "VE-L",
+    "centroidLat": 8.564009,
+    "centroidLng": -71.271337
+  },
+  {
+    "countryIso2": "VE",
+    "code": "M",
+    "name": "Miranda",
+    "geoKey": "VE-M",
+    "centroidLat": 10.235046,
+    "centroidLng": -66.38253
+  },
+  {
+    "countryIso2": "VE",
+    "code": "N",
+    "name": "Monagas",
+    "geoKey": "VE-N",
+    "centroidLat": 9.408258,
+    "centroidLng": -63.025696
+  },
+  {
+    "countryIso2": "VE",
+    "code": "O",
+    "name": "Nueva Esparta",
+    "geoKey": "VE-O",
+    "centroidLat": 10.98788,
+    "centroidLng": -64.056491
+  },
+  {
+    "countryIso2": "VE",
+    "code": "P",
+    "name": "Portuguesa",
+    "geoKey": "VE-P",
+    "centroidLat": 9.042538,
+    "centroidLng": -69.273071
+  },
+  {
+    "countryIso2": "VE",
+    "code": "R",
+    "name": "Sucre",
+    "geoKey": "VE-R",
+    "centroidLat": 10.420974,
+    "centroidLng": -63.364487
+  },
+  {
+    "countryIso2": "VE",
+    "code": "S",
+    "name": "Táchira",
+    "geoKey": "VE-S",
+    "centroidLat": 7.917529,
+    "centroidLng": -72.021213
+  },
+  {
+    "countryIso2": "VE",
+    "code": "T",
+    "name": "Trujillo",
+    "geoKey": "VE-T",
+    "centroidLat": 9.441222,
+    "centroidLng": -70.507301
+  },
+  {
+    "countryIso2": "VE",
+    "code": "U",
+    "name": "Yaracuy",
+    "geoKey": "VE-U",
+    "centroidLat": 10.294071,
+    "centroidLng": -68.723631
+  },
+  {
+    "countryIso2": "VE",
+    "code": "V",
+    "name": "Zulia",
+    "geoKey": "VE-V",
+    "centroidLat": 9.926384,
+    "centroidLng": -72.104643
+  },
+  {
+    "countryIso2": "VE",
+    "code": "W",
+    "name": "Dependencias Federales",
+    "geoKey": "VE-W",
+    "centroidLat": 11.360086,
+    "centroidLng": -65.457416
+  },
+  {
+    "countryIso2": "VE",
+    "code": "X",
+    "name": "La Guaira",
+    "geoKey": "VE-X",
+    "centroidLat": 10.547745,
+    "centroidLng": -66.900299
+  },
+  {
+    "countryIso2": "VE",
+    "code": "Y",
+    "name": "Delta Amacuro",
+    "geoKey": "VE-Y",
+    "centroidLat": 8.795003,
+    "centroidLng": -61.334498
+  },
+  {
+    "countryIso2": "VE",
+    "code": "Z",
+    "name": "Amazonas",
+    "geoKey": "VE-Z",
+    "centroidLat": 3.364372,
+    "centroidLng": -65.9536
+  }
+]

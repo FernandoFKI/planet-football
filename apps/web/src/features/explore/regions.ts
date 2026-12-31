@@ -3,6 +3,7 @@ import type { Feature, Geometry, MultiLineString } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import { colorGraph } from './coloring';
 import { measure, type GeoItem } from './geoItems';
+import { REGION_SOURCES } from './regionSources';
 
 export type Lod = 'low' | 'medium';
 
@@ -17,12 +18,7 @@ export interface Region extends GeoItem {
   colorIndex: number;
 }
 
-/** Países que já têm divisões internas disponíveis. */
-const REGION_SOURCES: Record<string, string> = {
-  BR: 'br-states',
-};
-
-export const hasRegions = (iso2: string | null | undefined) => !!iso2 && iso2 in REGION_SOURCES;
+export { hasRegions } from './regionSources';
 
 type RegionProps = { code: string; name: string };
 type RegionTopology = Topology<{ regions: GeometryCollection<RegionProps> }>;

@@ -1,0 +1,184 @@
+{
+  "paulistao": {
+    "about": "Paulistão (Série A1). Regulamento muda todo ano: uma entrada por temporada. 2024: 16 clubes em 4 grupos de 4; cada um enfrenta os 12 dos OUTROS grupos (turno único); 2 por grupo às quartas; os 2 piores na classificação geral caem.",
+    "seasons": {
+      "2024": {
+        "tableStages": ["LEAGUE", "GROUP"],
+        "zones": [
+          {
+            "zone": "RELEGATION",
+            "label": "Rebaixamento",
+            "text": "na zona de rebaixamento (classificação geral)",
+            "from": 15,
+            "to": 16
+          }
+        ],
+        "zonesStatus": "confirmado",
+        "tiebreaks": ["wins", "goalDifference", "goalsFor"],
+        "tiebreakStatus": "confirmado",
+        "groups": {
+          "mode": "membership",
+          "label": "Grupo",
+          "zones": [
+            {
+              "zone": "TOP",
+              "label": "Quartas de final",
+              "text": "classificado às quartas de final",
+              "from": 1,
+              "to": 2
+            }
+          ]
+        },
+        "knockout": {
+          "note": "Quartas e semifinais em jogo único na casa do mais bem colocado; final em ida e volta. Empate vai aos pênaltis."
+        },
+        "sources": [
+          "FPF, Regulamento Específico do Campeonato Paulista Série A1 2024 — resumo que cita o regulamento: https://en.wikipedia.org/wiki/2024_Campeonato_Paulista (desempate: vitórias, saldo, gols, cartões vermelhos, amarelos, sorteio)"
+        ],
+        "notes": ["Cartões e sorteio ficam de fora do desempate."]
+      }
+    }
+  },
+  "carioca": {
+    "about": "Campeonato Carioca (Série A). 2024: Taça Guanabara com 12 clubes em turno único; 1º a 4º às semifinais, 5º a 8º à Taça Rio; o último cai.",
+    "seasons": {
+      "2024": {
+        "zones": [
+          {
+            "zone": "TOP",
+            "label": "Semifinal",
+            "text": "classificado às semifinais",
+            "from": 1,
+            "to": 4
+          },
+          {
+            "zone": "SECOND",
+            "label": "Taça Rio",
+            "text": "classificado à Taça Rio",
+            "from": 5,
+            "to": 8
+          },
+          {
+            "zone": "RELEGATION",
+            "label": "Rebaixamento",
+            "text": "na zona de rebaixamento",
+            "from": 12,
+            "to": 12
+          }
+        ],
+        "zonesStatus": "confirmado",
+        "tiebreaks": ["wins", "goalDifference", "goalsFor", "headToHead"],
+        "tiebreakStatus": "confirmado",
+        "knockout": {
+          "onDraw": { "Semifinal": "betterPlaced" },
+          "note": "Semifinais e finais em ida e volta, sem gol fora. Na semifinal, agregado empatado classifica o mais bem colocado na Taça Guanabara; na final, pênaltis. As semifinais da Taça Rio (5º a 8º) aparecem na mesma fase."
+        },
+        "sources": [
+          "FERJ, Regulamento do Campeonato Estadual da Série A 2024 (27/11/2023) — resumo que cita o regulamento: https://en.wikipedia.org/wiki/2024_Campeonato_Carioca"
+        ],
+        "notes": ["Disciplina e sorteio ficam de fora do desempate."]
+      }
+    }
+  },
+  "mineiro": {
+    "about": "Campeonato Mineiro (Módulo I). 2024: 12 clubes em 3 grupos de 4, enfrentando os dos outros grupos; os 3 líderes e o melhor 2º às semifinais; os 3 piores na geral jogam um triangular (2 caem).",
+    "seasons": {
+      "2024": {
+        "tableStages": ["LEAGUE", "GROUP"],
+        "zones": [
+          {
+            "zone": "RELEGATION_PLAYOFF",
+            "label": "Triangular do rebaixamento",
+            "text": "na zona do triangular do rebaixamento (classificação geral)",
+            "from": 10,
+            "to": 12
+          }
+        ],
+        "zonesStatus": "fonte secundária",
+        "tiebreaks": ["wins", "goalDifference", "goalsFor"],
+        "tiebreakStatus": "a confirmar",
+        "groups": {
+          "mode": "membership",
+          "label": "Grupo",
+          "zones": [
+            {
+              "zone": "TOP",
+              "label": "Semifinal",
+              "text": "classificado às semifinais",
+              "from": 1,
+              "to": 1
+            },
+            {
+              "zone": "TOP_QUALIFYING",
+              "label": "Melhor 2º",
+              "text": "vai às semifinais se for o melhor 2º colocado",
+              "from": 2,
+              "to": 2
+            }
+          ]
+        },
+        "knockout": {
+          "onDraw": { "Semifinal": "betterPlaced", "Final": "betterPlaced" },
+          "note": "Semifinais e final em ida e volta; agregado empatado classifica quem fez a melhor campanha na primeira fase."
+        },
+        "sources": [
+          "Formato de 2024 (sem citar o regulamento da FMF): https://en.wikipedia.org/wiki/2024_Campeonato_Mineiro"
+        ],
+        "notes": [
+          "Desempate da primeira fase a confirmar no regulamento da FMF; por enquanto, vitórias, saldo e gols."
+        ]
+      }
+    }
+  },
+  "gaucho": {
+    "about": "Gauchão (Série A). 2024: 12 clubes em turno único; 8 às quartas (jogo único na casa dos 4 primeiros); semifinais e final em ida e volta; 11º e 12º caem.",
+    "seasons": {
+      "2024": {
+        "zones": [
+          {
+            "zone": "TOP",
+            "label": "Quartas de final",
+            "text": "classificado às quartas de final",
+            "from": 1,
+            "to": 8
+          },
+          {
+            "zone": "RELEGATION",
+            "label": "Rebaixamento",
+            "text": "na zona de rebaixamento",
+            "from": 11,
+            "to": 12
+          }
+        ],
+        "zonesStatus": "confirmado",
+        "tiebreaks": ["wins", "goalDifference", "goalsFor"],
+        "tiebreakStatus": "a confirmar",
+        "knockout": {
+          "note": "Quartas em jogo único na casa dos 4 primeiros; semifinais e final em ida e volta. Empate vai aos pênaltis (regra de empate a confirmar no regulamento da FGF)."
+        },
+        "sources": [
+          "FGF, Anexo do regulamento específico do Gauchão 2024 (22/12/2023) — resumo que cita o anexo: https://en.wikipedia.org/wiki/2024_Campeonato_Ga%C3%BAcho"
+        ],
+        "notes": [
+          "Desempate da primeira fase a confirmar no regulamento da FGF; por enquanto, vitórias, saldo e gols."
+        ]
+      }
+    }
+  },
+  "paranaense": {
+    "about": "Formato a confirmar: copie uma entrada de outro estadual, ajuste pelo regulamento da FPF-PR da temporada e cite a fonte.",
+    "seasons": {}
+  },
+  "pernambucano": {
+    "about": "Formato a confirmar (regulamento da FPF-PE da temporada).",
+    "seasons": {}
+  },
+  "baiano": {
+    "about": "Formato a confirmar (regulamento da FBF da temporada).",
+    "seasons": {}
+  },
+  "cearense": {
+    "about": "Formato a confirmar (regulamento da FCF da temporada).",
+    "seasons": {}
+  }
+}

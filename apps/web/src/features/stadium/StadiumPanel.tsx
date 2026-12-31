@@ -4,6 +4,7 @@ import type { StadiumDTO } from '@pf/shared';
 import { useDisplay } from '../../app/display';
 import { clubPath, stadium3dPath } from '../../app/routes';
 import { ClubCrest } from '../../components/ClubCrest';
+import { regionArticle, regionNoun } from '../explore/regionSources';
 import { MatchList } from '../../components/MatchRow';
 import { Panel, SectionTitle } from '../../components/Panel';
 import { Empty, ErrorBox, Loading } from '../../components/States';
@@ -44,14 +45,20 @@ export function StadiumPanel({ id, state, onClose }: StadiumPanelProps) {
     );
   }
 
-  const place = placeLabel(stadium.cityName, stadium.regionName);
+  // Sem região conhecida, o país completa o lugar: "Mônaco, Mônaco" vira só "Mônaco"
+  const place = placeLabel(stadium.cityName, stadium.regionName ?? stadium.country?.name);
+  const approximate = stadium.location?.source === 'CITY' && stadium.cityName;
 
   return (
     <Panel
       kicker={place || 'Estádio'}
       title={stadium.name}
       onClose={onClose}
-      closeLabel="Voltar ao estado"
+      closeLabel={
+        stadium.regionId
+          ? `Voltar ${regionArticle(stadium.countryCode) === 'um' ? 'ao' : 'à'} ${regionNoun(stadium.countryCode)}`
+          : 'Voltar ao país'
+      }
     >
       {!lite && (
         <Suspense fallback={<PreviewSlot />}>
@@ -73,6 +80,26 @@ export function StadiumPanel({ id, state, onClose }: StadiumPanelProps) {
           </dd>
         </div>
       </dl>
+      {approximate && (
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
+          Localização aproximada: o alfinete fica no centro de {stadium.cityName}.
+          {stadium.countryCode !== 'BR' && (
+            <>
+              {' '}
+              Coordenadas da cidade:{' '}
+              <a
+                href="https://www.geonames.org/"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded underline decoration-line underline-offset-2 hover:decoration-pin focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin"
+              >
+                GeoNames
+              </a>{' '}
+              (CC BY 4.0).
+            </>
+          )}
+        </p>
+      )}
 
       {stadium.clubs.length > 0 && (
         <>

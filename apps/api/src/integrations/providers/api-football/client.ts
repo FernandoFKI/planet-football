@@ -9,6 +9,20 @@ const BASE = 'https://v3.football.api-sports.io';
 
 export class ApiFootballError extends Error {}
 
+/**
+ * Parou antes de gastar cota além do combinado (`--budget`) ou do que resta no
+ * dia. Tudo o que já veio está no cache e no banco: rodar de novo continua daqui.
+ */
+export class BudgetExceededError extends ApiFootballError {
+  constructor(readonly reason: 'budget' | 'daily') {
+    super(
+      reason === 'budget'
+        ? 'orçamento de chamadas desta execução atingido'
+        : 'cota do dia da API-Football acabou',
+    );
+  }
+}
+
 export interface ApiFootballClientOptions {
   key: string;
   /** Pasta onde as respostas são gravadas. */
@@ -18,6 +32,10 @@ export interface ApiFootballClientOptions {
   /** Espaço mínimo entre chamadas. Plano gratuito: ~10/min (6,5 s). Planos pagos: bem menos. */
   minIntervalMs?: number;
   log?: (msg: string) => void;
+  /** Máximo de chamadas de verdade nesta execução (o cache não conta). */
+  maxCalls?: number;
+  /** Para quando a API disser que restam só estas chamadas no dia (padrão 0). */
+  reserve?: number;
 }
 
 export class ApiFootballClient {
@@ -50,6 +68,12 @@ export class ApiFootballClient {
       }
     }
 
+    // Orçamento: para antes de gastar a chamada (nada fica pela metade no banco).
+    if (this.opts.maxCalls !== undefined && this.calls >= this.opts.maxCalls)
+      throw new BudgetExceededError('budget');
+    if (this.remainingToday !== null && this.remainingToday <= (this.opts.reserve ?? 0))
+      throw new BudgetExceededError('daily');
+
     // Espaça as chamadas para respeitar o limite por minuto do plano.
     const wait = this.lastCall + (this.opts.minIntervalMs ?? 6500) - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -61,6 +85,7 @@ export class ApiFootballClient {
     this.calls++;
     const remaining = res.headers.get('x-ratelimit-requests-remaining');
     if (remaining !== null) this.remainingToday = Number(remaining);
+    if (res.status === 429) throw new BudgetExceededError('daily');
     if (!res.ok) throw new ApiFootballError(`HTTP ${res.status} em ${path}`);
 
     const text = await res.text();

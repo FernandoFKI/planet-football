@@ -6,6 +6,7 @@ import type { MatchSummaryDTO, StadiumSummaryDTO } from '@pf/shared';
 import type { GlobeQuality } from '../../utils/device';
 import { CameraRig, PLANET_DISTANCE, type CameraTarget } from './CameraRig';
 import { Earth, type EarthProps } from './Earth';
+import { globeFrameloop } from './frameloop';
 import { LivePins, StadiumPins } from './MapPins';
 import { globePalette } from './theme';
 
@@ -73,11 +74,12 @@ export function GlobeScene({
     typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1,
   );
   const [dpr, setDpr] = useState(maxDpr);
+  const frameloop = globeFrameloop({ paused, spin, reducedMotion, focused: !!focus });
 
   return (
     <Canvas
       flat
-      frameloop={paused ? 'never' : 'always'}
+      frameloop={frameloop}
       camera={{ position: [PLANET_DISTANCE * 0.5, 0.6, PLANET_DISTANCE * 0.85], fov: 40 }}
       dpr={dpr}
       gl={{ antialias: quality.antialias, alpha: true, powerPreference: 'high-performance' }}
@@ -100,12 +102,15 @@ export function GlobeScene({
         maxDistance={4.5}
         autoRotateSpeed={0.3}
       />
-      <PerformanceMonitor
-        bounds={() => [40, 58]}
-        flipflops={3}
-        onDecline={() => setDpr((d) => Math.max(quality.dpr[0], +(d * 0.75).toFixed(2)))}
-        onIncline={() => setDpr((d) => Math.min(maxDpr, +(d * 1.15).toFixed(2)))}
-      />
+      {/* o FPS só diz algo desenhando sem parar: sob demanda ele cairia a quase 0 */}
+      {frameloop === 'always' && (
+        <PerformanceMonitor
+          bounds={() => [40, 58]}
+          flipflops={3}
+          onDecline={() => setDpr((d) => Math.max(quality.dpr[0], +(d * 0.75).toFixed(2)))}
+          onIncline={() => setDpr((d) => Math.min(maxDpr, +(d * 1.15).toFixed(2)))}
+        />
+      )}
       <CameraRig focus={focus} spin={spin} reducedMotion={reducedMotion} />
       <ViewInset panelOpen={panelOpen} />
     </Canvas>

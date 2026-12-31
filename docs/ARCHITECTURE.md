@@ -185,9 +185,21 @@ geo/
 - Destaques de hover/seleção e a camada de estados são **remendos**: pedaços de esfera do tamanho da caixa do país/estado, levemente acima da superfície, com textura própria. Trocar o hover custa só o canvas do item, não o mapa inteiro.
 - O nível de detalhe dos estados troca pela distância da câmera (médio abaixo de 1,7; volta ao baixo acima de 1,85).
 
+### Regiões dos outros países (etapa "Mundo" c)
+
+- `apps/web/scripts/build-regions.mjs` (`npm run geo:regions -w @pf/web -- ne_10m_admin_1_states_provinces.geojson`) junta as unidades do admin-1 do Natural Earth em regiões e grava `public/geo/<país>-regions-low|medium.topojson`. Reino Unido: Inglaterra nas 9 regiões (códigos próprios `GB-NE`, `GB-NW`, `GB-YH`, `GB-EM`, `GB-WM`, `GB-EE`, `GB-LO`, `GB-SE`, `GB-SW`, no formato ISO 3166-2) e Escócia, País de Gales e Irlanda do Norte inteiros (`GB-SCT`, `GB-WLS`, `GB-NIR`). Espanha: 17 comunidades autônomas + Ceuta e Melilla; Itália: 20 regiões; França: 13 regiões metropolitanas (sem o ultramar); Alemanha: 16 estados; Argentina, Uruguai, Chile, Colômbia, Peru, Equador, Paraguai, Bolívia e Venezuela: a divisão de 1º nível. Fase 2: Estados Unidos (50 estados e DC), Canadá (10 províncias e 3 territórios, simplificado mais por causa das ilhas do Ártico) e Arábia Saudita (13 províncias) (com correções de nomes e dos códigos repetidos na fonte, ex.: Bogotá `CO-DC`). Regiões pequenas não são simplificadas (sumiriam). O script confere o número de regiões de cada país.
+- Sem o arquivo de regiões (não gerado ou fora do ar), o país abre inteiro, sem divisões (só um aviso no console).
+- O globo baixa o arquivo só ao abrir o país (`regionSources.ts` diz quem tem regiões e como se chamam: estado, região, comunidade autônoma, província, departamento).
+- `npm run db:geo-seed -w @pf/api` gera `seed/data/regions.json` dos mesmos arquivos (BR + 17 países, 378 regiões). Mônaco (Ligue 1) entra no seed de países mesmo sem contorno no mapa 1:110m.
+- Cidades fora do Brasil: `geo:cities` grava a região de cada cidade do GeoNames pelo contorno do globo (ponto fora do contorno simplificado: a região a até ~5 km ou a de centro mais próximo). A ingestão liga a cidade à região; `geo:assign-regions` preenche as cidades gravadas antes (Premier League).
+- Modo leve: a lista de regiões vem da API (`/countries/:code/regions`); o início lista os países com estádio (`/countries/with-stadiums`).
+
 ### Municípios e catálogos (Fase 7)
 
 - **Municípios**: base aberta [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (MIT), 5.570 cidades com coordenadas, em `integrations/geo/data/br-municipalities.json` (gerado por `scripts/build-municipalities.ts`). O seed grava só as capitais; as demais cidades entram no banco **sob demanda**, quando um estádio ou clube aponta para elas. O fuso da base é aproximado (offset correto, nome IANA genérico).
+- **Cidades fora do Brasil** (etapa "Mundo" b): [GeoNames](https://www.geonames.org/) `cities1000` (CC BY 4.0), filtrado pelos países com liga importada (`npm run geo:cities -w @pf/api -- --countries GB`), em `integrations/geo/data/world-cities.json` com coordenada, fuso IANA e população. Nome repetido no país: vale o mais populoso. Nome em português só para as cidades com um consagrado (London → Londres). Lugares menores que a base (Falmer, do estádio do Brighton) têm um apelido para a cidade vizinha. Sem estado por enquanto (`region_id` nulo: as regiões dos outros países são a etapa c). O painel do estádio diz "localização aproximada" quando o ponto é o centro da cidade e credita o GeoNames.
+- **Horário local**: o estádio da partida traz o fuso da cidade (`timeZone`); o painel da partida mostra "15:00 em Londres" quando o fuso de quem vê é outro.
+- **Estádio da temporada**: o `/teams` do provedor traz o estádio de hoje (o Everton aparece no Hill Dickinson). Depois das partidas, o `import:season` faz de cada clube o estádio principal aquele em que ele mais mandou jogos na temporada (Goodison Park em 2024/25), se não houver temporada mais nova dele no banco. O clube lista o principal primeiro.
 - **Catálogo de clubes** (`integrations/catalog/clubs.ts`): nome com acento, nome curto e cores, pelo nome normalizado do provedor ("Sao Paulo" → "São Paulo").
 - **Catálogo de estádios** (`integrations/catalog/stadiums.ts`): coordenadas aproximadas dos principais estádios. Sem ele, todos os estádios de uma cidade cairiam no mesmo ponto; para os que faltam, o globo afasta visualmente marcadores sobrepostos.
 
@@ -456,15 +468,29 @@ A referência é o globo escolar de papel, não o "planeta de ficção científi
 
 ### Estádio procedural
 
-`scenes/stadium/GenericStadium` gera o estádio a partir de `stadium_type` (anéis de arquibancada divididos em 4 fileiras cada, profundidade, cantos mais ou menos ovais), cobertura (`has_roof` ou porte ARENA), refletores e gramado com marcações desenhadas em canvas. As cadeiras usam as cores do clube da casa (cadeira branca troca pela cor secundária para não sumir no fundo claro). Aparece como miniatura girando no painel do estádio.
+Tudo em `scenes/stadium/`, unidade 1 = 10 m, origem no centro do campo (x ao longo do campo, z na largura; tribuna principal em z negativo).
 
-**Tela cheia** (`/stadium/:id/3d`, `StadiumViewer`, carregado sob demanda):
+- **Spec** (`stadiumSpec.ts`): escolhe a **família** do estádio e devolve um spec só de números. Ordem: preset de estádio conhecido → estilo explícito (`style`, opcional; hoje não vem da API) → país e porte. Famílias:
+  - `arena`: arena moderna, cobertura contínua, fachada de painéis, anel de refletores na cobertura e telões pendurados;
+  - `classic`: concreto, bacia oval (superelipse) ou ferradura (`openEnd`), pilares na fachada, torres ou postes no alto do anel;
+  - `english`: 4 tribunas retas separadas, coladas no campo, cada uma com telhado em balanço e treliça, fachada de tijolo (inglês grande e coberto vira arena). Sem preset, fileiras e anéis crescem com a capacidade (1 anel até ~25 mil, 2 até ~70 mil, 3 acima); a partir de 40 mil, os cantos fecham com um leque que repete os anéis da tribuna vizinha mais baixa;
+  - `athletics`: bacia em volta da pista oficial de 400 m (8 raias);
+  - `small`: interior, tribuna social coberta (balanço ou duas águas), gerais descobertas e postes baixos.
+- **Presets** (`presets.ts`): forma geral aproximada de ~55 estádios do seed e das temporadas (Brasil, Premier League, La Liga, Serie A, Bundesliga, Ligue 1 e Libertadores): planta, cobertura, anéis e degraus, cor predominante da estrutura. Casam pelo nome normalizado **e pelo país** (um "Independencia" de outro país não pega o preset). Só geometria simplificada: sem logos, nomes de patrocinador, texturas ou desenhos protegidos; as cadeiras usam sempre as cores do clube da casa.
+- **Planta** (`layout.ts`, funções puras e testadas): contornos, anéis empilhados (o de cima recua sobre o de baixo, com camarotes no meio), coberturas, fachadas, pilares, torres, faixas de luz, até 4 `spotLight`s, telões, olho da vista "arquibancada", pista e entorno (esplanada, 2 ruas, estacionamento com carros, árvores), tudo com semente pelo nome: o mesmo estádio sai sempre igual.
+- **Malhas** (`geometry.ts`): cada anel é um perfil de degraus "varrido" ao longo do contorno, e todas as arquibancadas viram **uma malha** com cores de vértice (degrau na cor da cadeira, espelho em concreto, mureta, fundo na cor da fachada). Coberturas também numa malha; treliças, colunas, pilares, cadeiras, torcedores, árvores e carros com `InstancedMesh`.
+- **Gramado** (`Pitch.tsx`, `pitchMarkings.ts`): 105 × 68 m, linhas da Regra 1 da IFAB (12 cm, grande área 16,5 × 40,32 m, pequena 5,5 × 18,32 m, pênalti a 11 m, meia-lua e círculo de 9,15 m, escanteios de 1 m) e a área técnica tracejada; faixas de corte (faixas, xadrez ou faixas largas). Traves de 7,32 × 2,44 m, bandeirinhas, bancos cobertos, mesa do quarto árbitro e túnel.
+- **Texturas** (`textures.ts`): todas desenhadas em canvas, de 16 a 256 px (grama, painéis, concreto, tijolo, piso, asfalto, vagas, telão, lâmpadas, brilho, membrana e telha). Nada é baixado.
+- **Hora do dia** (`timeOfDay.ts`, `Sky.tsx`): dia, fim de tarde (sol baixo, refletores a 55%) e noite (estrelas, refletores acesos com brilho aditivo). Céu por cores de vértice numa cúpula, com neblina.
+- Geometrias e texturas criadas à mão são liberadas ao sair da tela (`useDisposable`).
 
-- Fade de entrada e câmera que se afasta até a visão geral; o globo continua montado com `frameloop="never"`, então voltar (botão ou Esc) devolve a câmera exatamente onde estava, sem custo de GPU enquanto o estádio está aberto.
-- Três vistas (`cameraViews.ts`): visão geral, arquibancada e beira do campo. A câmera vai com suavização e para quando a pessoa arrasta; em tela em pé a visão geral se afasta proporcionalmente.
-- Dia (luz hemisférica + sol com sombras, só no perfil `high`) e noite (refletores com `spotLight` de `decay` 0, previsível na escala 1 = 10 m).
-- Detalhes extras só nesta vista: torcida (duas malhas instanciadas, corpo e cabeça, ~78% de lotação, camisas que contrastam com a cadeira do anel, sempre a mesma com semente fixa), bancos de reservas, telão, traves com rede e bandeirinhas.
-- Se `model_url` existir, carrega o `.glb` (`useGLTF`), centraliza e escala pela largura do estádio; se o arquivo falhar, um `ErrorBoundary` volta para o procedural.
+**Níveis de detalhe**:
+
+- Miniatura do painel (`StadiumPreview`): só estrutura, gramado, refletores e entorno reduzido; sem cadeiras, torcida nem carros (~5 a 35 mil triângulos, ~20 a 36 chamadas de desenho). Parada (Pausar ou movimento reduzido), ela só desenha quando a pessoa arrasta (`frameloop="demand"`).
+- Tela cheia (`/stadium/:id/3d`, `StadiumViewer`, carregado sob demanda): cadeiras e torcida instanciadas (~78% de lotação, camisas que contrastam com a cadeira do anel, semente fixa), traves, bancos, túnel e carros. No perfil `low`, a torcida fica leve: lugares a cada 11,5 cm, sem cabeças e cadeira de uma caixa só (Maracanã: ~480 mil → ~200 mil triângulos), sempre ~75 chamadas de desenho.
+- Resolução adaptativa também na tela cheia (`PerformanceMonitor`, como no globo; faixa de 26 a 45 fps no perfil `low`).
+
+**Tela cheia**: fade de entrada e câmera que se afasta até a visão geral; o globo continua montado com `frameloop="never"`. Três vistas (`cameraViews.ts`): visão geral, arquibancada (sentado no anel de cima da tribuna oposta, com os lugares em volta livres) e beira do campo. Se `model_url` existir, carrega o `.glb` (do mesmo endereço do site e sem compressão Draco/Meshopt, que a CSP bloqueia); se falhar, um `ErrorBoundary` volta para o procedural. O rodapé diz "Modelo do estádio" só quando o `.glb` carregou, "Forma aproximada do estádio" com preset e "Modelo ilustrativo de <família>" no resto (inclusive carregando ou com o `.glb` quebrado).
 
 ### Componentes de interface compartilhados
 
@@ -477,8 +503,18 @@ A referência é o globo escolar de papel, não o "planeta de ficção científi
 ### Movimento e desempenho
 
 - `prefers-reduced-motion`: sem voo de câmera, planeta e miniatura do estádio parados; mesmo sem a preferência, há botões "Pausar o giro" e "Pausar".
-- Resolução adaptativa no globo (`PerformanceMonitor` do drei): se o FPS cai abaixo de ~40, a densidade de pixels desce 25% por vez até o mínimo do perfil; se sobra fôlego, volta.
+- Globo sob demanda (`scenes/globe/frameloop.ts`): desenha sem parar só com o giro automático (tela inicial, sem foco, sem movimento reduzido). Parado, `frameloop="demand"`: desenha ao arrastar (o `OrbitControls` invalida), no voo da câmera (`CameraRig` pede cada quadro), no hover, quando a textura muda e quando os dados chegam. O e2e confere que, com movimento reduzido, nada é desenhado com o globo parado.
+- Resolução adaptativa no globo (`PerformanceMonitor` do drei): se o FPS cai abaixo de ~40, a densidade de pixels desce 25% por vez até o mínimo do perfil; se sobra fôlego, volta. Só roda enquanto o globo desenha sem parar (sob demanda o FPS medido seria quase 0).
 - O globo para de desenhar com o estádio em tela cheia, e fica parado enquanto estádio, partida ou clube carregam.
+
+### Minijogos
+
+`/minijogos` (apelido `/jogos`) e `/minijogos/<jogo>`, em `features/minigames/`. Só leem a base (`GET /api/minigames/matches?n=`, `/stadiums?n=` e `/draft`, sorteados em memória sobre listas guardadas por 1 minuto, sem `ORDER BY RAND()` a cada pedido; elencos do sorteio num LRU de 64 clubes), sem chamar a API de futebol, sem escudos (sigla nas cores do clube, `ClubBadge`) e sem sons.
+
+- **Placar exato**: cinco partidas encerradas; palpite com − e + (ou digitando); 3 pontos pelo placar, 1 pelo resultado.
+- **De quem é o estádio?**: planta do estádio em SVG (porte, anéis e cobertura do `stadium_type`, arquibancadas nas cores do clube da casa) com cidade e capacidade; quatro clubes para escolher.
+- **Time do sorteio** (inspirado no "7 a 0", com regras próprias): cinco rodadas (goleiro, defesa, meio, ataque, coringa); o sorteio tira um clube com escalações na base e a pessoa escolhe um dos jogadores dele; a força (40–95) sai dos jogos, gols e assistências na base e só aparece no fim; campanha de quartas, semifinal e final contra clubes da base (força pelos pontos por jogo), com gols por Poisson e pênaltis no empate. A campanha é simulada e a tela não a apresenta como resultado real.
+- Regras puras com teste em `logic.ts`; recordes em `localStorage` (`pf:minijogos`, `records.ts`, com try/catch e sincronizados entre abas). Respostas anunciadas por `aria-live`, foco vai para o próximo passo.
 
 ### Clubes seguidos
 
@@ -494,7 +530,8 @@ A referência é o globo escolar de papel, não o "planeta de ficção científi
 ### Mobile e desempenho (Fase 12)
 
 - **Perfil do aparelho** (`utils/device.ts`): celular (toque ou tela ≤ 640 px), ≤ 4 núcleos ou ≤ 4 GB → perfil `low`: textura do globo 2048 px (em vez de 4096), estados a 24 px/grau (em vez de 48), esfera com metade dos segmentos, sem sombras no estádio, sem antialiasing, densidade de pixels até 1,5.
-- **Modo leve**: sem WebGL, com `?lite=1` ou pelo link "Ver sem o 3D", o app não carrega o 3D e navega por listas (início, estados do país, estádios do estado). A escolha fica salva no navegador (tolerando armazenamento bloqueado).
+- **Modo leve**: sem WebGL, com `?lite=1`, pelo link "Ver sem o 3D" ou **no celular sem escolha anterior** (`liteByDefault` em `utils/device.ts`: celular = tela ≤ 640 px ou toque com lado menor < 600 px; tablet abre no globo), o app não carrega o 3D nem o mapa (topojson e d3) e navega por listas: início com países que têm estádio, regiões do país, estádios da região. O botão "Ver no globo" (início, país e região) liga o 3D na mesma página; a escolha fica salva no navegador (tolerando armazenamento bloqueado) e `?lite=0/1` sempre manda. No modo leve a folha ocupa a tela entre a busca e a barra de baixo.
+- **Navegação no celular**: `BottomNav` (Início, Jogos, Tabelas, Explorar, Minijogos, 64 px de altura) e a busca sempre visível no topo; no computador, os links ficam na barra do topo.
 - **Divisão do pacote**: o globo e o estádio 3D são carregados sob demanda (`React.lazy`). Carga inicial ≈ 95 KB comprimidos de JS e CSS, mais a fonte (React, rotas, painéis); o 3D (Three.js + react-three-fiber ≈ 230 KB) só baixa quando o planeta aparece. Enquanto baixa, um planeta desenhado em CSS ocupa o lugar.
 - Placares e painéis aparecem sem esperar o 3D.
 - Menu do topo ocupa a largura toda no celular; painéis viram folha inferior.
@@ -560,6 +597,15 @@ Foto do jogador: `/api/media/players/:id.png`, pelo ID do provedor (padrão púb
 
 **Números do jogador** (`services/playerStats.ts`): jogo conta se foi titular ou entrou numa substituição (a API manda quem entra no campo `assist`); gol contra fica separado; segundo amarelo conta como amarelo e vermelho; lances anulados ficam de fora. A posição vem do cadastro ou, sem ele, da posição mais frequente nas escalações. A artilharia soma por jogador; quem trocou de clube aparece pelo clube onde mais marcou.
 
+Etapa "Mundo" e extras:
+
+```text
+GET  /api/competitions/:id/stages?season=   grupos e mata-mata (copas)
+GET  /api/countries/with-stadiums           países com estádio (início do modo leve)
+GET  /api/matches?date=&offset=&competition=   (e /days, /nearest-day): filtro por competição
+GET  /api/minigames/matches?n=  /stadiums?n=  /draft   minijogos (sorteio na base)
+```
+
 Implementadas na Fase 5, além das acima: `GET /api/countries/:code/stadiums` (alfinetes do globo) e `GET /api/clubs/:id` com as últimas partidas. Eventos, estatísticas e escalações entram com a ingestão (Fases 8 e 10).
 
 Regras:
@@ -579,11 +625,35 @@ Regras:
 - Chave `provedor:id` e, quando uma temporada foge da regra, `provedor:id:temporada` (ex.: Premier League 2024/25 com 5 vagas na Champions).
 - **Temporada**: o nome é o do provedor ("2024"); o site mostra "2024/25" quando a primeira e a última partida (`seasons.start_date`/`end_date`, gravadas pelo `import:season`) caem em anos diferentes (`seasonLabel` em `@pf/shared`).
 
+**Desempate por liga** (`rules.ts`, regulamentos de 2024/25): Brasileirão vitórias, saldo, gols, confronto direto só entre dois (REC art. 15 §2); Premier League saldo, gols, confronto direto; La Liga e Serie A confronto direto, saldo, gols; Bundesliga saldo, gols, confronto direto, gols fora; Ligue 1 saldo, confronto direto (pontos e saldo, depois gols), gols, gols fora; grupos da Libertadores saldo, gols, gols fora. `computeTable` aplica cada critério só a quem continua empatado. Confronto direto = mini-tabela dos jogos entre os empatados, e só vale quando todos esses jogos já aconteceram (`pendingPairs`). Fair play, sorteio e o jogo extra da Serie A ficam de fora (depois, ordem alfabética). A tela mostra a frase do desempate da liga (`tiebreakNote`).
+
+**Fases** (`domain/rounds.ts`): o normalizador traduz a rodada ("Regular Season - 12" → "Rodada 12", "Group Stage - 3" → "Grupos, rodada 3", "Round of 16" → "Oitavas de final", "Relegation Round" → "Playoff de rebaixamento"). Só pontos corridos entram na classificação: o playoff de rebaixamento da Bundesliga e da Ligue 1 fica fora, e o 16º ganha a faixa `RELEGATION_PLAYOFF`. As rodadas são ordenadas por fase.
+
+**Copas** (`domain/cup.ts`, `GET /api/competitions/:id/stages`): grupos = clubes que jogaram entre si na fase de grupos, com o nome oficial de `season_groups` (sem ele, "Grupo 1, 2…" pela data do primeiro jogo); mata-mata = jogos das mesmas duas equipes na mesma fase, decidido pelo agregado e, empatado, pelos pênaltis do último jogo (a Conmebol não usa gol fora desde 2022). `CompetitionDTO.stages` decide as abas (Classificação, ou Grupos e Mata-mata). A campanha do clube usa a liga mais recente dele, não a copa.
+
+**Agenda por competição**: `?competition=<id>` em `/api/matches`, `/matches/days` e `/matches/nearest-day`; no site, `?camp=<id>` e um seletor (some com um campeonato só). Trocar de campeonato leva ao dia com jogo dele mais perto do aberto.
+
 **Ligas de fora do Brasil** (etapa a do plano "mundo"): o provedor manda o país dos clubes em inglês, e as nações do Reino Unido ("England") viram `GB` (`iso2ForProviderCountry`). As partidas não trazem país: vale o do mandante. Os catálogos editoriais de clubes e estádios só valem para clubes brasileiros, para "Nacional" ou "Independencia" de outro país não pegarem nome, cor ou coordenada errados.
 
+### Catálogo e regras por temporada (etapa "Mundo — fase 2")
+
+- **Catálogo** (`integrations/catalog/leagueCatalog.ts`): cada competição tem slug, nome do site, país, tipo (`LEAGUE`, `CUP`, `STATE`, `CONTINENTAL`), divisão, prioridade e detalhes padrão da importação. O ID da API-Football fica em `catalog/data/league-ids.json`, com a fonte e `verified`; quem não tem ID é reconhecido pelo nome e pelo país do provedor (`aliases`/`exclude`, ex.: "Paulista - A1" sim, "Paulista - A2" e "Copa Paulista" não). Com ID gravado, só vale o ID (evita "Serie A" da Itália virar o Brasileirão). A competição é gravada com o nome do site quando o do provedor é praticamente o mesmo.
+- **Regras** (`catalog/rules.ts` e, dos estaduais, `catalog/data/estaduais.json`): por temporada (`seasons["2024"]`) ou `default`; faixas, desempate, grupos (`played` = quem jogou entre si; `membership` = grupo do provedor com todos os jogos do clube), mata-mata (`onDraw` por fase: pênaltis, visitante ou melhor campanha; `bestOf`), fases que contam na tabela geral (`tableStages`), fontes e avisos. Cada regra tem `zonesStatus`/`tiebreakStatus`: `confirmado`, `fonte secundária` ou `a confirmar` (critério padrão: pontos, vitórias, saldo, gols). A API manda `rules` (confirmado, avisos, fontes) e o site mostra os avisos embaixo da tabela.
+- **`competitions.ts`** é a porta única: `resolveCompetition(ref, season)` devolve a entrada e a regra.
+- **Champions 2024/25** (art. 18 da UEFA): saldo, gols, gols fora, vitórias, vitórias fora e, só com a fase de liga encerrada, pontos, saldo e gols somados dos adversários. Rodadas "League Stage - N" viram "Fase de liga, rodada N" e contam na tabela; "Knockout Round Play-offs" é o "Playoff do mata-mata".
+- **MLS**: conferências pelo `/standings` (traduzidas para "Conferência Leste/Oeste"; a lista geral, se vier junto, é descartada); a classificação mostra cada conferência e a geral; a 1ª rodada dos playoffs é melhor de 3.
+- **Série C**: "2nd Phase - N" vira "Segunda fase, rodada N" (fase de grupos, ordenada depois das 19 rodadas).
+- **Continentais no globo**: `CompetitionDTO.countries` traz os países dos clubes da temporada; o globo pinta só esses e a câmera enquadra o grupo (`groupFocus`).
+
+### Importação com orçamento
+
+- `ingestion/seasonImport.ts` (`importSeason`) é o corpo do `import:season` e da fila. `ApiFootballClient` aceita `maxCalls` e para (`BudgetExceededError`) antes da chamada que passaria do orçamento ou quando a API diz que a cota do dia acabou (cabeçalho ou 429). Os detalhes já baixados são gravados; rodar de novo continua sem repetir chamadas. `estimateCalls` dá o custo, conferido no teste de integração com respostas falsas.
+- `import:queue` (`ingestion/importQueue.ts`) importa o catálogo na ordem de prioridade, pula o que estiver completo (`importProgress`, sem chamar a API) e divide um orçamento só.
+- `leagues:discover` (`catalog/discover.ts`): `GET /leagues?country=…`, 1 chamada por país com cache; escolhe o candidato de nome mais justo, mostra a cobertura e grava no `league-ids.json`.
+
 ```text
-GET /api/competitions                       competições com partidas
-GET /api/competitions/:id                   dados + temporadas
+GET /api/competitions                       competições com partidas (país, tipo, divisão)
+GET /api/competitions/:id                   dados + temporadas, tipo, países (continentais), regras
 GET /api/competitions/:id/standings?season= classificação
 GET /api/competitions/:id/rounds?season=    rodadas + rodada atual
 GET /api/competitions/:id/matches?season=&round=
@@ -613,7 +683,13 @@ GET /api/competitions/:id/matches?season=&round=
 - Erros do provedor nunca derrubam o processo; incrementam `sync_state.consecutive_errors` com backoff.
 - Segredos apenas em `.env` (nunca versionado); `.env.example` versionado.
 - CORS restrito ao domínio do frontend.
-- Rotas internas de replay desabilitadas quando `NODE_ENV=production` e provedor ≠ `replay`.
+- Controles do replay (iniciar/parar) só com `REPLAY_CONTROLS=true`; sem a variável, ficam desligados.
+- Limite de pedidos por IP (`http/rateLimit.ts`, express-rate-limit, memória do processo): 300/min na API, 600 nas imagens, 60 na busca, 30 nos minijogos e 10 nos POST do replay; 429 no formato de erro da API. O IP vem do `trust proxy` pelo número de proxies (`TRUST_PROXY`; `true` é recusado), então um `X-Forwarded-For` forjado não fura o limite. Em produção, o log mostra quantos endereços chegam no cabeçalho, para acertar o valor na hospedagem.
+- Socket.IO: até 8 salas por conexão, mensagens de até 16 KB e até 20 conexões por IP (`SOCKET_MAX_PER_IP`), com o IP pela mesma regra de proxies.
+- Cabeçalhos (`http/security.ts`, helmet): CSP com `script-src 'self'` mais o hash do script de tema do `index.html` (calculado do build ao subir), `img-src 'self' data: blob:` e a CDN de escudos, `connect-src 'self'`, `worker-src blob:`, `object-src 'none'` e `frame-ancestors 'self'` (mais `FRAME_ANCESTORS`); HSTS, `nosniff`, `Referrer-Policy`, `X-Frame-Options`. `style-src` aceita `'unsafe-inline'` (atributos `style` do React e do drei), sem script.
+- Proxy de imagens (`/api/media`): só ids que existem no banco (`repositories/media.repository.ts`, resposta guardada 10 min), falhas num LRU com prazo, 4 downloads por vez e 64 na fila, corpo de até 2 MB lido em partes, `content-type` conferido e só PNG/JPEG/GIF/WebP (SVG recusado: viria do nosso endereço); a imagem sai com `Content-Security-Policy: default-src 'none'; sandbox`.
+- A busca escapa `%`, `_` e `\` do `LIKE`; datas inexistentes (`2024-13-45`) dão 400.
+- A imagem Docker roda como `node`, não como root.
 
 ---
 
@@ -627,6 +703,8 @@ Obrigatórios no MVP:
 - Placar: detecção de `direction: up|down`.
 
 Também cobertos: classificação, retrospecto, campanha, favoritos, vistas do estádio, rotas e telas (render estático). A integração contínua (`.github/workflows/ci.yml`) roda formatação, lint, tipos, build, migrations + seed num MySQL 8 descartável e todos os testes a cada push e pull request.
+
+**Etapa Mundo com banco local**: `test/world.test.ts` grava a liga e a copa de teste de `test/fixtures/worldFixtures.ts` (clubes "Clube Teste …" em cidades reais) pela ingestão e confere regiões, playoff fora da tabela, grupos, mata-mata e filtro da agenda; apaga tudo no fim. `e2e/mundo.spec.ts` (com `E2E_WORLD=1`, depois de `npm run e2e:seed-world -w @pf/api`, que recusa banco fora de localhost) cobre as mesmas telas com axe. `PW_CHROME_PATH` usa um Chrome já instalado.
 
 **Ponta a ponta** (`e2e/`, Playwright): a API sobe servindo o build do site, como em produção, e o navegador percorre os fluxos principais no computador e num celular emulado (estado → estádio → tela cheia → Esc, partida → jogador, busca → seguir → atalho, agenda, artilharia, endereço inexistente). Roda no CI depois dos testes de unidade; em falha, os rastros ficam como artefato.
 

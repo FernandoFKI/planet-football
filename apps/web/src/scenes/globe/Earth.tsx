@@ -55,6 +55,8 @@ export interface EarthProps {
   onSelectRegion: (region: Region) => void;
   /** Cores do globo no tema atual (claro ou à noite). */
   palette: GlobePalette;
+  /** ISO alfa-2 dos países em destaque (clubes de uma competição continental). */
+  highlightCountries?: string[];
 }
 
 export function Earth({
@@ -70,6 +72,7 @@ export function Earth({
   onSelectRegion,
   palette: t,
   quality,
+  highlightCountries,
 }: EarthProps & { quality: GlobeQuality }) {
   const countries = useMemo(() => world?.countries ?? [], [world]);
 
@@ -89,10 +92,14 @@ export function Earth({
 
   // A base só é redesenhada quando o país em foco ou o tema mudam (não no hover).
   const focusId = selectedCountry?.id ?? null;
+  const invalidate = useThree((s) => s.invalidate);
+  const highlightKey = (highlightCountries ?? []).join(',');
   useEffect(() => {
-    drawBaseMap(canvas, countries, focusId, t);
+    const highlight = new Set(highlightKey ? highlightKey.split(',') : []);
+    drawBaseMap(canvas, countries, focusId, t, highlight);
     texture.needsUpdate = true;
-  }, [canvas, texture, countries, focusId, t]);
+    invalidate(); // globo sob demanda: mostra a textura nova
+  }, [canvas, texture, countries, focusId, t, invalidate, highlightKey]);
 
   useEffect(() => () => texture.dispose(), [texture]);
 

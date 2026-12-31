@@ -1,12 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { searchPath } from '../app/routes';
+import { MINIGAMES_ON } from '../app/features';
+import { minigamesPath, navSection, searchPath } from '../app/routes';
 import { SearchIcon } from './icons';
 
 const linkClass = (active: boolean) =>
-  `relative shrink-0 px-2.5 py-2 text-[14.5px] transition-colors sm:px-3 ${
+  `relative flex min-h-11 shrink-0 items-center rounded-md px-2 text-[14.5px] max-[359px]:px-1.5 max-[359px]:text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin sm:min-h-0 sm:px-3 sm:py-2 ${
     active
-      ? 'font-semibold text-ink after:absolute after:inset-x-2.5 after:-bottom-px after:h-[2px] after:rounded-full after:bg-pin sm:after:inset-x-3'
+      ? 'font-semibold text-ink after:absolute after:inset-x-2 after:bottom-1 after:h-[2px] after:rounded-full after:bg-pin sm:after:inset-x-3 sm:after:-bottom-px'
       : 'text-muted hover:text-ink'
   }`;
 
@@ -15,6 +16,8 @@ export function TopNav() {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
+  // No celular as seções ficam na barra de baixo (BottomNav) e a busca ocupa o topo.
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (pathname === '/search') setQ(params.get('q') ?? '');
@@ -31,33 +34,51 @@ export function TopNav() {
     e.preventDefault();
     if (q.trim().length >= 2) {
       setTooShort(false);
+      input.current?.blur();
       navigate(searchPath(q.trim()));
     } else setTooShort(true);
   };
 
-  const tables = pathname === '/competitions' || pathname.startsWith('/competition/');
-  const games = pathname === '/agenda' || pathname === '/live';
-  const exploring = !tables && !games && pathname !== '/search';
+  const section = navSection(pathname);
+  const tables = section === 'tabelas';
+  const games = section === 'jogos';
+  const minigames = section === 'minijogos';
+  const exploring = !tables && !games && !minigames && pathname !== '/search';
 
   return (
     <nav
       aria-label="Principal"
-      className="pointer-events-auto flex w-full items-center gap-1 rounded-xl border border-line bg-card/90 py-1 pl-1.5 pr-1.5 shadow-lift backdrop-blur sm:w-auto"
+      className="pointer-events-auto flex min-w-0 flex-1 items-center gap-0.5 rounded-xl border border-line bg-card/90 px-1 shadow-lift backdrop-blur sm:w-auto sm:flex-none sm:gap-1 sm:py-1 sm:pl-1.5 sm:pr-1.5"
     >
-      <Link to="/" className={linkClass(exploring)} aria-current={exploring ? 'page' : undefined}>
-        Explorar
-      </Link>
-      <Link to="/agenda" className={linkClass(games)} aria-current={games ? 'page' : undefined}>
-        Jogos
-      </Link>
-      <Link
-        to="/competitions"
-        className={linkClass(tables)}
-        aria-current={tables ? 'page' : undefined}
+      <div className="hidden items-center gap-1 sm:flex">
+        <Link to="/" className={linkClass(exploring)} aria-current={exploring ? 'page' : undefined}>
+          Explorar
+        </Link>
+        <Link to="/agenda" className={linkClass(games)} aria-current={games ? 'page' : undefined}>
+          Jogos
+        </Link>
+        <Link
+          to="/competitions"
+          className={linkClass(tables)}
+          aria-current={tables ? 'page' : undefined}
+        >
+          Tabelas
+        </Link>
+        {MINIGAMES_ON && (
+          <Link
+            to={minigamesPath()}
+            className={linkClass(minigames)}
+            aria-current={minigames ? 'page' : undefined}
+          >
+            Minijogos
+          </Link>
+        )}
+      </div>
+      <form
+        onSubmit={submit}
+        role="search"
+        className="relative flex min-w-0 flex-1 items-center gap-1 py-1 sm:ml-1 sm:flex-none sm:py-0"
       >
-        Tabelas
-      </Link>
-      <form onSubmit={submit} role="search" className="relative ml-1 min-w-0 flex-1 sm:flex-none">
         <label className="sr-only" htmlFor="global-search">
           Buscar clube, jogador, estádio ou lugar
         </label>
@@ -72,6 +93,11 @@ export function TopNav() {
           name="q"
           autoComplete="off"
           spellCheck={false}
+          ref={input}
+          onKeyDown={(e) => {
+            // Esc limpa a busca (e não navega: o App ignora Esc dentro de campos)
+            if (e.key === 'Escape' && q) setQ('');
+          }}
           enterKeyHint="search"
           value={q}
           onChange={(e) => {
@@ -79,8 +105,8 @@ export function TopNav() {
             setTooShort(false);
           }}
           aria-describedby={tooShort ? 'search-hint' : undefined}
-          placeholder="Clube, jogador…"
-          className="w-full rounded-lg border border-transparent bg-wash py-1.5 pl-8 pr-3 text-[14px] text-ink placeholder:text-faint focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-pin sm:w-52"
+          placeholder="Buscar clube, jogador…"
+          className="h-10 w-full rounded-lg border border-transparent bg-wash pl-8 pr-3 [&::-webkit-search-cancel-button]:appearance-none text-[16px] text-ink placeholder:text-faint focus:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-pin sm:h-auto sm:w-52 sm:py-1.5 sm:text-[14px]"
         />
         <p
           id="search-hint"

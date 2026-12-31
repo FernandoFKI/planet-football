@@ -222,6 +222,8 @@ export const seasons = mysqlTable(
     startDate: date('start_date', { mode: 'string' }),
     endDate: date('end_date', { mode: 'string' }),
     isCurrent: boolean('is_current').notNull().default(false),
+    /** A lista oficial de líderes ficou sem alguém por dado inconsistente da fonte. */
+    leadersPartial: boolean('leaders_partial').notNull().default(false),
     ...timestamps,
   },
   (t) => [
@@ -283,6 +285,27 @@ export const seasonLeaders = mysqlTable(
     index('season_leaders_order_idx').on(t.seasonId, t.kind, t.position),
     index('season_leaders_player_idx').on(t.playerId),
   ],
+);
+
+/**
+ * Grupo de cada clube na fase de grupos de uma copa (Libertadores): "Grupo A".
+ * Vem de /standings do provedor (1 chamada por temporada). Sem ele, os grupos
+ * saem das partidas (quem jogou com quem) com nomes "Grupo 1", "Grupo 2"...
+ */
+export const seasonGroups = mysqlTable(
+  'season_groups',
+  {
+    id: id(),
+    seasonId: fk('season_id')
+      .notNull()
+      .references(() => seasons.id),
+    clubId: fk('club_id')
+      .notNull()
+      .references(() => clubs.id),
+    name: varchar('name', { length: 40 }).notNull(),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('season_groups_uq').on(t.seasonId, t.clubId)],
 );
 
 // ─────────────── futebol — partidas ───────────────

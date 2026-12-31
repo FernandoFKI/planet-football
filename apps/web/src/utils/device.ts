@@ -79,17 +79,55 @@ export function supportsWebGL(): boolean {
 
 const LITE_KEY = 'pf:lite';
 
+/**
+ * Celular de verdade (não tablet): tela estreita, ou toque com o lado menor
+ * abaixo de 600 px. Tablet abre no globo, como o computador.
+ */
+export function isPhone(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(max-width: 640px)').matches) return true;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const shortSide = Math.min(window.screen?.width ?? 9999, window.screen?.height ?? 9999);
+  return coarse && shortSide < 600;
+}
+
+/** Escolha salva no navegador: true (leve), false (3D) ou null (nunca escolheu). */
+export function readSavedLite(): boolean | null {
+  try {
+    const v = localStorage.getItem(LITE_KEY);
+    return v === '1' ? true : v === '0' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Decide se o site abre no modo leve (sem 3D). Ordem:
+ * 1. sem WebGL não tem jeito: leve;
+ * 2. ?lite=1 ou ?lite=0 na URL mandam (bom para testar e para links);
+ * 3. depois vale o que a pessoa escolheu antes (pf:lite);
+ * 4. sem escolha, celular começa leve e computador (e tablet) no globo.
+ */
+export function liteByDefault(
+  device: { phone: boolean; webgl: boolean },
+  saved: boolean | null,
+  search = '',
+): boolean {
+  if (!device.webgl) return true;
+  const param = new URLSearchParams(search).get('lite');
+  if (param === '1') return true;
+  if (param === '0') return false;
+  if (saved !== null) return saved;
+  return device.phone;
+}
+
 /** Preferência "modo leve" do usuário (sem 3D). Tolera armazenamento bloqueado. */
 export function readLitePreference(
   search = typeof location !== 'undefined' ? location.search : '',
 ) {
   const param = new URLSearchParams(search).get('lite');
   if (param !== null) return param !== '0';
-  try {
-    return localStorage.getItem(LITE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return readSavedLite() ?? false;
 }
 
 export function saveLitePreference(lite: boolean) {

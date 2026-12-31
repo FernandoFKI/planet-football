@@ -106,6 +106,30 @@ function LeaderList({
   );
 }
 
+/** Rodapé: de onde vêm os números e, se for o caso, o aviso de lista parcial. */
+export function LeadersNote({
+  official,
+  provider,
+  partial,
+}: {
+  official: boolean;
+  provider: string | null;
+  partial?: boolean;
+}) {
+  return (
+    <p className="mt-4 text-[12.5px] leading-relaxed text-faint">
+      {official ? (
+        <>
+          Temporada inteira. Fonte: <span translate="no">{provider ?? 'provedor'}</span>.
+          {partial && ' Lista parcial: a fonte tem dados inconsistentes para alguns jogadores.'}
+        </>
+      ) : (
+        'Gols contra e lances anulados ficam de fora.'
+      )}
+    </p>
+  );
+}
+
 /**
  * Artilharia e assistências da temporada: a lista oficial do provedor quando
  * importada; senão, contadas pelos lances das partidas com detalhes.
@@ -114,7 +138,7 @@ export function Leaders({ id, season }: { id: number; season: string }) {
   const data = useApi(`leaders:${id}:${season}`, (s) => api.leaders(id, season, s));
   if (data.status === 'error') return <ErrorBox error={data.error} />;
   if (!data.data) return <Loading />;
-  const { scorers, assists, source, provider, matchesWithEvents } = data.data;
+  const { scorers, assists, source, provider, matchesWithEvents, partial } = data.data;
   const official = source === 'official';
   if (!scorers.length && !assists.length) {
     return (
@@ -145,15 +169,7 @@ export function Leaders({ id, season }: { id: number; season: string }) {
       ) : (
         <Empty>Sem assistências registradas.</Empty>
       )}
-      <p className="mt-4 text-[12.5px] leading-relaxed text-faint">
-        {official ? (
-          <>
-            Temporada inteira. Fonte: <span translate="no">{provider ?? 'provedor'}</span>.
-          </>
-        ) : (
-          'Gols contra e lances anulados ficam de fora.'
-        )}
-      </p>
+      <LeadersNote official={official} provider={provider} partial={partial} />
     </div>
   );
 }

@@ -22,6 +22,9 @@
   --pf-pin-soft: 252 235 231;
   --pf-on-pin: 255 255 255;
   --pf-ocean: 94 137 172;
+  /* planeta desenhado em CSS (carregando o 3D e modo leve): luz e sombra do oceano */
+  --pf-ocean-hi: 134 169 197;
+  --pf-ocean-lo: 75 115 149;
   --pf-good: 36 112 74;
   --pf-good-soft: 221 239 226;
   --pf-info: 36 89 143;
@@ -45,6 +48,8 @@
   --pf-pin-soft: 58 32 38;
   --pf-on-pin: 14 24 35;
   --pf-ocean: 29 58 87;
+  --pf-ocean-hi: 45 83 120;
+  --pf-ocean-lo: 20 43 66;
   --pf-good: 127 209 160;
   --pf-good-soft: 24 58 42;
   --pf-info: 147 189 234;
@@ -92,6 +97,18 @@ body {
   outline: 2px solid rgb(var(--pf-pin));
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* O globo de mesa sem WebGL: mesma cor do oceano do 3D, nos dois temas. */
+.pf-planet {
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 38% 35%,
+    rgb(var(--pf-ocean-hi)),
+    rgb(var(--pf-ocean)) 55%,
+    rgb(var(--pf-ocean-lo))
+  );
+  box-shadow: 0 30px 60px -30px rgb(var(--pf-shadow) / calc(var(--pf-shadow-strength) * 2.4));
 }
 
 .tabular {

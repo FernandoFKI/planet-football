@@ -1,5 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom';
-import { competitionPath } from '../../app/routes';
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { MatchList } from '../../components/MatchRow';
 import { BackIcon, ChevronRight } from '../../components/icons';
 import { acronym, Logo } from '../../components/Logo';
@@ -8,12 +8,14 @@ import { TabPanel, Tabs, useQueryState } from '../../components/Tabs';
 import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
 import { api } from '../../services/api';
+import { CompetitionDirectory } from './CompetitionDirectory';
+import { CupGroups, CupKnockout } from './CupStages';
 import { Leaders } from './Leaders';
-import { StandingsTable } from './StandingsTable';
+import { LeagueStandings } from './StandingsTable';
 
 // valores em português: vão para a URL (?aba=artilharia&temporada=2024&rodada=...)
-type Tab = 'tabela' | 'rodadas' | 'artilharia';
-const TAB_IDS = ['tabela', 'rodadas', 'artilharia'] as const;
+type Tab = 'tabela' | 'grupos' | 'mata-mata' | 'rodadas' | 'artilharia';
+const TAB_IDS = ['tabela', 'grupos', 'mata-mata', 'rodadas', 'artilharia'] as const;
 
 function Rounds({ id, season }: { id: number; season: string }) {
   const rounds = useApi(`rounds:${id}:${season}`, (s) => api.rounds(id, season, s));
@@ -75,13 +77,43 @@ function Rounds({ id, season }: { id: number; season: string }) {
   );
 }
 
-export function CompetitionPanel({ id, onClose }: { id: number; onClose: () => void }) {
+export function CompetitionPanel({
+  id,
+  onClose,
+  onName,
+}: {
+  id: number;
+  onClose: () => void;
+  /**
+   * Nome carregado: vai para as migalhas e o título da aba do navegador. Nas
+   * continentais, também os países dos clubes (destacados no globo).
+   */
+  onName?: (id: number, name: string, countries?: string[]) => void;
+}) {
   const competition = useApi(`competition:${id}`, (s) => api.competition(id, s));
-  const [tab, setTab] = useQueryState<Tab>('aba', 'tabela', TAB_IDS);
-  const [params, setParams] = useSearchParams();
   const c = competition.data;
-  const asked = params.get('temporada');
-  const chosen = (asked && c?.seasons.includes(asked) ? asked : null) ?? c?.currentSeason ?? null;
+  useEffect(() => {
+    if (c && c.id === id) onName?.(id, c.name, c.countries);
+  }, [c, id, onName]);
+  // liga: Classificação; copa (Libertadores): Grupos e Mata-mata
+  const stages = c?.stages ?? { league: true, groups: false, knockout: false };
+  const tabs: { id: Tab; label: string }[] = [
+    ...(stages.league || (!stages.groups && !stages.knockout)
+      ? [{ id: 'tabela' as const, label: 'Classificação' }]
+      : []),
+    ...(stages.groups ? [{ id: 'grupos' as const, label: 'Grupos' }] : []),
+    ...(stages.knockout ? [{ id: 'mata-mata' as const, label: 'Mata-mata' }] : []),
+    { id: 'rodadas', label: 'Rodadas' },
+    { id: 'artilharia', label: 'Artilharia' },
+  ];
+  const [asked, setTab] = useQueryState<Tab>('aba', tabs[0].id, TAB_IDS);
+  const tab = tabs.some((t) => t.id === asked) ? asked : tabs[0].id;
+  const [params, setParams] = useSearchParams();
+  const askedSeason = params.get('temporada');
+  const chosen =
+    (askedSeason && c?.seasons.includes(askedSeason) ? askedSeason : null) ??
+    c?.currentSeason ??
+    null;
   const setSeason = (season: string) =>
     setParams(
       (prev) => {
@@ -114,28 +146,25 @@ export function CompetitionPanel({ id, onClose }: { id: number; onClose: () => v
 
   return (
     <Panel
-      kicker={c.country?.name ?? 'Competição'}
+      kicker={c.country?.name ?? (c.kind === 'CONTINENTAL' ? 'Torneio continental' : 'Competição')}
       onClose={onClose}
       closeLabel="Voltar"
       label={c.name}
     >
       <div className="mb-5 flex items-center gap-3">
         <Logo src={c.logoUrl} fallback={acronym(c.name)} size={48} priority />
-        <h2 className="text-[26px] font-semibold leading-tight text-ink wdth-semi">{c.name}</h2>
+        <div className="min-w-0">
+          <h2 className="text-[26px] font-semibold leading-tight text-ink wdth-semi">{c.name}</h2>
+          {c.kind === 'CONTINENTAL' && c.countries.length > 0 && (
+            <p className="text-[13.5px] text-muted">
+              Clubes de {c.countries.length} {c.countries.length === 1 ? 'país' : 'países'}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Tabs
-          id={`competicao-${id}`}
-          label="Seções"
-          items={[
-            { id: 'tabela', label: 'Classificação' },
-            { id: 'rodadas', label: 'Rodadas' },
-            { id: 'artilharia', label: 'Artilharia' },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
+        <Tabs id={`competicao-${id}`} label="Seções" items={tabs} value={tab} onChange={setTab} />
         {c.seasons.length > 1 && (
           <label>
             <span className="sr-only">Temporada</span>
@@ -161,9 +190,11 @@ export function CompetitionPanel({ id, onClose }: { id: number; onClose: () => v
             <>
               {standings.status === 'error' && <ErrorBox error={standings.error} />}
               {standings.status === 'loading' && !standings.data && <Loading />}
-              {standings.data && <StandingsTable data={standings.data} />}
+              {standings.data && <LeagueStandings data={standings.data} />}
             </>
           )}
+          {tab === 'grupos' && <CupGroups id={id} season={chosen} />}
+          {tab === 'mata-mata' && <CupKnockout id={id} season={chosen} />}
           {tab === 'rodadas' && <Rounds id={id} season={chosen} />}
           {tab === 'artilharia' && <Leaders id={id} season={chosen} />}
         </TabPanel>
@@ -184,23 +215,7 @@ export function CompetitionsPanel({ onClose }: { onClose: () => void }) {
           aparecem nesta lista.
         </Empty>
       )}
-      <ul className="divide-y divide-line">
-        {list.data?.map((c) => (
-          <li key={c.id}>
-            <Link
-              to={competitionPath(c.id)}
-              className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-wash"
-            >
-              <Logo src={c.logoUrl} fallback={acronym(c.name)} size={36} />
-              <span className="flex-1">
-                <span className="block text-[16px] font-semibold text-ink wdth-semi">{c.name}</span>
-                <span className="text-[13px] text-muted">{c.matchCount} partidas importadas</span>
-              </span>
-              <ChevronRight className="text-faint transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {!!list.data?.length && <CompetitionDirectory list={list.data} />}
     </Panel>
   );
 }

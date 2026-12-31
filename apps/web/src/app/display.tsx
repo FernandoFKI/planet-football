@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   GLOBE_QUALITY,
+  isPhone,
+  liteByDefault,
   readDevice,
-  readLitePreference,
+  readSavedLite,
   saveLitePreference,
   supportsWebGL,
   tierFor,
@@ -22,8 +24,10 @@ interface Display {
   tier: Tier;
   quality: GlobeQuality;
   webgl: boolean;
-  /** 3D desligado (sem WebGL ou por escolha do usuário). */
+  /** 3D desligado: sem WebGL, por escolha ou celular sem escolha (liteByDefault). */
   lite: boolean;
+  /** Celular (não tablet): ganha a barra de baixo e abre leve. */
+  phone: boolean;
   reducedMotion: boolean;
   setLite: (lite: boolean) => void;
   /** Escolha do usuário (sistema, claro, escuro). */
@@ -38,7 +42,15 @@ const DisplayContext = createContext<Display | null>(null);
 export function DisplayProvider({ children }: { children: ReactNode }) {
   const [device] = useState(readDevice);
   const [webgl] = useState(supportsWebGL);
-  const [litePref, setLitePref] = useState(readLitePreference);
+  const [phone] = useState(isPhone);
+  // decidido uma vez ao abrir; depois só muda quando a pessoa escolhe
+  const [lite, setLiteState] = useState(() =>
+    liteByDefault(
+      { phone, webgl },
+      readSavedLite(),
+      typeof location !== 'undefined' ? location.search : '',
+    ),
+  );
   const [theme, setThemeState] = useState(readThemeChoice);
   const [systemDark, setSystemDark] = useState(() => !!darkQuery()?.matches);
   const dark = resolveTheme(theme, systemDark);
@@ -60,11 +72,12 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
       tier,
       quality: GLOBE_QUALITY[tier],
       webgl,
-      lite: !webgl || litePref,
+      lite: !webgl || lite,
+      phone,
       reducedMotion: device.reducedMotion,
-      setLite: (lite) => {
-        saveLitePreference(lite);
-        setLitePref(lite);
+      setLite: (next) => {
+        saveLitePreference(next);
+        setLiteState(next);
       },
       theme,
       setTheme: (next) => {
@@ -73,10 +86,13 @@ export function DisplayProvider({ children }: { children: ReactNode }) {
       },
       dark,
     };
-  }, [device, webgl, litePref, theme, dark]);
+  }, [device, webgl, phone, lite, theme, dark]);
 
   return <DisplayContext.Provider value={value}>{children}</DisplayContext.Provider>;
 }
+
+/** Para peças que também aparecem fora do provedor (testes de render estático). */
+export const useDisplayIfAny = (): Display | null => useContext(DisplayContext);
 
 export function useDisplay(): Display {
   const ctx = useContext(DisplayContext);

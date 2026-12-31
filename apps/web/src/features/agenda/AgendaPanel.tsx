@@ -9,6 +9,7 @@ import { Panel, SectionTitle } from '../../components/Panel';
 import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
 import { useLiveVersion } from '../../hooks/useLive';
+import { CompetitionPicker } from '../competition/CompetitionDirectory';
 import { api } from '../../services/api';
 import {
   addDays,
@@ -38,13 +39,23 @@ export function groupByCompetition(matches: MatchSummaryDTO[]) {
   return [...groups.values()];
 }
 
-function MonthCalendar({ date, today }: { date: string; today: string }) {
+function MonthCalendar({
+  date,
+  today,
+  competition,
+}: {
+  date: string;
+  today: string;
+  competition: number | null;
+}) {
   const navigate = useNavigate();
   const { first, last } = monthBounds(date);
   const offset = tzOffsetFor(first);
-  const days = useApi(`days:${first}:${offset}`, (s) => api.matchDays(first, last, offset, s));
+  const days = useApi(`days:${first}:${offset}:${competition ?? ''}`, (s) =>
+    api.matchDays(first, last, offset, s, competition),
+  );
   const counts = useMemo(() => new Map((days.data ?? []).map((d) => [d.date, d])), [days.data]);
-  const go = (d: string) => navigate(agendaPath(d), { replace: true });
+  const go = (d: string) => navigate(agendaPath(d, competition), { replace: true });
 
   return (
     <div className="rounded-2xl border border-line p-3">
@@ -122,15 +133,15 @@ function MonthCalendar({ date, today }: { date: string; today: string }) {
   );
 }
 
-function DayMatches({ date }: { date: string }) {
+function DayMatches({ date, competition }: { date: string; competition: number | null }) {
   const offset = tzOffsetFor(date);
   const version = useLiveVersion(LIVE_ROOM, ['score:update', 'status:update']);
-  const matches = useApi(`day:${date}:${offset}:${version}`, (s) =>
-    api.matchesOnDate(date, offset, s),
+  const matches = useApi(`day:${date}:${offset}:${competition ?? ''}:${version}`, (s) =>
+    api.matchesOnDate(date, offset, s, competition),
   );
   const groups = useMemo(() => groupByCompetition(matches.data ?? []), [matches.data]);
   const navigate = useNavigate();
-  const go = (d: string) => navigate(agendaPath(d), { replace: true });
+  const go = (d: string) => navigate(agendaPath(d, competition), { replace: true });
 
   return (
     <section className="mt-6">
@@ -158,7 +169,11 @@ function DayMatches({ date }: { date: string }) {
       {matches.status === 'error' && <ErrorBox error={matches.error} />}
       {matches.status === 'loading' && !matches.data && <Loading />}
       {matches.data?.length === 0 && (
-        <Empty>Nenhuma partida neste dia. Os dias com jogo têm um ponto no calendário.</Empty>
+        <Empty>
+          {competition
+            ? 'Nenhuma partida deste campeonato neste dia. Os dias com jogo têm um ponto no calendário.'
+            : 'Nenhuma partida neste dia. Os dias com jogo têm um ponto no calendário.'}
+        </Empty>
       )}
       {groups.map((g) => (
         <div key={g.competition.id} className="mt-4">
@@ -176,21 +191,53 @@ function DayMatches({ date }: { date: string }) {
   );
 }
 
+/**
+ * Filtro por campeonato (`?camp=<id>` na URL). Com um só campeonato na base,
+ * não aparece. Escolher outro leva ao dia com jogo dele mais perto do dia aberto.
+ * A lista vem agrupada por país, com busca (escala para dezenas de campeonatos).
+ */
+function CompetitionFilter({
+  value,
+  onChange,
+}: {
+  value: number | null;
+  onChange: (id: number | null) => void;
+}) {
+  const competitions = useApi('competitions', (s) => api.competitions(s));
+  const list = competitions.data ?? [];
+  if (list.length < 2) return null;
+  return <CompetitionPicker list={list} value={value} onChange={onChange} />;
+}
+
 export function AgendaPanel({ onClose }: { onClose: () => void }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const today = todayLocal();
   const param = params.get('d');
   const date = isDate(param) ? param : null;
+  const campParam = Number(params.get('camp'));
+  const competition = Number.isInteger(campParam) && campParam > 0 ? campParam : null;
 
-  // Sem data na URL: abre no dia com jogo mais perto de hoje.
-  const nearest = useApi(date ? null : `nearest:${today}`, (s) =>
-    api.nearestMatchDay(today, tzOffsetFor(today), s),
+  // Sem data na URL: abre no dia com jogo (do campeonato escolhido) mais perto de hoje.
+  const nearest = useApi(date ? null : `nearest:${today}:${competition ?? ''}`, (s) =>
+    api.nearestMatchDay(today, tzOffsetFor(today), s, competition),
   );
   useEffect(() => {
     if (date || nearest.status !== 'success') return;
-    navigate(agendaPath(nearest.data.date ?? today), { replace: true });
-  }, [date, nearest, navigate, today]);
+    navigate(agendaPath(nearest.data.date ?? today, competition), { replace: true });
+  }, [date, nearest, navigate, today, competition]);
+
+  // trocou de campeonato: vai ao dia com jogo dele mais perto do dia aberto
+  const pick = async (id: number | null) => {
+    const from = date ?? today;
+    navigate(agendaPath(from, id), { replace: true });
+    try {
+      const near = await api.nearestMatchDay(from, tzOffsetFor(from), undefined, id);
+      if (near.date && near.date !== from) navigate(agendaPath(near.date, id), { replace: true });
+    } catch {
+      // sem rede: fica no dia aberto; a lista mostra o erro com "Tentar de novo"
+    }
+  };
 
   const liveVersion = useLiveVersion(LIVE_ROOM, ['score:update', 'status:update']);
   const live = useApi(`agenda-live:${liveVersion}`, (s) => api.live(s));
@@ -206,19 +253,20 @@ export function AgendaPanel({ onClose }: { onClose: () => void }) {
 
       {nearest.status === 'error' && <ErrorBox error={nearest.error} />}
       {!date && nearest.status !== 'error' && <Loading />}
+      <CompetitionFilter value={competition} onChange={pick} />
       {date && (
         <>
-          <MonthCalendar date={date} today={today} />
+          <MonthCalendar date={date} today={today} competition={competition} />
           {date !== today && (
             <button
               type="button"
-              onClick={() => navigate(agendaPath(today), { replace: true })}
+              onClick={() => navigate(agendaPath(today, competition), { replace: true })}
               className="mt-2 text-[13.5px] text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-pin"
             >
               Ir para hoje
             </button>
           )}
-          <DayMatches date={date} />
+          <DayMatches date={date} competition={competition} />
         </>
       )}
 

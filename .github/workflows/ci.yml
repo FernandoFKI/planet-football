@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # a branch local do projeto é master; main fica para o caso de o GitHub usar o padrão novo
+    branches: [main, master]
   pull_request:
 
 jobs:
@@ -28,6 +29,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Vulnerabilidades conhecidas (dependências de produção)
+        run: npm audit --omit=dev --audit-level=high
       - name: Formatação
         run: npx prettier --check .
       - name: Lint
@@ -44,6 +47,12 @@ jobs:
         run: npm run db:reset -w @pf/api
       - name: Testes de ponta a ponta (computador e celular)
         run: npm run e2e
+      - name: Dados de teste da etapa Mundo (ligas europeias e Libertadores)
+        run: npm run db:reset -w @pf/api && npm run e2e:seed-world -w @pf/api
+      - name: Testes de ponta a ponta da etapa Mundo
+        run: npx playwright test e2e/mundo.spec.ts e2e/mundo2.spec.ts
+        env:
+          E2E_WORLD: '1'
       - name: Rastros dos testes que falharam
         if: failure()
         uses: actions/upload-artifact@v4

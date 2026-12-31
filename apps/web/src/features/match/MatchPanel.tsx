@@ -11,7 +11,7 @@ import { Empty, ErrorBox, Loading } from '../../components/States';
 import { useApi } from '../../hooks/useApi';
 import { useLiveVersion } from '../../hooks/useLive';
 import { api } from '../../services/api';
-import { formatKickoff, isLive } from '../../utils/format';
+import { formatKickoff, isLive, localKickoff } from '../../utils/format';
 import { EventTimeline } from './EventTimeline';
 import { HeadToHead } from './HeadToHead';
 import { MatchFlow } from './MatchFlow';
@@ -24,8 +24,11 @@ function Side({ club }: { club: ClubSummaryDTO }) {
       to={clubPath(club.id)}
       className="flex min-w-0 flex-col items-center gap-2 text-center transition-opacity hover:opacity-75"
     >
-      <ClubCrest club={club} size={54} priority />
-      <span className="w-full truncate text-[15px] font-semibold text-ink wdth-semi">
+      {/* um escudo só (sem baixar duas vezes), um pouco menor no celular */}
+      <span className="-my-1.5 flex scale-[0.78] sm:my-0 sm:scale-100">
+        <ClubCrest club={club} size={54} priority />
+      </span>
+      <span className="w-full truncate text-[14px] font-semibold text-ink wdth-semi sm:text-[15px]">
         {club.shortName ?? club.name}
       </span>
     </Link>
@@ -50,6 +53,11 @@ export function MatchPanel({ state, onClose }: { state: ApiState; onClose: () =>
   }
 
   const { date, time } = formatKickoff(match.scheduledAtUtc);
+  const localTime = localKickoff(
+    match.scheduledAtUtc,
+    match.stadium?.timeZone,
+    match.stadium?.cityName,
+  );
   const hasScore = match.homeScore !== null && match.status !== 'SCHEDULED';
   const live = isLive(match.status);
   const kicker = (
@@ -67,8 +75,19 @@ export function MatchPanel({ state, onClose }: { state: ApiState; onClose: () =>
       onClose={onClose}
       closeLabel="Voltar"
       label={`Partida ${match.home.shortName ?? match.home.name} x ${match.away.shortName ?? match.away.name}`}
+      actions={
+        <span className="sm:hidden">
+          <ShareButton
+            compact
+            title={`${match.home.shortName ?? match.home.name} x ${match.away.shortName ?? match.away.name}`}
+            text={shareText(match)}
+          />
+        </span>
+      }
     >
-      <div className={`-mx-2 rounded-2xl px-2 pb-4 pt-3 ${live ? 'bg-pin-soft/50' : ''}`}>
+      <div
+        className={`-mx-2 rounded-2xl px-2 pb-3 pt-1 sm:pb-4 sm:pt-3 ${live ? 'bg-pin-soft/50' : ''}`}
+      >
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <Side club={match.home} />
           <div
@@ -77,7 +96,7 @@ export function MatchPanel({ state, onClose }: { state: ApiState; onClose: () =>
             aria-hidden
           >
             {hasScore ? (
-              <span className="text-[52px] font-bold leading-none text-ink tabular wdth-semi">
+              <span className="text-[44px] font-bold leading-none text-ink tabular wdth-semi sm:text-[52px]">
                 {match.homeScore}
                 <span className="mx-1.5 font-normal text-faint">–</span>
                 {match.awayScore}
@@ -96,7 +115,7 @@ export function MatchPanel({ state, onClose }: { state: ApiState; onClose: () =>
             ? `${match.home.shortName ?? match.home.name} ${match.homeScore}, ${match.away.shortName ?? match.away.name} ${match.awayScore}`
             : `Começa às ${time}`}
         </p>
-        <div className="mt-3 text-center">
+        <div className="mt-2 text-center sm:mt-3">
           <StatusPill status={match.status} minute={match.minute} extraMinute={match.extraMinute} />
           {match.homePenalties !== null && (
             <p className="mt-0.5 text-[13px] text-muted">
@@ -106,8 +125,9 @@ export function MatchPanel({ state, onClose }: { state: ApiState; onClose: () =>
         </div>
       </div>
 
-      <p className="mt-3 text-center text-[13.5px] leading-relaxed text-muted">
+      <p className="mt-2 text-center text-[13px] leading-relaxed text-muted sm:mt-3 sm:text-[13.5px]">
         {date}, {time}
+        {localTime && <> ({localTime})</>}
         {match.stadium && (
           <>
             {' '}
@@ -123,7 +143,7 @@ export function MatchPanel({ state, onClose }: { state: ApiState; onClose: () =>
         )}
       </p>
 
-      <div className="mt-3">
+      <div className="mt-3 hidden sm:block">
         <ShareButton
           title={`${match.home.shortName ?? match.home.name} x ${match.away.shortName ?? match.away.name}`}
           text={shareText(match)}

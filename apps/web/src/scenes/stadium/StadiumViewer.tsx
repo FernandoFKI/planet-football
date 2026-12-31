@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, useGLTF } from '@react-three/drei';
+import { OrbitControls, PerformanceMonitor, useGLTF } from '@react-three/drei';
 import { Box3, Vector3 } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { StadiumDTO } from '@pf/shared';
@@ -11,10 +11,14 @@ import { BackIcon } from '../../components/icons';
 import { Segmented } from '../../components/Segmented';
 import { formatCapacity, placeLabel } from '../../utils/format';
 import { cameraPose, overviewReach, VIEW_LABELS, type CameraView } from './cameraViews';
-import { GenericStadium, stadiumLayout, type StadiumLayout } from './GenericStadium';
-import { stadiumSpec, type StadiumSpec } from './stadiumSpec';
+import { GenericStadium } from './GenericStadium';
+import { stadiumLayout, type StadiumLayout } from './layout';
+import { StadiumSky } from './Sky';
+import { specForStadium, stadiumCaption, type StadiumSpec } from './stadiumSpec';
+import { ATMOSPHERE, TIME_LABELS, type TimeOfDay } from './timeOfDay';
 
 const VIEWS = Object.keys(VIEW_LABELS) as CameraView[];
+const TIMES = Object.keys(TIME_LABELS) as TimeOfDay[];
 
 /**
  * Leva a câmera até a vista escolhida com suavização. Para assim que o usuário
@@ -63,9 +67,25 @@ function CameraTween({
   return null;
 }
 
-/** Modelo próprio do estádio (`model_url`), centralizado e na escala do campo. */
-function GltfStadium({ url, layout }: { url: string; layout: StadiumLayout }) {
-  const { scene } = useGLTF(url);
+/**
+ * Modelo próprio do estádio (`model_url`, no mesmo endereço do site), centralizado
+ * e na escala do campo. glTF/GLB sem compressão Draco ou Meshopt: os
+ * decodificadores viriam de outro site (Draco, da CDN do Google) ou compilariam
+ * WebAssembly, e a CSP do site não deixa nenhum dos dois.
+ */
+function GltfStadium({
+  url,
+  layout,
+  onReady,
+}: {
+  url: string;
+  layout: StadiumLayout;
+  onReady: () => void;
+}) {
+  const { scene } = useGLTF(url, false, false);
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
   const model = useMemo(() => {
     const copy = scene.clone(true);
     const box = new Box3().setFromObject(copy);
@@ -83,45 +103,6 @@ function GltfStadium({ url, layout }: { url: string; layout: StadiumLayout }) {
   return <primitive object={model} />;
 }
 
-function Lights({
-  night,
-  shadows,
-  layout,
-}: {
-  night: boolean;
-  shadows: boolean;
-  layout: StadiumLayout;
-}) {
-  const span = layout.outerW * 0.65;
-  if (night) {
-    return (
-      <>
-        <ambientLight intensity={0.35} color="#9FB4C8" />
-        <hemisphereLight args={['#2C4257', '#0E1720', 0.5]} />
-      </>
-    );
-  }
-  return (
-    <>
-      <hemisphereLight args={['#F4F8FB', '#B9C6CE', 1.2]} />
-      <directionalLight
-        position={[12, 20, 8]}
-        intensity={2.1}
-        castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.03}
-        shadow-camera-left={-span}
-        shadow-camera-right={span}
-        shadow-camera-top={span}
-        shadow-camera-bottom={-span}
-        shadow-camera-near={1}
-        shadow-camera-far={60}
-      />
-    </>
-  );
-}
-
 interface StadiumViewerProps {
   stadium: StadiumDTO | null;
   onBack: () => void;
@@ -129,38 +110,34 @@ interface StadiumViewerProps {
 
 /** Estádio em tela cheia: girar, aproximar, trocar de vista e acender os refletores. */
 export function StadiumViewer({ stadium, onBack }: StadiumViewerProps) {
-  const { quality, reducedMotion } = useDisplay();
+  const { quality, reducedMotion, tier } = useDisplay();
   const [view, setView] = useState<CameraView>('overview');
-  const [night, setNight] = useState(false);
+  const [time, setTime] = useState<TimeOfDay>('day');
+  // resolução adaptativa, como no globo: desce se o FPS cai, volta se sobra fôlego
+  const [dpr, setDpr] = useState(quality.dpr[1]);
   const home = stadium?.clubs[0];
+  const atm = ATMOSPHERE[time];
+  const night = atm.tone === 'dark';
 
   const spec: StadiumSpec | null = useMemo(
-    () =>
-      stadium
-        ? stadiumSpec(stadium.stadiumType, stadium.hasRoof, {
-            primary: home?.primaryColor ?? null,
-            secondary: home?.secondaryColor ?? null,
-          })
-        : null,
-    [stadium, home?.primaryColor, home?.secondaryColor],
+    () => (stadium ? specForStadium(stadium) : null),
+    [stadium],
   );
   const layout = useMemo(() => (spec ? stadiumLayout(spec) : null), [spec]);
+  // o rodapé só diz "Modelo do estádio" quando o .glb carregou de verdade; carregando
+  // ou com erro, o que aparece é o modelo ilustrativo, e o texto diz isso
+  const [modelShown, setModelShown] = useState<string | null>(null);
+  const onModelReady = useCallback(() => setModelShown(stadium?.modelUrl ?? null), [stadium]);
   const place = stadium ? placeLabel(stadium.cityName, stadium.regionName) : '';
   const capacity = formatCapacity(stadium?.capacity ?? null);
 
   return (
-    <div
-      className={`fixed inset-0 z-[110] animate-fade-in transition-colors duration-700 ${
-        night
-          ? 'bg-[linear-gradient(180deg,#0B1620_0%,#1C2F40_70%,#2A4053_100%)]'
-          : 'bg-[linear-gradient(180deg,#C9D9E3_0%,#E8EEF1_65%,#F3F6F7_100%)]'
-      }`}
-    >
+    <div className="fixed inset-0 z-[110] animate-fade-in" style={{ background: atm.css }}>
       {spec && layout && (
         <Canvas
           flat
           shadows={quality.shadows}
-          dpr={quality.dpr}
+          dpr={dpr}
           gl={{ antialias: quality.antialias, alpha: true }}
           camera={{
             // começa perto e se afasta até a visão geral: uma entrada curta
@@ -171,18 +148,30 @@ export function StadiumViewer({ stadium, onBack }: StadiumViewerProps) {
             ],
             fov: 42,
             near: 0.05,
-            far: 200,
+            far: 280,
           }}
           aria-hidden
         >
-          <Lights night={night} shadows={quality.shadows} layout={layout} />
-          <Suspense fallback={<GenericStadium spec={spec} detailed night={night} />}>
+          <PerformanceMonitor
+            bounds={() => [tier === 'low' ? 26 : 40, tier === 'low' ? 45 : 58]}
+            flipflops={3}
+            onDecline={() => setDpr((d) => Math.max(quality.dpr[0], +(d * 0.75).toFixed(2)))}
+            onIncline={() => setDpr((d) => Math.min(quality.dpr[1], +(d * 1.15).toFixed(2)))}
+          />
+          <StadiumSky
+            time={time}
+            shadows={quality.shadows}
+            span={Math.max(layout.outerW, layout.outerH) * 0.62}
+          />
+          <Suspense fallback={<GenericStadium spec={spec} detailed time={time} tier={tier} />}>
             {stadium?.modelUrl ? (
-              <ErrorBoundary fallback={<GenericStadium spec={spec} detailed night={night} />}>
-                <GltfStadium url={stadium.modelUrl} layout={layout} />
+              <ErrorBoundary
+                fallback={<GenericStadium spec={spec} detailed time={time} tier={tier} />}
+              >
+                <GltfStadium url={stadium.modelUrl} layout={layout} onReady={onModelReady} />
               </ErrorBoundary>
             ) : (
-              <GenericStadium spec={spec} detailed night={night} />
+              <GenericStadium spec={spec} detailed time={time} tier={tier} />
             )}
           </Suspense>
           <OrbitControls
@@ -242,12 +231,9 @@ export function StadiumViewer({ stadium, onBack }: StadiumViewerProps) {
           </div>
           <Segmented
             label="Iluminação"
-            options={[
-              { value: 'day', label: 'Dia' },
-              { value: 'night', label: 'Noite' },
-            ]}
-            value={night ? 'night' : 'day'}
-            onChange={(v) => setNight(v === 'night')}
+            options={TIMES.map((t) => ({ value: t, label: TIME_LABELS[t] }))}
+            value={time}
+            onChange={setTime}
             tone={night ? 'dark' : 'light'}
             className="pointer-events-auto"
           />
@@ -265,9 +251,11 @@ export function StadiumViewer({ stadium, onBack }: StadiumViewerProps) {
           <p
             className={`rounded-full px-3 py-1 text-center text-[12.5px] backdrop-blur ${night ? 'bg-[#223649]/70 text-white/70' : 'bg-card/75 text-muted'}`}
           >
-            {stadium?.modelUrl
-              ? 'Modelo do estádio'
-              : 'Modelo ilustrativo, gerado pelo tamanho e pelas cores do clube'}
+            {stadiumCaption({
+              modelShown: !!stadium?.modelUrl && modelShown === stadium.modelUrl,
+              preset: !!spec?.preset,
+              archetype: spec?.archetype ?? null,
+            })}
             <span className="hidden sm:inline">. Arraste para girar, role para aproximar.</span>
           </p>
         </footer>

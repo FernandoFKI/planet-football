@@ -7,7 +7,7 @@ import { MediaImage } from '../../components/MediaImage';
 import { Panel, SectionTitle } from '../../components/Panel';
 import { Empty, ErrorBox, Loading } from '../../components/States';
 import type { ApiState } from '../../hooks/useApi';
-import { textOn } from '../../utils/color';
+import { CLUB_FALLBACK, textOn } from '../../utils/color';
 
 export const POSITION_LABEL: Record<PlayerPosition, string> = {
   GK: 'Goleiro',
@@ -20,7 +20,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /** Camisa com o número, nas cores do clube atual. */
 function Shirt({ club, number }: { club: ClubSummaryDTO | undefined; number: number | null }) {
-  const bg = club?.primaryColor ?? '#5E89AC';
+  const bg = club?.primaryColor ?? CLUB_FALLBACK;
   const fg = club?.textColor ?? textOn(bg);
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden className="shrink-0">

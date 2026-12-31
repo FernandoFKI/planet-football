@@ -1,5 +1,5 @@
 import type { ClubSummaryDTO } from '@pf/shared';
-import { textOn } from '../utils/color';
+import { CLUB_FALLBACK, textOn } from '../utils/color';
 import { initials } from '../utils/format';
 import { MediaImage } from './MediaImage';
 
@@ -24,8 +24,13 @@ export function ClubCrest({
   );
 }
 
+/** Sigla nas cores do clube, sem imagem (minijogos: nenhum escudo protegido). */
+export function ClubBadge({ club, size = 28 }: { club: ClubSummaryDTO; size?: number }) {
+  return <CrestFallback club={club} size={size} />;
+}
+
 function CrestFallback({ club, size }: { club: ClubSummaryDTO; size: number }) {
-  const bg = club.primaryColor ?? '#5E89AC';
+  const bg = club.primaryColor ?? CLUB_FALLBACK;
   return (
     <span
       aria-hidden

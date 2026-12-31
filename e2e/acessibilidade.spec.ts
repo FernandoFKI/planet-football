@@ -20,6 +20,10 @@ const pages = [
   '/club/1',
   '/search?q=vasco',
   '/live',
+  '/minijogos',
+  '/minijogos/placar-exato',
+  '/minijogos/time-do-sorteio',
+  '/country/BR?lite=1',
 ];
 
 for (const path of pages) {

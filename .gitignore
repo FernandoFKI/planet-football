@@ -12,3 +12,15 @@ apps/api/.cache/
 # testes de ponta a ponta
 test-results/
 playwright-report/
+
+# ferramentas locais de design e navegador (não versionar)
+.taste-skill/
+.playwright-cli/
+
+# segredos: qualquer .env, menos os modelos
+.env.*
+!.env.example
+
+# arquivos locais do editor e de assistentes
+.claude/
+CLAUDE.md

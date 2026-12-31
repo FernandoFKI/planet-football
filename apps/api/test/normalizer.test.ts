@@ -85,6 +85,12 @@ describe('mapeamentos', () => {
     expect(mapStatus('XYZ')).toBeNull();
   });
 
+  it('W.O. e vitória decretada entram como encerradas (contam na tabela e no agregado)', () => {
+    expect(mapStatus('WO')).toEqual({ status: 'FINISHED', period: null });
+    expect(mapStatus('AWD')).toEqual({ status: 'FINISHED', period: null });
+    expect(mapStatus('CANC')?.status).toBe('CANCELLED');
+  });
+
   it('tipos de evento', () => {
     expect(mapEventType('Goal', 'Penalty')).toBe('PENALTY_GOAL');
     expect(mapEventType('Goal', 'Missed Penalty')).toBe('MISSED_PENALTY');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAppPath } from './routes';
+import { navSection, parseAppPath } from './routes';
 
 describe('parseAppPath', () => {
   it('reconhece os níveis do globo', () => {
@@ -34,5 +34,26 @@ describe('parseAppPath', () => {
     expect(parseAppPath('/country/brasil').page).toBe('unknown');
     expect(parseAppPath('/region/SP').page).toBe('unknown');
     expect(parseAppPath('/match/abc').page).toBe('unknown');
+  });
+});
+
+describe('navSection (item aceso no menu)', () => {
+  it('cada área acende o seu item', () => {
+    expect(navSection('/')).toBe('inicio');
+    expect(navSection('/agenda')).toBe('jogos');
+    expect(navSection('/live/')).toBe('jogos');
+    expect(navSection('/match/12')).toBe('jogos');
+    expect(navSection('/competitions')).toBe('tabelas');
+    expect(navSection('/competition/1')).toBe('tabelas');
+    expect(navSection('/country/BR')).toBe('explorar');
+    expect(navSection('/region/BR-RJ')).toBe('explorar');
+    expect(navSection('/stadium/1/3d')).toBe('explorar');
+    expect(navSection('/minijogos')).toBe('minijogos');
+  });
+
+  it('busca, clube e jogador não acendem nada', () => {
+    expect(navSection('/search')).toBeNull();
+    expect(navSection('/club/1')).toBeNull();
+    expect(navSection('/player/9')).toBeNull();
   });
 });

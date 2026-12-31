@@ -39,6 +39,37 @@ export function formatKickoff(isoUtc: string, timeZone?: string) {
   return { date, time };
 }
 
+/**
+ * Horário do jogo no fuso do estádio, só quando difere do de quem vê:
+ * "16:00 em Londres" (com o dia da semana se cair em outro dia). Null no mesmo horário.
+ */
+export function localKickoff(
+  isoUtc: string,
+  timeZone: string | null | undefined,
+  place: string | null | undefined,
+  viewerZone?: string,
+) {
+  if (!timeZone || !place) return null;
+  const d = new Date(isoUtc);
+  const fmt = (zone: string | undefined, withDay: boolean) =>
+    new Intl.DateTimeFormat('pt-BR', {
+      ...(withDay ? { weekday: 'short' as const } : {}),
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: zone,
+    }).format(d);
+  try {
+    if (fmt(timeZone, true) === fmt(viewerZone, true)) return null;
+    const sameDay =
+      d.toLocaleDateString('en-CA', { timeZone }) ===
+      d.toLocaleDateString('en-CA', { timeZone: viewerZone });
+    // "sáb., 16:00" → "sáb., 16:00"; no mesmo dia, só a hora
+    return `${fmt(timeZone, !sameDay)} em ${place}`;
+  } catch {
+    return null; // fuso desconhecido para o navegador
+  }
+}
+
 export const formatCapacity = (n: number | null) =>
   n === null ? null : `${new Intl.NumberFormat('pt-BR').format(n)} lugares`;
 
@@ -136,4 +167,28 @@ export function monthGrid(date: string): (string | null)[][] {
   const weeks: (string | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   return weeks;
+}
+
+let regionNames: Intl.DisplayNames | null | undefined;
+
+/**
+ * Nome do país em português pelo código ISO ("GB" → "Reino Unido"), sem baixar
+ * o mapa: o modo leve usa isto no lugar do topojson. Código desconhecido = null.
+ */
+export function countryName(iso2: string): string | null {
+  if (regionNames === undefined) {
+    try {
+      regionNames = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
+    } catch {
+      regionNames = null;
+    }
+  }
+  const code = iso2.toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return null;
+  try {
+    const name = regionNames?.of(code);
+    return name && name !== code ? name : null;
+  } catch {
+    return null;
+  }
 }

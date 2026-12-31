@@ -8,6 +8,10 @@ import type {
   MatchDayDTO,
   CompetitionDTO,
   CompetitionSummaryDTO,
+  CountryWithStadiumsDTO,
+  DraftDTO,
+  StadiumQuizItemDTO,
+  CupStagesDTO,
   RoundsDTO,
   StandingsDTO,
   MatchDTO,
@@ -31,6 +35,9 @@ export class ApiRequestError extends Error {
     super(message);
   }
 }
+
+/** Filtro de competição da agenda (vazio = todas). */
+const comp = (id?: number | null) => (id ? `&competition=${id}` : '');
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   let res: Response;
@@ -74,14 +81,35 @@ export const api = {
   matchLineups: (id: number, s?: AbortSignal) => get<MatchLineupsDTO>(`/matches/${id}/lineups`, s),
   headToHead: (id: number, s?: AbortSignal) => get<HeadToHeadDTO>(`/matches/${id}/head-to-head`, s),
   live: (s?: AbortSignal) => get<MatchSummaryDTO[]>('/matches/live', s),
-  matchesOnDate: (date: string, offset: number, s?: AbortSignal) =>
-    get<MatchSummaryDTO[]>(`/matches?date=${date}&offset=${offset}`, s),
-  matchDays: (from: string, to: string, offset: number, s?: AbortSignal) =>
-    get<MatchDayDTO[]>(`/matches/days?from=${from}&to=${to}&offset=${offset}`, s),
-  nearestMatchDay: (date: string, offset: number, s?: AbortSignal) =>
-    get<{ date: string | null }>(`/matches/nearest-day?date=${date}&offset=${offset}`, s),
+  matchesOnDate: (date: string, offset: number, s?: AbortSignal, competition?: number | null) =>
+    get<MatchSummaryDTO[]>(`/matches?date=${date}&offset=${offset}${comp(competition)}`, s),
+  matchDays: (
+    from: string,
+    to: string,
+    offset: number,
+    s?: AbortSignal,
+    competition?: number | null,
+  ) =>
+    get<MatchDayDTO[]>(
+      `/matches/days?from=${from}&to=${to}&offset=${offset}${comp(competition)}`,
+      s,
+    ),
+  nearestMatchDay: (date: string, offset: number, s?: AbortSignal, competition?: number | null) =>
+    get<{ date: string | null }>(
+      `/matches/nearest-day?date=${date}&offset=${offset}${comp(competition)}`,
+      s,
+    ),
+  minigameMatches: (n: number, s?: AbortSignal) =>
+    get<MatchSummaryDTO[]>(`/minigames/matches?n=${n}`, s),
+  minigameStadiums: (n: number, s?: AbortSignal) =>
+    get<StadiumQuizItemDTO[]>(`/minigames/stadiums?n=${n}`, s),
+  minigameDraft: (s?: AbortSignal) => get<DraftDTO>('/minigames/draft', s),
+  countriesWithStadiums: (s?: AbortSignal) =>
+    get<CountryWithStadiumsDTO[]>('/countries/with-stadiums', s),
   competitions: (s?: AbortSignal) => get<CompetitionSummaryDTO[]>('/competitions', s),
   competition: (id: number, s?: AbortSignal) => get<CompetitionDTO>(`/competitions/${id}`, s),
+  stages: (id: number, season: string, s?: AbortSignal) =>
+    get<CupStagesDTO>(`/competitions/${id}/stages?season=${encodeURIComponent(season)}`, s),
   standings: (id: number, season: string, s?: AbortSignal) =>
     get<StandingsDTO>(`/competitions/${id}/standings?season=${encodeURIComponent(season)}`, s),
   rounds: (id: number, season: string, s?: AbortSignal) =>

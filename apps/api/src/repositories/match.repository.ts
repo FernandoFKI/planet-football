@@ -2,7 +2,16 @@ import { and, asc, desc, eq, gte, inArray, lt, or, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core';
 import type { MatchDTO, MatchSummaryDTO } from '@pf/shared';
 import type { Db } from '../db/client';
-import { cities, clubs, competitions, matches, regions, seasons, stadiums } from '../db/schema';
+import {
+  cities,
+  clubs,
+  competitions,
+  countries,
+  matches,
+  regions,
+  seasons,
+  stadiums,
+} from '../db/schema';
 import { club, clubColumns, located } from './mappers';
 import { localMediaUrl } from '../services/media.service';
 
@@ -25,7 +34,9 @@ function baseQuery(db: Db) {
       stadiumId: stadiums.id,
       stadiumName: stadiums.name,
       cityName: cities.name,
+      timeZone: cities.timezone,
       regionId: regions.geoKey,
+      countryCode: countries.code,
     })
     .from(matches)
     .innerJoin(home, eq(home.id, matches.homeTeamId))
@@ -34,7 +45,8 @@ function baseQuery(db: Db) {
     .innerJoin(seasons, eq(seasons.id, matches.seasonId))
     .leftJoin(stadiums, eq(stadiums.id, matches.stadiumId))
     .leftJoin(cities, eq(cities.id, stadiums.cityId))
-    .leftJoin(regions, eq(regions.id, cities.regionId));
+    .leftJoin(regions, eq(regions.id, cities.regionId))
+    .leftJoin(countries, eq(countries.id, cities.countryId));
 }
 
 type Row = Awaited<ReturnType<ReturnType<typeof baseQuery>['execute']>>[number];
@@ -80,7 +92,13 @@ export async function findMatch(db: Db, id: number): Promise<MatchDTO | null> {
   return {
     ...summary,
     stadium: summary.stadium
-      ? { ...summary.stadium, cityName: row.cityName, regionId: row.regionId }
+      ? {
+          ...summary.stadium,
+          cityName: row.cityName,
+          regionId: row.regionId,
+          countryCode: row.countryCode,
+          timeZone: row.timeZone,
+        }
       : null,
     homePenalties: m.homePenalties,
     awayPenalties: m.awayPenalties,
@@ -91,16 +109,35 @@ export async function findMatch(db: Db, id: number): Promise<MatchDTO | null> {
 
 export const listLiveMatches = (db: Db) => list(db, inArray(matches.status, [...LIVE_STATUSES]));
 
+/** Filtro opcional por competição (agenda). */
+const ofCompetition = (competitionId?: number) =>
+  competitionId ? eq(matches.competitionId, competitionId) : undefined;
+
 /** Partidas entre [from, to) em UTC. */
-export const listMatchesBetween = (db: Db, from: Date, to: Date) =>
-  list(db, and(gte(matches.scheduledAtUtc, from), lt(matches.scheduledAtUtc, to)));
+export const listMatchesBetween = (db: Db, from: Date, to: Date, competitionId?: number) =>
+  list(
+    db,
+    and(
+      gte(matches.scheduledAtUtc, from),
+      lt(matches.scheduledAtUtc, to),
+      ofCompetition(competitionId),
+    ),
+    'asc',
+    200,
+  );
 
 /** Só horário e status: para contar partidas por dia sem montar o resumo inteiro. */
-export async function listKickoffsBetween(db: Db, from: Date, to: Date) {
+export async function listKickoffsBetween(db: Db, from: Date, to: Date, competitionId?: number) {
   const rows = await db
     .select({ scheduledAtUtc: matches.scheduledAtUtc, status: matches.status })
     .from(matches)
-    .where(and(gte(matches.scheduledAtUtc, from), lt(matches.scheduledAtUtc, to)));
+    .where(
+      and(
+        gte(matches.scheduledAtUtc, from),
+        lt(matches.scheduledAtUtc, to),
+        ofCompetition(competitionId),
+      ),
+    );
   return rows.map((r) => ({
     scheduledAtUtc: r.scheduledAtUtc,
     live: (LIVE_STATUSES as readonly string[]).includes(r.status),
@@ -108,17 +145,17 @@ export async function listKickoffsBetween(db: Db, from: Date, to: Date) {
 }
 
 /** Horário da partida mais próxima antes de `at` e da mais próxima a partir de `at`. */
-export async function nearestKickoffs(db: Db, at: Date) {
+export async function nearestKickoffs(db: Db, at: Date, competitionId?: number) {
   const [before] = await db
     .select({ t: matches.scheduledAtUtc })
     .from(matches)
-    .where(lt(matches.scheduledAtUtc, at))
+    .where(and(lt(matches.scheduledAtUtc, at), ofCompetition(competitionId)))
     .orderBy(desc(matches.scheduledAtUtc))
     .limit(1);
   const [after] = await db
     .select({ t: matches.scheduledAtUtc })
     .from(matches)
-    .where(gte(matches.scheduledAtUtc, at))
+    .where(and(gte(matches.scheduledAtUtc, at), ofCompetition(competitionId)))
     .orderBy(asc(matches.scheduledAtUtc))
     .limit(1);
   return { before: before?.t ?? null, after: after?.t ?? null };

@@ -1,7 +1,9 @@
 import type { MatchSnapshot, PlanetMatch, PlanetTeam } from '../../domain/models';
 
 export type SnapshotResult =
-  { ok: true; snapshot: MatchSnapshot } | { ok: false; externalId: string; reason: string };
+  | { ok: true; snapshot: MatchSnapshot }
+  /** `budget`: parou por falta de cota (o resto da lista nem foi pedido). */
+  | { ok: false; externalId: string; reason: string; budget?: boolean };
 
 /**
  * Contrato de qualquer fonte de dados de futebol (ARCHITECTURE.md §6).

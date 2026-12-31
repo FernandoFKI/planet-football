@@ -21,6 +21,10 @@ services:
         value: 'true'
       - key: REPLAY_CONTROLS
         value: 'false'
+      # O Render acrescenta ao X-Forwarded-For o IP do visitante e mais um endereço
+      # dele: 2 proxies. Confira no log: "[rede] pedido com N endereço(s)..."
+      - key: TRUST_PROXY
+        value: '2'
       - key: REPLAY_SPEED
         value: '10'
       - key: LIVE_PROVIDER

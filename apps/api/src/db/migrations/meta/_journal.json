@@ -15,6 +15,20 @@
       "when": 1793504154382,
       "tag": "0001_season_leaders",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1794952412056,
+      "tag": "0002_season_leaders_partial",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1798326777177,
+      "tag": "0003_season_groups",
+      "breakpoints": true
     }
   ]
 }

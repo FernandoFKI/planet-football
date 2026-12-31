@@ -124,7 +124,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
         </Group>
       )}
       {r && r.regions.length > 0 && (
-        <Group title="Estados">
+        <Group title="Estados e regiões">
           {r.regions.map((g) => (
             <li key={g.id}>
               <Link to={regionPath(g.id)} className={itemClass}>

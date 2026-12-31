@@ -3,14 +3,16 @@
  * Precisam de DATABASE_URL no .env e de `npm run db:reset` antes.
  * Sem banco configurado, são ignorados (os testes de unidade continuam rodando).
  */
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { MatchDTO, RegionDTO, StadiumDTO } from '@pf/shared';
 import { createApp } from '../src/app';
-import { closeDb } from '../src/db/client';
+import { closeDb, getDb } from '../src/db/client';
+import { isKnownMedia } from '../src/repositories/media.repository';
 import { dbTestsEnabled } from './dbGate';
 
-const app = createApp();
+// sem limite de pedidos: a suíte faz muitos seguidos do mesmo IP (o limite tem teste próprio)
+const app = createApp({ rateLimits: null });
 
 describe.skipIf(!dbTestsEnabled)('API REST (banco de seed)', () => {
   afterAll(closeDb);
@@ -151,5 +153,67 @@ describe.skipIf(!dbTestsEnabled)('API REST (banco de seed)', () => {
 
     const short = await request(app).get('/api/search?q=a');
     expect(short.status).toBe(400);
+  });
+
+  // regressão: no MySQL 8 e no TiDB (ONLY_FULL_GROUP_BY) o quiz de estádio dava 500
+  it('minijogos respondem com o seed', async () => {
+    const quiz = await request(app).get('/api/minigames/stadiums?n=3');
+    expect(quiz.status).toBe(200);
+    expect(quiz.body[0].stadium.name).toBe('São Januário');
+    expect(quiz.body[0].options.map((c: { id: number }) => c.id)).toContain(quiz.body[0].answerId);
+    for (const path of ['/api/minigames/matches?n=2', '/api/minigames/draft'])
+      expect((await request(app).get(path)).status).toBe(200);
+  });
+
+  it('busca: % e _ são letras comuns, não curingas', async () => {
+    for (const q of ['%%', '__', '\\\\']) {
+      const res = await request(app).get('/api/search').query({ q });
+      expect(res.status, q).toBe(200);
+      // a resposta devolve o texto buscado, sem o escape interno do LIKE
+      expect(res.body.query, q).toBe(q);
+      expect(res.body.clubs, q).toEqual([]);
+      expect(res.body.countries, q).toEqual([]);
+      expect(res.body.stadiums, q).toEqual([]);
+    }
+  });
+
+  it('mídia: só ids que o banco conhece vão à CDN', async () => {
+    const db = getDb();
+    expect(await isKnownMedia(db, 'teams', '133')).toBe(true); // Vasco do seed
+    expect(await isKnownMedia(db, 'teams', '987654321')).toBe(false);
+    expect(await isKnownMedia(db, 'players', '987654321')).toBe(false);
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    try {
+      for (const kind of ['teams', 'leagues', 'players']) {
+        const res = await request(app).get(`/api/media/${kind}/987654321.png?s=64`);
+        expect(res.status).toBe(404);
+        expect(res.headers['cache-control']).toBe('no-store');
+      }
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('minijogos: o sorteio sai das listas guardadas e continua válido', async () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      const quiz = await request(app).get('/api/minigames/stadiums?n=2');
+      expect(quiz.status).toBe(200);
+      for (const q of quiz.body) {
+        const ids = q.options.map((c: { id: number }) => c.id);
+        expect(ids).toContain(q.answerId);
+        expect(new Set(ids).size).toBe(ids.length);
+      }
+      const matches = await request(app).get('/api/minigames/matches?n=3');
+      expect(matches.status).toBe(200);
+      for (const m of matches.body) expect(m.status).toBe('FINISHED');
+      seen.add(matches.body.map((m: { id: number }) => m.id).join(','));
+      const draft = await request(app).get('/api/minigames/draft');
+      expect(draft.status).toBe(200);
+      expect(draft.body.rounds.length).toBeGreaterThan(0);
+      expect(draft.body.rounds[0].players.length).toBeGreaterThan(0);
+    }
   });
 });

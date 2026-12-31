@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useDisplayIfAny } from '../app/display';
 import { CloseIcon } from './icons';
 
 interface PanelProps {
@@ -8,12 +9,15 @@ interface PanelProps {
   closeLabel?: string;
   /** Nome do painel para leitores de tela, quando o título não é texto. */
   label?: string;
+  /** Botões extras no cabeçalho, antes do fechar (ex.: compartilhar no celular). */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
 /**
  * Cartão lateral sobre o globo. No celular vira uma folha que sobe de baixo,
- * com a alça indicando que ela rola.
+ * com a alça indicando que ela rola, acima da barra de seções. Sem o globo
+ * (modo leve), a folha ocupa a tela toda entre a barra do topo e a de baixo.
  */
 export function Panel({
   kicker,
@@ -21,11 +25,15 @@ export function Panel({
   onClose,
   closeLabel = 'Fechar',
   label,
+  actions,
   children,
 }: PanelProps) {
+  const lite = useDisplayIfAny()?.lite ?? false;
   return (
     <aside
-      className="pointer-events-auto absolute inset-x-2 focus:outline-none bottom-2 max-h-[64vh] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-card shadow-panel sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-[5.5rem] sm:max-h-none sm:w-[25.5rem]"
+      className={`pointer-events-auto absolute inset-x-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-card shadow-panel focus:outline-none sm:inset-x-auto sm:bottom-5 sm:right-5 sm:top-[5.5rem] sm:max-h-none sm:w-[25.5rem] ${
+        lite ? 'top-[4.5rem]' : 'max-h-[60vh]'
+      }`}
       id="conteudo"
       tabIndex={-1}
       aria-label={label ?? (typeof title === 'string' ? title : undefined)}
@@ -33,20 +41,25 @@ export function Panel({
       style={{ scrollPaddingTop: '7.5rem' }}
     >
       <div className="sticky top-0 z-10 bg-card/95 px-5 pb-3 pt-3 backdrop-blur-sm sm:px-6 sm:pt-5">
-        <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-line sm:hidden" aria-hidden />
+        {!lite && (
+          <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-line sm:hidden" aria-hidden />
+        )}
         {(kicker || onClose) && (
           <div className="flex min-h-8 items-center justify-between gap-4">
             <div className="min-w-0 truncate text-[13px] text-muted">{kicker}</div>
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-wash hover:text-ink"
-                aria-label={closeLabel}
-              >
-                <CloseIcon />
-              </button>
-            )}
+            <div className="-mr-2 flex shrink-0 items-center">
+              {actions}
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-wash hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin sm:h-8 sm:w-8"
+                  aria-label={closeLabel}
+                >
+                  <CloseIcon />
+                </button>
+              )}
+            </div>
           </div>
         )}
         {title && (

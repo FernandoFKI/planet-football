@@ -97,9 +97,13 @@ export interface ScreenPin {
 }
 
 /**
- * Alfinetes perto demais na tela (áreas de clique se sobrepondo) são afastados
- * na horizontal, lado a lado, para os dois continuarem clicáveis. Vale em
- * qualquer zoom; devolve o deslocamento em px de cada alfinete que mexeu.
+ * Alfinetes perto demais na tela (áreas de clique se sobrepondo) são arrumados
+ * num bloco compacto, em linhas e colunas, centrado onde eles estavam: dois
+ * ficam lado a lado; seis no mesmo ponto (os estádios de Londres no centro da
+ * cidade) viram 3 x 2, sem uma fila comprida que sairia do país. Dentro do bloco,
+ * quem estava mais acima fica na linha de cima e quem estava à esquerda, à
+ * esquerda. Blocos que encostam em vizinhos se afastam o mínimo. Vale em
+ * qualquer zoom; devolve o deslocamento em px de quem mexeu.
  */
 export function separatePins(
   pins: ScreenPin[],
@@ -116,20 +120,66 @@ export function separatePins(
       )
         parent[root(j)] = root(i);
 
-  const groups = new Map<number, ScreenPin[]>();
-  pins.forEach((p, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), p]));
-  const out = new Map<number, number>();
+  // Cada grupo vira um bloco em volta de onde estava.
+  const groups = new Map<number, number[]>();
+  pins.forEach((_, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), i]));
+  const placed = pins.map((p) => ({ x: p.x, y: p.y }));
   for (const group of groups.values()) {
     if (group.length < 2) continue;
-    group.sort((a, b) => a.x - b.x || a.id - b.id);
-    // um ao lado do outro, sem apertar os que já estavam afastados; depois centraliza
-    const xs: number[] = [];
-    group.forEach((p, i) => xs.push(i ? Math.max(p.x, xs[i - 1] + gap.width) : p.x));
-    const shift =
-      group.reduce((sum, p) => sum + p.x, 0) / group.length -
-      xs.reduce((sum, x) => sum + x, 0) / group.length;
-    group.forEach((p, i) => out.set(p.id, xs[i] + shift - p.x));
+    const cols = Math.ceil(Math.sqrt(group.length));
+    const rows = Math.ceil(group.length / cols);
+    const cx = group.reduce((sum, i) => sum + pins[i].x, 0) / group.length;
+    const cy = group.reduce((sum, i) => sum + pins[i].y, 0) / group.length;
+    const by = (a: number, b: number) => pins[a].id - pins[b].id;
+    const byY = [...group].sort(
+      (a, b) => pins[a].y - pins[b].y || pins[a].x - pins[b].x || by(a, b),
+    );
+    for (let r = 0; r < rows; r++) {
+      const row = byY
+        .slice(r * cols, r * cols + cols)
+        .sort((a, b) => pins[a].x - pins[b].x || by(a, b));
+      row.forEach((i, c) => {
+        placed[i] = {
+          x: cx + (c - (row.length - 1) / 2) * gap.width,
+          y: cy + (r - (rows - 1) / 2) * gap.height,
+        };
+      });
+    }
   }
+
+  // Bloco que encostou num vizinho: os dois se afastam o mínimo, pelo eixo mais
+  // curto, metade para cada lado. Poucas voltas bastam e ninguém sai de perto da
+  // sua cidade (juntar tudo num bloco só apagaria a geografia).
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (let i = 0; i < pins.length; i++)
+      for (let j = i + 1; j < pins.length; j++) {
+        const a = placed[i];
+        const b = placed[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const px = gap.width - Math.abs(dx);
+        const py = gap.height - Math.abs(dy);
+        if (px <= 0.01 || py <= 0.01) continue;
+        moved = true;
+        const sign = (d: number) => (d > 0 || (d === 0 && pins[j].id > pins[i].id) ? 1 : -1);
+        if (px / gap.width <= py / gap.height) {
+          a.x -= (sign(dx) * px) / 2;
+          b.x += (sign(dx) * px) / 2;
+        } else {
+          a.y -= (sign(dy) * py) / 2;
+          b.y += (sign(dy) * py) / 2;
+        }
+      }
+    if (!moved) break;
+  }
+
+  const out = new Map<number, { dx: number; dy: number }>();
+  pins.forEach((p, i) => {
+    const dx = placed[i].x - p.x;
+    const dy = placed[i].y - p.y;
+    if (dx || dy) out.set(p.id, { dx, dy });
+  });
   return out;
 }
 
@@ -189,8 +239,8 @@ export function StadiumPins({
     }
     const offsets = separatePins(screen);
     for (const [id, node] of nodes.current) {
-      const dx = offsets.get(id) ?? 0;
-      const next = dx ? `translateX(${dx.toFixed(1)}px)` : '';
+      const o = offsets.get(id);
+      const next = o ? `translate(${o.dx.toFixed(1)}px, ${o.dy.toFixed(1)}px)` : '';
       if (node.style.transform !== next) node.style.transform = next;
     }
   });

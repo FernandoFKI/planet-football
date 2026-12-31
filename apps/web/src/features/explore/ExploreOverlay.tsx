@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { BackIcon, Mark } from '../../components/icons';
+import { BackIcon, Mark, OptionsIcon } from '../../components/icons';
 import { ThemePicker } from '../../components/ThemePicker';
 import { TopNav } from '../../components/TopNav';
 import { formatCoords } from '../../utils/format';
@@ -48,12 +48,17 @@ export function ExploreOverlay({
 }: ExploreOverlayProps) {
   return (
     <div className="pointer-events-none absolute inset-0 z-[100]">
-      <div className="flex h-full flex-col justify-between p-3 sm:p-6">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-1.5 pl-1 pt-1">
-            <Link to="/" className="pointer-events-auto flex items-center gap-2 self-start">
+      {/* no celular, o rodapé fica acima da barra de seções (BottomNav) */}
+      <div className="flex h-full flex-col justify-between p-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:p-6">
+        {/* celular: uma linha só (marca, navegação, opções); computador: marca e trilha à esquerda */}
+        <header className="relative flex items-center gap-2 sm:items-start sm:justify-between sm:gap-3">
+          <div className="flex shrink-0 flex-col gap-1.5 sm:pl-1 sm:pt-1">
+            <Link
+              to="/"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center gap-2 self-start rounded-xl max-[359px]:sr-only border border-line bg-card/90 shadow-lift backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin sm:h-auto sm:w-auto sm:border-0 sm:bg-transparent sm:shadow-none sm:backdrop-blur-none"
+            >
               <Mark />
-              <h1 className="text-[17px] font-bold tracking-[-0.01em] text-ink wdth-semi">
+              <h1 className="sr-only text-[17px] font-bold tracking-[-0.01em] text-ink wdth-semi sm:not-sr-only">
                 Planet Football
               </h1>
             </Link>
@@ -86,6 +91,13 @@ export function ExploreOverlay({
             )}
           </div>
           <TopNav />
+          {showHelp && (
+            <MobileOptions
+              hint="Arraste para girar e toque num país."
+              onLite={onLite}
+              spin={spin}
+            />
+          )}
         </header>
 
         <footer
@@ -125,12 +137,13 @@ export function ExploreOverlay({
           </div>
 
           {showHelp && (
-            <div className="max-w-[17rem] self-start rounded-xl bg-card/85 px-3 py-2 text-[13.5px] leading-relaxed text-muted shadow-lift backdrop-blur sm:self-auto sm:bg-transparent sm:p-0 sm:text-right sm:shadow-none sm:backdrop-blur-none">
-              <p className="hidden sm:block">
+            // no celular, tudo isto fica no menu de opções da barra (nada por cima do globo)
+            // fundo translúcido: o texto fica legível mesmo sobre o globo (tablet)
+            <div className="hidden max-w-[17rem] rounded-lg bg-card/75 px-2.5 py-1.5 text-right text-[13.5px] leading-relaxed text-muted backdrop-blur-sm sm:block">
+              <p>
                 Arraste para girar, role para aproximar e clique num país. Pelo teclado, use a
                 busca.
               </p>
-              <p className="sm:hidden">Arraste para girar e toque num país.</p>
               {spin && (
                 <button
                   type="button"
@@ -150,15 +163,96 @@ export function ExploreOverlay({
                   Ver sem o 3D
                 </button>
               )}
-              <ThemePicker
-                tone="light"
-                className="pointer-events-auto mt-2.5 inline-flex sm:ml-auto sm:flex sm:w-fit"
-              />
+              <ThemePicker tone="light" className="pointer-events-auto ml-auto mt-2.5 flex w-fit" />
             </div>
           )}
         </footer>
       </div>
       {children}
+    </div>
+  );
+}
+
+/**
+ * Celular: dica, giro, versão sem 3D e tema num menu da barra, em vez de um
+ * bloco por cima do globo. Fecha com Esc, com toque fora ou escolhendo uma ação.
+ */
+function MobileOptions({
+  hint,
+  onLite,
+  spin,
+}: {
+  hint: string;
+  onLite?: (() => void) | null;
+  spin?: { on: boolean; toggle: () => void } | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+
+  const action =
+    'flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[15px] text-ink hover:bg-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin';
+  return (
+    <div ref={box} className="shrink-0 sm:hidden">
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="opcoes-globo"
+        aria-label="Opções do globo"
+        className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-card/90 text-ink shadow-lift backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pin"
+      >
+        <OptionsIcon />
+      </button>
+      {open && (
+        <div
+          id="opcoes-globo"
+          className="pointer-events-auto absolute inset-x-0 top-full z-10 mt-2 rounded-xl border border-line bg-card p-2 shadow-panel"
+        >
+          <p className="px-3 pb-2 pt-1 text-[14px] leading-relaxed text-muted">{hint}</p>
+          {spin && (
+            <button
+              type="button"
+              aria-pressed={!spin.on}
+              onClick={() => {
+                spin.toggle();
+                setOpen(false);
+              }}
+              className={action}
+            >
+              {spin.on ? 'Pausar o giro' : 'Girar o planeta'}
+            </button>
+          )}
+          {onLite && (
+            <button type="button" onClick={onLite} className={action}>
+              Ver sem o 3D
+            </button>
+          )}
+          <div className="mt-1 flex items-center justify-between gap-3 border-t border-line px-3 pb-1 pt-3">
+            <span className="text-[14px] text-muted">Tema</span>
+            <ThemePicker />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -7,6 +7,8 @@
  * - se o DNS da rede bloquear a CDN, resolve o nome por DNS públicos;
  * - aceita a imagem pelo conteúdo (alguns hosts mandam content-type genérico);
  * - lembra das falhas por alguns minutos (não martela a CDN a cada visita);
+ * - só baixa imagens raster (PNG, JPEG, GIF, WebP) de até 2 MB, poucas por vez;
+ * - a rota só pede ids que existem no banco (repositories/media.repository.ts);
  * - `npm run media:prefetch` baixa tudo de uma vez (a importação já faz isso no fim).
  */
 import { Resolver } from 'node:dns/promises';
@@ -16,6 +18,7 @@ import { request } from 'node:https';
 import type { LookupFunction } from 'node:net';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { LruTtl } from './ttlCache';
 
 const CACHE_DIR = join(process.cwd(), '.cache', 'media');
 // Aceita os antigos media-1..3 só para reconhecer URLs já gravadas no banco.
@@ -133,7 +136,16 @@ function getViaPublicDns(url: string, servers: string[], timeoutMs: number) {
         { headers: HEADERS, lookup: publicLookup(servers), timeout: timeoutMs },
         (res) => {
           const chunks: Buffer[] = [];
-          res.on('data', (c: Buffer) => chunks.push(c));
+          let total = 0;
+          if (Number(res.headers['content-length'] ?? 0) > MAX_MEDIA_BYTES) {
+            req.destroy(new TooLarge());
+            return;
+          }
+          res.on('data', (c: Buffer) => {
+            total += c.length;
+            if (total > MAX_MEDIA_BYTES) req.destroy(new TooLarge());
+            else chunks.push(c);
+          });
           res.on('end', () =>
             resolve({
               status: res.statusCode ?? 0,
@@ -152,6 +164,57 @@ function getViaPublicDns(url: string, servers: string[], timeoutMs: number) {
 }
 
 const DNS_FAILURE = /ENOTFOUND|EAI_AGAIN/;
+
+/** Maior imagem aceita da CDN (escudos e fotos têm de 5 a 100 KB). */
+export const MAX_MEDIA_BYTES = 2 * 1024 * 1024;
+
+/** Formatos aceitos do provedor: SVG fica de fora (pode levar script e vem do nosso endereço). */
+const RASTER: ReadonlySet<ImageType> = new Set(['png', 'jpeg', 'gif', 'webp']);
+
+/**
+ * O content-type anunciado pode ser de imagem? Aceita image/* (menos SVG) e os
+ * genéricos que alguns hosts mandam; o conteúdo ainda é conferido pelos bytes.
+ */
+export function acceptableContentType(contentType: string | null): boolean {
+  if (!contentType) return true;
+  const type = contentType.split(';')[0].trim().toLowerCase();
+  if (type === 'image/svg+xml') return false;
+  return (
+    type.startsWith('image/') ||
+    type === 'application/octet-stream' ||
+    type === 'binary/octet-stream'
+  );
+}
+
+class TooLarge extends Error {
+  constructor() {
+    super(`maior que ${MAX_MEDIA_BYTES} bytes`);
+  }
+}
+
+/** Lê o corpo da resposta, parando assim que passar do limite. */
+async function readCapped(res: globalThis.Response, max = MAX_MEDIA_BYTES): Promise<Buffer> {
+  const declared = Number(res.headers.get('content-length') ?? 0);
+  if (declared > max) {
+    await res.body?.cancel().catch(() => {});
+    throw new TooLarge();
+  }
+  if (!res.body) return Buffer.alloc(0);
+  const chunks: Buffer[] = [];
+  let total = 0;
+  const reader = res.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      throw new TooLarge();
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
+}
 
 /** Baixa de um host; devolve a imagem ou o motivo da falha. */
 export async function fetchFromHost(
@@ -178,18 +241,30 @@ export async function fetchFromHost(
       ms: Date.now() - started,
     };
     if (status < 200 || status >= 300) return { image: null, attempt };
-    if (!sniffImage(buf)) return { image: null, attempt: { ...attempt, error: 'não é imagem' } };
+    if (!acceptableContentType(contentType))
+      return { image: null, attempt: { ...attempt, error: `tipo ${contentType} recusado` } };
+    const type = sniffImage(buf);
+    if (!type || !RASTER.has(type))
+      return {
+        image: null,
+        attempt: { ...attempt, error: type ? `${type} recusado` : 'não é imagem' },
+      };
     return { image: buf, attempt: { ...attempt, ok: true } };
   };
 
   try {
     const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(timeoutMs) });
-    return done(res.status, res.headers.get('content-type'), Buffer.from(await res.arrayBuffer()));
+    const contentType = res.headers.get('content-type');
+    if (res.status < 200 || res.status >= 300 || !acceptableContentType(contentType)) {
+      await res.body?.cancel().catch(() => {});
+      return done(res.status, contentType, Buffer.alloc(0));
+    }
+    return done(res.status, contentType, await readCapped(res));
   } catch (e) {
     const error = describeError(e);
     const servers = publicDnsServers();
     // O DNS do sistema não achou o host: tenta perguntando a um DNS público.
-    if (DNS_FAILURE.test(error) && servers.length) {
+    if (!(e instanceof TooLarge) && DNS_FAILURE.test(error) && servers.length) {
       try {
         const r = await getViaPublicDns(url, servers, timeoutMs);
         return done(r.status, r.contentType, r.body, servers[0]);
@@ -228,9 +303,36 @@ async function readCached(file: string): Promise<Buffer | null> {
 }
 
 const FAILURE_TTL_MS = 10 * 60 * 1000;
-const failures = new Map<string, number>();
+/** Ids que falharam há pouco: no máximo 5 mil, cada um esquecido em 10 min. */
+const failures = new LruTtl<string, true>(5000, FAILURE_TTL_MS);
 const inFlight = new Map<string, Promise<Buffer | null>>();
 let loggedFailures = 0;
+
+/** Downloads da CDN ao mesmo tempo, e quantos podem esperar a vez. */
+export const MAX_DOWNLOADS = 4;
+const MAX_WAITING = 64;
+let active = 0;
+const waiting: (() => void)[] = [];
+
+/** Vaga para baixar; `false` se a fila já está cheia (a rota responde 404 sem cache). */
+async function acquireDownload(): Promise<boolean> {
+  if (active < MAX_DOWNLOADS) {
+    active++;
+    return true;
+  }
+  if (waiting.length >= MAX_WAITING) return false;
+  await new Promise<void>((resolve) => waiting.push(resolve));
+  return true;
+}
+
+function releaseDownload() {
+  const next = waiting.shift();
+  if (next) next();
+  else active--;
+}
+
+/** Só para testes: quantos downloads estão em curso e na fila. */
+export const downloadSlots = () => ({ active, waiting: waiting.length });
 
 /** Imagem do cache ou baixada agora; `null` se nenhum host entregou. */
 export async function getMedia(kind: MediaKind, id: string): Promise<Buffer | null> {
@@ -239,11 +341,11 @@ export async function getMedia(kind: MediaKind, id: string): Promise<Buffer | nu
   if (cached) return cached;
 
   const key = `${kind}/${id}`;
-  const failedAt = failures.get(key);
-  if (failedAt && Date.now() - failedAt < FAILURE_TTL_MS) return null;
+  if (failures.has(key)) return null;
 
   if (!inFlight.has(key)) {
     const job = (async () => {
+      if (!(await acquireDownload())) return null;
       try {
         const attempts: FetchAttempt[] = [];
         for (const host of MEDIA_HOSTS) {
@@ -258,7 +360,7 @@ export async function getMedia(kind: MediaKind, id: string): Promise<Buffer | nu
           // 404 num host costuma valer para todos; tempo esgotado indica rede lenta: não insiste
           if (attempt.status === 404 || /timeout|aborted/i.test(attempt.error ?? '')) break;
         }
-        failures.set(key, Date.now());
+        failures.set(key, true);
         if (loggedFailures++ < 5) {
           const why = attempts
             .map((a) => `${new URL(a.url).host}: ${a.status ?? a.error}`)
@@ -269,9 +371,9 @@ export async function getMedia(kind: MediaKind, id: string): Promise<Buffer | nu
         }
         return null;
       } finally {
-        inFlight.delete(key);
+        releaseDownload();
       }
-    })();
+    })().finally(() => inFlight.delete(key));
     inFlight.set(key, job);
   }
   return inFlight.get(key)!;
@@ -293,7 +395,8 @@ const variantFile = (kind: MediaKind, id: string, size: MediaSize) =>
 
 /** Original → quadrado `size`×`size` em WebP, sem cortar (sobra transparente). */
 export async function toWebp(original: Buffer, size: MediaSize): Promise<Buffer> {
-  return sharp(original)
+  // teto de pixels: uma imagem pequena no disco pode descomprimir para gigabytes
+  return sharp(original, { limitInputPixels: 4096 * 4096 })
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .webp({ quality: 82, alphaQuality: 90, effort: 4 })
     .toBuffer();

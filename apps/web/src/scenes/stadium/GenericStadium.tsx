@@ -1,396 +1,332 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { Color, DoubleSide, InstancedMesh, Object3D, type BufferGeometry } from 'three';
+import { Crowd } from './CrowdInstances';
+import { Floodlights, Screens } from './Floodlights';
+import { merge, roofTruss, sweep, type SweepEdge } from './geometry';
 import {
-  CanvasTexture,
-  InstancedMesh,
-  Object3D,
-  Color,
-  DoubleSide,
-  ExtrudeGeometry,
-  Path,
-  Shape,
-  SRGBColorSpace,
-} from 'three';
-import { buildCrowd, ROWS_PER_TIER } from './crowd';
-import { PITCH, type StadiumSpec } from './stadiumSpec';
+  sampleAlong,
+  stadiumLayout,
+  tierProfile,
+  type EdgeKind,
+  type RoofGeom,
+  type StadiumLayout,
+} from './layout';
+import { Pitch } from './Pitch';
+import { luminance, shadeHex, type StadiumSpec } from './stadiumSpec';
+import { Surroundings } from './Surroundings';
+import { brickTexture, concreteTexture, panelTexture, roofTexture } from './textures';
+import type { TimeOfDay } from './timeOfDay';
+import { useDisposable } from './useDisposable';
 
-function roundedRect<T extends Shape | Path>(target: T, w: number, h: number, r: number): T {
-  const x = -w / 2;
-  const y = -h / 2;
-  const rr = Math.min(r, w / 2, h / 2);
-  target.moveTo(x + rr, y);
-  target.lineTo(x + w - rr, y);
-  target.quadraticCurveTo(x + w, y, x + w, y + rr);
-  target.lineTo(x + w, y + h - rr);
-  target.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-  target.lineTo(x + rr, y + h);
-  target.quadraticCurveTo(x, y + h, x, y + h - rr);
-  target.lineTo(x, y + rr);
-  target.quadraticCurveTo(x, y, x + rr, y);
-  return target;
-}
+export { stadiumLayout, type StadiumLayout };
 
-/** Anel (retângulo arredondado com furo) extrudado para cima. */
-function ring(innerW: number, innerH: number, depth: number, radius: number, height: number) {
-  const outer = roundedRect(new Shape(), innerW + depth * 2, innerH + depth * 2, radius + depth);
-  outer.holes.push(roundedRect(new Path(), innerW, innerH, radius));
-  const geo = new ExtrudeGeometry(outer, { depth: height, bevelEnabled: false, curveSegments: 12 });
-  geo.rotateX(-Math.PI / 2);
-  return geo;
-}
+const col = (hex: string) => new Color(hex);
 
-/** Gramado com faixas e marcações, desenhado num canvas. */
-function pitchTexture() {
-  const W = 1050;
-  const H = 680;
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const g = c.getContext('2d')!;
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = i % 2 ? '#2F8F4E' : '#2A8247';
-    g.fillRect((i * W) / 14, 0, W / 14 + 1, H);
-  }
-  g.strokeStyle = 'rgba(255,255,255,0.9)';
-  g.lineWidth = 4;
-  const m = 20;
-  g.strokeRect(m, m, W - 2 * m, H - 2 * m);
-  g.beginPath();
-  g.moveTo(W / 2, m);
-  g.lineTo(W / 2, H - m);
-  g.stroke();
-  g.beginPath();
-  g.arc(W / 2, H / 2, 91.5, 0, Math.PI * 2);
-  g.stroke();
-  for (const side of [0, 1]) {
-    const x = side ? W - m : m;
-    const dir = side ? -1 : 1;
-    g.strokeRect(Math.min(x, x + dir * 165), H / 2 - 201.5, 165, 403); // grande área
-    g.strokeRect(Math.min(x, x + dir * 55), H / 2 - 91.5, 55, 183); // pequena área
-  }
-  const tex = new CanvasTexture(c);
-  tex.colorSpace = SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
-
-/** Escurece levemente uma cor (degraus alternados). */
-function shade(hex: string, amount: number) {
-  return '#' + new Color(hex).multiplyScalar(1 - amount).getHexString();
-}
-
-export interface StadiumLayout {
-  outerW: number;
-  outerH: number;
-  top: number;
-  /** Profundidade total das arquibancadas. */
-  total: number;
-}
-
-/** Medidas gerais do estádio (usadas também pela câmera do visualizador). */
-export function stadiumLayout(spec: StadiumSpec): StadiumLayout {
-  const innerW = PITCH.length + PITCH.margin * 2;
-  const innerH = PITCH.width + PITCH.margin * 2;
-  const total = spec.tiers * spec.tierDepth;
-  return {
-    outerW: innerW + total * 2,
-    outerH: innerH + total * 2,
-    top: spec.tierHeight * spec.tiers,
-    total,
-  };
-}
-
-const TOWERS = [
-  [-1, -1],
-  [1, -1],
-  [-1, 1],
-  [1, 1],
-] as const;
-
-/** Trave oficial: 7,32 m × 2,44 m (escala 1 = 10 m). */
-function Goal({ x }: { x: number }) {
-  const w = 0.732;
-  const h = 0.244;
-  const depth = 0.2 * Math.sign(x);
-  const post = 0.012;
-  return (
-    <group position={[x, 0, 0]}>
-      {[-w / 2, w / 2].map((z) => (
-        <mesh key={z} position={[0, h / 2, z]} castShadow>
-          <cylinderGeometry args={[post, post, h, 8]} />
-          <meshStandardMaterial color="#FFFFFF" />
-        </mesh>
-      ))}
-      <mesh position={[0, h, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[post, post, w + post * 2, 8]} />
-        <meshStandardMaterial color="#FFFFFF" />
-      </mesh>
-      {/* rede */}
-      <mesh position={[depth / 2, h / 2, 0]}>
-        <boxGeometry args={[Math.abs(depth), h, w]} />
-        <meshStandardMaterial color="#FFFFFF" transparent opacity={0.22} depthWrite={false} />
-      </mesh>
-    </group>
-  );
-}
-
-function CornerFlag({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.075, 0]}>
-        <cylinderGeometry args={[0.005, 0.005, 0.15, 6]} />
-        <meshStandardMaterial color="#F3F6F7" />
-      </mesh>
-      <mesh position={[0.025 * Math.sign(-x), 0.13, 0]}>
-        <planeGeometry args={[0.05, 0.035]} />
-        <meshStandardMaterial color="#F2C230" side={DoubleSide} />
-      </mesh>
-    </group>
-  );
-}
-
-/** Torcida: um corpo e uma cabeça por torcedor, em duas malhas instanciadas. */
-function Crowd({ spec }: { spec: StadiumSpec }) {
-  const fans = useMemo(() => buildCrowd(spec), [spec]);
-  const bodies = useRef<InstancedMesh>(null);
-  const heads = useRef<InstancedMesh>(null);
-
-  useLayoutEffect(() => {
-    const o = new Object3D();
-    const c = new Color();
-    fans.forEach((f, i) => {
-      o.position.set(f.x, f.y + 0.032, f.z);
-      o.rotation.set(0, f.rot, 0);
-      o.updateMatrix();
-      bodies.current?.setMatrixAt(i, o.matrix);
-      bodies.current?.setColorAt(i, c.set(f.color));
-      o.position.y = f.y + 0.074;
-      o.updateMatrix();
-      heads.current?.setMatrixAt(i, o.matrix);
-      heads.current?.setColorAt(i, c.set(f.skin));
+/** Todas as arquibancadas numa malha só, com cores de vértice. */
+function standsGeometry(spec: StadiumSpec, layout: StadiumLayout, detailed: boolean) {
+  const { colors } = spec;
+  const parts: BufferGeometry[] = [];
+  const concrete = shadeHex(colors.structure, 0.08);
+  for (const sec of layout.sections) {
+    sec.tiers.forEach((t, ti) => {
+      const seatColor = ti % 2 === 0 ? colors.seat : colors.accent;
+      const byKind: Record<EdgeKind, Color> = {
+        // com as cadeiras por cima, o degrau fica mais escuro para dar profundidade
+        tread: col(shadeHex(seatColor, detailed ? 0.3 : 0.04)),
+        riser: col(shadeHex(concrete, detailed ? 0.12 : 0.18)),
+        fascia: col(
+          ti === 0 ? '#E7ECEE' : colors.accent === '#FFFFFF' ? colors.seat : colors.accent,
+        ),
+        back: col(colors.facade),
+        under: col(shadeHex(concrete, 0.3)),
+      };
+      const edges: SweepEdge[] = tierProfile(t).map((e) => ({
+        a: e.a,
+        b: e.b,
+        color: byKind[e.kind],
+      }));
+      parts.push(sweep(sec.path, edges, { caps: col(concrete) }));
     });
-    for (const m of [bodies.current, heads.current]) {
-      if (!m) continue;
-      m.instanceMatrix.needsUpdate = true;
-      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+  return merge(parts);
+}
+
+function roofEdges(r: RoofGeom, colors: StadiumSpec['colors']): SweepEdge[] {
+  const top = col(colors.roof);
+  const under = col(shadeHex(colors.roof, 0.22));
+  const edge = col(shadeHex(colors.structure, 0.35));
+  if (r.kind === 'gable') {
+    const mid = (r.dOut + r.dIn) / 2;
+    const ridge = r.hOut + 0.32;
+    return [
+      { a: [r.dOut, r.hOut], b: [mid, ridge], color: top },
+      { a: [mid, ridge], b: [r.dIn, r.hOut], color: top },
+      { a: [r.dIn, r.hOut], b: [r.dIn, r.hOut - 0.05], color: edge },
+      { a: [r.dIn, r.hOut - 0.05], b: [r.dOut, r.hOut - 0.05], color: under },
+      { a: [r.dOut, r.hOut - 0.05], b: [r.dOut, r.hOut], color: edge },
+    ];
+  }
+  return [
+    { a: [r.dOut, r.hOut], b: [r.dIn, r.hIn], color: top },
+    { a: [r.dIn, r.hIn], b: [r.dIn, r.hIn - 0.13], color: edge },
+    { a: [r.dIn, r.hIn - 0.13], b: [r.dOut, r.hOut - 0.06], color: under },
+    { a: [r.dOut, r.hOut - 0.06], b: [r.dOut, r.hOut], color: edge },
+  ];
+}
+
+/** Coberturas (anel, balanço ou duas águas), treliças e colunas. */
+function Roofs({
+  spec,
+  layout,
+  detailed,
+}: {
+  spec: StadiumSpec;
+  layout: StadiumLayout;
+  detailed: boolean;
+}) {
+  const parts = useDisposable(() => {
+    const roofs = layout.sections.filter((s) => s.roof).map((s) => s.roof!);
+    if (!roofs.length) return null;
+    const skin = merge(
+      roofs.map((r) =>
+        sweep(r.path, roofEdges(r, spec.colors), {
+          caps: col(r.kind === 'gable' ? spec.colors.seat : spec.colors.roof),
+          // uma costura/nervura a cada treliça (9 m)
+          uv: { u: 0.9, v: Math.abs(r.dOut - r.dIn) },
+        }),
+      ),
+    );
+    const map = roofTexture(
+      spec.roof === 'ring' && luminance(spec.colors.roof) > 0.7 ? 'membrane' : 'metal',
+    );
+    // treliças: uma a cada 9 m, perpendiculares à borda
+    const trusses = roofs
+      .filter((r) => r.kind !== 'gable')
+      .map((r) => ({
+        geo: roofTruss(r.dIn + 0.02, r.hIn - 0.12, r.dOut, r.hOut - 0.05),
+        at: sampleAlong(r.path, 0, 0.9),
+      }));
+    // colunas: atrás das tribunas em balanço, na frente das de duas águas
+    const columns: { x: number; z: number; h: number }[] = [];
+    for (const r of roofs) {
+      if (r.kind === 'ring') continue;
+      const d = r.kind === 'gable' ? r.dIn + 0.08 : r.dOut + 0.02;
+      for (const p of sampleAlong(r.path, d, r.kind === 'gable' ? 1.05 : 1.4)) {
+        columns.push({ x: p.x, z: p.z, h: r.hOut });
+      }
     }
-  }, [fans]);
+    return { skin, trusses, columns, map };
+  }, [spec, layout]);
+
+  const trussRefs = useRef<(InstancedMesh | null)[]>([]);
+  const colRef = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    if (!parts) return;
+    const o = new Object3D();
+    parts.trusses.forEach((t, k) => {
+      const mesh = trussRefs.current[k];
+      if (!mesh) return;
+      t.at.forEach((p, i) => {
+        o.position.set(p.x, 0, p.z);
+        // x local = para fora (normal do contorno)
+        o.rotation.set(0, Math.atan2(-p.nz, p.nx), 0);
+        o.updateMatrix();
+        mesh.setMatrixAt(i, o.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    });
+    if (colRef.current) {
+      parts.columns.forEach((c, i) => {
+        o.position.set(c.x, c.h / 2, c.z);
+        o.rotation.set(0, 0, 0);
+        o.scale.set(1, c.h, 1);
+        o.updateMatrix();
+        colRef.current!.setMatrixAt(i, o.matrix);
+      });
+      o.scale.set(1, 1, 1);
+      colRef.current.instanceMatrix.needsUpdate = true;
+      colRef.current.computeBoundingSphere();
+    }
+  }, [parts]);
+
+  if (!parts) return null;
+  // treliça clara sob membrana branca; aço cinza sob telha
+  const steel = luminance(spec.colors.roof) > 0.7 ? '#DCE1E3' : '#8E989F';
+  return (
+    <group>
+      <mesh geometry={parts.skin} castShadow={detailed} receiveShadow={detailed}>
+        <meshStandardMaterial
+          vertexColors
+          map={parts.map}
+          roughness={0.55}
+          metalness={0.05}
+          side={DoubleSide}
+        />
+      </mesh>
+      {parts.trusses.map((t, k) => (
+        <instancedMesh
+          key={k}
+          ref={(m) => {
+            trussRefs.current[k] = m;
+          }}
+          args={[t.geo, undefined, t.at.length]}
+          frustumCulled={false}
+        >
+          <meshStandardMaterial color={steel} roughness={0.5} metalness={0.3} />
+        </instancedMesh>
+      ))}
+      {parts.columns.length > 0 && (
+        <instancedMesh
+          ref={colRef}
+          args={[undefined, undefined, parts.columns.length]}
+          frustumCulled={false}
+        >
+          <cylinderGeometry args={[0.022, 0.026, 1, 6]} />
+          <meshStandardMaterial color={shadeHex(spec.colors.structure, 0.25)} roughness={0.6} />
+        </instancedMesh>
+      )}
+    </group>
+  );
+}
+
+/** Fachada: painéis (arena), concreto com pilares (clássico), tijolo (inglês) ou pintada. */
+function Facade({
+  spec,
+  layout,
+  detailed,
+  night,
+}: {
+  spec: StadiumSpec;
+  layout: StadiumLayout;
+  detailed: boolean;
+  night: boolean;
+}) {
+  const { colors } = spec;
+  const res = useDisposable(() => {
+    const map =
+      spec.facade === 'panels'
+        ? panelTexture(colors.facade, colors.accent)
+        : spec.facade === 'brick'
+          ? brickTexture()
+          : concreteTexture(
+              spec.facade === 'plain' ? colors.structure : shadeHex(colors.structure, 0.04),
+              colors.seat,
+            );
+    const walls = merge(
+      layout.facades.map((f) => {
+        const h = f.height;
+        const bulge = spec.facade === 'panels' ? 0.12 : 0;
+        const profile: SweepEdge[] =
+          bulge > 0
+            ? [
+                { a: [f.d, 0], b: [f.d + bulge, h * 0.55], color: null },
+                { a: [f.d + bulge, h * 0.55], b: [f.d + 0.04, h], color: null },
+              ]
+            : [{ a: [f.d, 0], b: [f.d, h], color: null }];
+        const uScale = spec.facade === 'brick' ? 1.3 : spec.facade === 'panels' ? 1.7 : 1.3;
+        return sweep(f.path, profile, {
+          closedProfile: false,
+          uv: { u: uScale, v: spec.facade === 'brick' ? 0.65 : h },
+        });
+      }),
+    );
+    return { map, walls };
+  }, [spec, layout]);
+
+  const pillarRef = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = pillarRef.current;
+    if (!m) return;
+    const o = new Object3D();
+    layout.pillars.forEach((p, i) => {
+      o.position.set(p.x, p.h / 2, p.z);
+      o.rotation.set(0, p.rot, 0);
+      o.scale.set(1, p.h, 1);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [layout]);
 
   return (
     <group>
-      <instancedMesh ref={bodies} args={[undefined, undefined, fans.length]} castShadow>
-        <boxGeometry args={[0.042, 0.064, 0.034]} />
-        <meshStandardMaterial roughness={0.9} />
-      </instancedMesh>
-      <instancedMesh ref={heads} args={[undefined, undefined, fans.length]}>
-        <icosahedronGeometry args={[0.014, 0]} />
-        <meshStandardMaterial roughness={0.8} />
-      </instancedMesh>
+      <mesh geometry={res.walls} castShadow={detailed} receiveShadow={detailed}>
+        <meshStandardMaterial
+          map={res.map}
+          roughness={spec.facade === 'panels' ? 0.45 : 0.85}
+          metalness={spec.facade === 'panels' ? 0.15 : 0}
+          side={DoubleSide}
+          // à noite a fachada recebe um pouco de luz de baixo, para não sumir no escuro
+          emissive="#FFE6BF"
+          emissiveMap={res.map}
+          emissiveIntensity={night ? 0.16 : 0}
+        />
+      </mesh>
+      {layout.pillars.length > 0 && (
+        <instancedMesh
+          ref={pillarRef}
+          args={[undefined, undefined, layout.pillars.length]}
+          castShadow={detailed}
+          frustumCulled={false}
+        >
+          {/* pilar mais largo para fora: a cara dos estádios de concreto dos anos 50 a 70 */}
+          <boxGeometry args={[0.07, 1, 0.16]} />
+          <meshStandardMaterial color={shadeHex(colors.structure, -0.12)} roughness={0.85} />
+        </instancedMesh>
+      )}
     </group>
   );
 }
 
-/** Bancos de reservas cobertos, um de cada lado do meio-campo. */
-function Dugouts() {
-  const z = PITCH.width / 2 + PITCH.margin * 0.55;
+function Stands({
+  spec,
+  layout,
+  detailed,
+}: {
+  spec: StadiumSpec;
+  layout: StadiumLayout;
+  detailed: boolean;
+}) {
+  const geo = useDisposable(() => standsGeometry(spec, layout, detailed), [spec, layout, detailed]);
   return (
-    <>
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * 1.1, 0, z]}>
-          <mesh position={[0, 0.05, 0]} castShadow>
-            <boxGeometry args={[0.9, 0.1, 0.16]} />
-            <meshStandardMaterial color="#2B3A44" roughness={0.6} />
-          </mesh>
-          <mesh position={[0, 0.11, -0.01]}>
-            <boxGeometry args={[0.92, 0.012, 0.2]} />
-            <meshStandardMaterial color="#E6EEF2" transparent opacity={0.55} />
-          </mesh>
-        </group>
-      ))}
-    </>
-  );
-}
-
-/** Telão atrás de um dos gols, no alto da arquibancada, com a cor do clube na moldura. */
-function Scoreboard({ spec, layout }: { spec: StadiumSpec; layout: StadiumLayout }) {
-  const x = -(PITCH.length / 2 + PITCH.margin + layout.total * 0.85);
-  return (
-    <group position={[x, layout.top + 0.55, 0]} rotation={[0, Math.PI / 2, 0]}>
-      <mesh castShadow>
-        <boxGeometry args={[2.2, 0.75, 0.08]} />
-        <meshStandardMaterial color={spec.seat} roughness={0.5} />
-      </mesh>
-      <mesh position={[0, 0, 0.045]}>
-        <planeGeometry args={[2.0, 0.6]} />
-        <meshStandardMaterial color="#0E1A22" emissive="#16323F" emissiveIntensity={0.6} />
-      </mesh>
-      {[-0.8, 0.8].map((px) => (
-        <mesh key={px} position={[px, -0.7, -0.02]}>
-          <boxGeometry args={[0.06, 0.7, 0.06]} />
-          <meshStandardMaterial color="#9AA7B0" />
-        </mesh>
-      ))}
-    </group>
+    <mesh geometry={geo} castShadow={detailed} receiveShadow={detailed}>
+      <meshStandardMaterial vertexColors roughness={0.85} />
+    </mesh>
   );
 }
 
 interface GenericStadiumProps {
   spec: StadiumSpec;
-  /** Traves, bandeirinhas e sombras: só no visualizador em tela cheia. */
+  /** Tela cheia: cadeiras, torcida, traves, bancos, carros e sombras. Sem isso, a miniatura leve. */
   detailed?: boolean;
-  /** Refletores acesos. */
-  night?: boolean;
+  time?: TimeOfDay;
+  /** Perfil do aparelho: no `low`, menos cadeiras e torcedores. */
+  tier?: 'high' | 'low';
 }
 
-export function GenericStadium({ spec, detailed = false, night = false }: GenericStadiumProps) {
-  const pitch = useMemo(pitchTexture, []);
+/**
+ * Estádio procedural por família (arena, clássico, inglês, pista, interior),
+ * com a forma aproximada dos estádios conhecidos (presets.ts).
+ */
+export function GenericStadium({
+  spec,
+  detailed = false,
+  time = 'day',
+  tier = 'high',
+}: GenericStadiumProps) {
   const layout = useMemo(() => stadiumLayout(spec), [spec]);
-
-  const parts = useMemo(() => {
-    const innerW = PITCH.length + PITCH.margin * 2;
-    const innerH = PITCH.width + PITCH.margin * 2;
-    const step = spec.tierDepth / ROWS_PER_TIER;
-    const rows: { geo: ExtrudeGeometry; color: string }[] = [];
-    const bands: ExtrudeGeometry[] = [];
-    for (let i = 0; i < spec.tiers; i++) {
-      const base = spec.tierHeight * i;
-      const color = i % 2 === 0 ? spec.seat : spec.accent;
-      for (let j = 0; j < ROWS_PER_TIER; j++) {
-        // cada fileira começa onde a anterior termina e é um pouco mais alta: a "bacia"
-        const offset = i * spec.tierDepth + j * step;
-        rows.push({
-          geo: ring(
-            innerW + offset * 2,
-            innerH + offset * 2,
-            step,
-            spec.cornerRadius + offset,
-            base + (spec.tierHeight * (j + 1)) / ROWS_PER_TIER,
-          ),
-          color: j % 2 ? shade(color, 0.08) : color,
-        });
-      }
-      // mureta branca na frente de cada anel
-      const front = i * spec.tierDepth;
-      // começa um pouco antes do degrau, para as paredes não ficarem no mesmo plano
-      bands.push(
-        ring(
-          innerW + front * 2 - 0.08,
-          innerH + front * 2 - 0.08,
-          0.07,
-          spec.cornerRadius + front - 0.04,
-          base + spec.tierHeight / ROWS_PER_TIER + 0.05,
-        ),
-      );
-    }
-    const roof = spec.roof
-      ? ring(
-          innerW + layout.total * 0.6,
-          innerH + layout.total * 0.6,
-          layout.total * 0.75,
-          spec.cornerRadius + layout.total * 0.3,
-          0.08,
-        )
-      : null;
-    return { rows, bands, roof };
-  }, [spec, layout.total]);
-
-  const towerH = layout.top + 1.6;
-
   return (
     <group>
-      {/* chão */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-        <circleGeometry args={[layout.outerW, 48]} />
-        <meshStandardMaterial color={night ? '#5B6B76' : '#D3DDE3'} roughness={1} />
-      </mesh>
-
-      {/* campo */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow>
-        <planeGeometry
-          args={[PITCH.length + PITCH.margin * 1.4, PITCH.width + PITCH.margin * 1.4]}
-        />
-        <meshStandardMaterial map={pitch} roughness={0.9} />
-      </mesh>
-
-      {/* arquibancadas */}
-      {parts.rows.map((r, i) => (
-        <mesh key={i} geometry={r.geo} castShadow={detailed} receiveShadow={detailed}>
-          <meshStandardMaterial color={r.color} roughness={0.8} />
-        </mesh>
-      ))}
-      {parts.bands.map((b, i) => (
-        <mesh key={`b${i}`} geometry={b}>
-          <meshStandardMaterial color="#F3F6F7" roughness={0.6} />
-        </mesh>
-      ))}
-
-      {/* cobertura */}
-      {parts.roof && (
-        <mesh
-          geometry={parts.roof}
-          position={[0, layout.top + 0.5, 0]}
-          castShadow={detailed}
-          receiveShadow={detailed}
-        >
-          <meshStandardMaterial color="#DDE7E2" roughness={0.4} transparent opacity={0.85} />
-        </mesh>
-      )}
-
-      {detailed && (
-        <>
-          <Crowd spec={spec} />
-          <Dugouts />
-          <Scoreboard spec={spec} layout={layout} />
-          <Goal x={-PITCH.length / 2} />
-          <Goal x={PITCH.length / 2} />
-          {TOWERS.map(([sx, sz]) => (
-            <CornerFlag
-              key={`f${sx}${sz}`}
-              x={(sx * PITCH.length) / 2}
-              z={(sz * PITCH.width) / 2}
-            />
-          ))}
-        </>
-      )}
-
-      {/* refletores */}
-      {TOWERS.map(([sx, sz]) => {
-        const x = (sx * layout.outerW) / 2.05;
-        const z = (sz * layout.outerH) / 2.05;
-        return (
-          <group key={`${sx}${sz}`}>
-            <mesh position={[x, towerH / 2, z]} castShadow={detailed}>
-              <cylinderGeometry args={[0.06, 0.09, towerH, 6]} />
-              <meshStandardMaterial color="#9AA7B0" />
-            </mesh>
-            {/* cabeça do refletor virada para o centro do campo */}
-            <group position={[x, towerH + 0.1, z]} rotation={[0, Math.atan2(-x, -z), 0]}>
-              <mesh>
-                <boxGeometry args={[0.62, 0.3, 0.08]} />
-                <meshStandardMaterial color="#7D8A93" />
-              </mesh>
-              <mesh position={[0, 0, 0.045]}>
-                <planeGeometry args={[0.54, 0.22]} />
-                <meshStandardMaterial
-                  color="#FFFFFF"
-                  emissive="#FFF2C4"
-                  emissiveIntensity={night ? 2.5 : 0.6}
-                />
-              </mesh>
-            </group>
-            {night && (
-              // decay 0: intensidade constante, previsível nesta escala (1 = 10 m)
-              <spotLight
-                position={[x, towerH + 0.1, z]}
-                angle={0.55}
-                penumbra={0.7}
-                intensity={1.1}
-                decay={0}
-                color="#FFF4D6"
-              />
-            )}
-          </group>
-        );
-      })}
+      <Surroundings layout={layout} detailed={detailed} night={time === 'night'} />
+      <Pitch spec={spec} layout={layout} detailed={detailed} />
+      <Stands spec={spec} layout={layout} detailed={detailed} />
+      <Facade spec={spec} layout={layout} detailed={detailed} night={time === 'night'} />
+      <Roofs spec={spec} layout={layout} detailed={detailed} />
+      <Floodlights layout={layout} time={time} detailed={detailed} />
+      <Screens spec={spec} layout={layout} />
+      {detailed && <Crowd spec={spec} layout={layout} lite={tier === 'low'} />}
     </group>
   );
 }

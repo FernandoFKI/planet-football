@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SphereGeometry, Vector3 } from 'three';
-import { latLonToVector3, uvToLonLat } from './geo';
+import { groupFocus, latLonToVector3, uvToLonLat } from './geo';
 
 describe('latLonToVector3', () => {
   it('posiciona os pontos cardeais', () => {
@@ -20,5 +20,30 @@ describe('latLonToVector3', () => {
       const actual = new Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
       expect(actual.distanceTo(expected)).toBeLessThan(1e-6);
     }
+  });
+});
+
+describe('groupFocus', () => {
+  it('enquadra os países de uma continental (Europa) pelo centro na esfera', () => {
+    const f = groupFocus([
+      { centroid: [-2, 54], extent: 10 }, // Reino Unido
+      { centroid: [-4, 40], extent: 10 }, // Espanha
+      { centroid: [10, 51], extent: 8 }, // Alemanha
+      { centroid: [12, 42], extent: 10 }, // Itália
+    ])!;
+    expect(f.centroid[0]).toBeGreaterThan(-5);
+    expect(f.centroid[0]).toBeLessThan(10);
+    expect(f.centroid[1]).toBeGreaterThan(42);
+    expect(f.centroid[1]).toBeLessThan(52);
+    expect(f.extent).toBeGreaterThan(10);
+    expect(f.extent).toBeLessThanOrEqual(80);
+  });
+  it('atravessa o antimeridiano sem ir parar do outro lado do mundo', () => {
+    const f = groupFocus([
+      { centroid: [179, 0], extent: 2 },
+      { centroid: [-179, 0], extent: 2 },
+    ])!;
+    expect(Math.abs(f.centroid[0])).toBeGreaterThan(170);
+    expect(groupFocus([])).toBeNull();
   });
 });

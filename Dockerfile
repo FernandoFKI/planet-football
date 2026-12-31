@@ -21,6 +21,9 @@ COPY --from=build /app/packages/shared packages/shared
 RUN npm ci --omit=dev --workspace @pf/api --include-workspace-root=false
 COPY --from=build /app/apps/api apps/api
 COPY --from=build /app/apps/web/dist apps/web/dist
+# sem root: o processo só escreve no cache de escudos (.cache/media)
+RUN mkdir -p apps/api/.cache && chown -R node:node apps/api/.cache
+USER node
 WORKDIR /app/apps/api
 EXPOSE 3333
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD node -e "fetch('http://localhost:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

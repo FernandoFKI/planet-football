@@ -8,6 +8,7 @@ export const routes = Router();
 routes.get('/health', handle(c.health));
 
 routes.get('/countries', handle(c.countries));
+routes.get('/countries/with-stadiums', handle(c.countriesWithStadiums));
 routes.get('/countries/:code/regions', handle(c.countryRegions));
 routes.get('/countries/:code/stadiums', handle(c.countryStadiums));
 routes.get('/regions/:id/stadiums', handle(c.regionStadiums));
@@ -20,6 +21,7 @@ routes.get('/competitions', handle(c.competitions));
 routes.get('/competitions/:id', handle(c.competition));
 routes.get('/competitions/:id/standings', handle(c.competitionStandings));
 routes.get('/competitions/:id/rounds', handle(c.competitionRounds));
+routes.get('/competitions/:id/stages', handle(c.competitionStages));
 routes.get('/competitions/:id/matches', handle(c.competitionMatches));
 routes.get('/competitions/:id/leaders', handle(c.competitionLeaders));
 routes.get('/players/:id', handle(c.player));
@@ -37,3 +39,7 @@ routes.get('/matches/:id/head-to-head', handle(c.matchHeadToHead));
 routes.get('/media/:kind/:file', handle(c.media));
 
 routes.get('/search', handle(c.search));
+
+routes.get('/minigames/matches', handle(c.minigameMatches));
+routes.get('/minigames/stadiums', handle(c.minigameStadiums));
+routes.get('/minigames/draft', handle(c.minigameDraft));

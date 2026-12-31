@@ -1,0 +1,52 @@
+{
+  "brasileirao": {
+    "apiFootball": "71",
+    "verified": true,
+    "source": "Fase 0: resposta real da API-Football gravada pelo João (docs/ROADMAP.md, Fase 0)"
+  },
+  "serie-b": {
+    "apiFootball": "72",
+    "verified": false,
+    "source": "Já estava no catálogo antes da etapa Mundo — fase 2; não achei fonte pública. Confirme com npm run leagues:discover"
+  },
+  "copa-do-brasil": {
+    "apiFootball": "73",
+    "verified": false,
+    "source": "Já estava no catálogo de nomes (ingestion/writer.ts) antes da etapa Mundo — fase 2; não achei fonte pública. Confirme com npm run leagues:discover"
+  },
+  "premier-league": {
+    "apiFootball": "39",
+    "verified": false,
+    "source": "Catálogo da etapa Mundo (a); ainda sem importação no banco real"
+  },
+  "la-liga": {
+    "apiFootball": "140",
+    "verified": false,
+    "source": "Catálogo da etapa Mundo (d); ainda sem importação no banco real"
+  },
+  "serie-a-italia": {
+    "apiFootball": "135",
+    "verified": false,
+    "source": "Catálogo da etapa Mundo (d); ainda sem importação no banco real"
+  },
+  "bundesliga": {
+    "apiFootball": "78",
+    "verified": false,
+    "source": "Catálogo da etapa Mundo (d); ainda sem importação no banco real"
+  },
+  "ligue-1": {
+    "apiFootball": "61",
+    "verified": false,
+    "source": "Catálogo da etapa Mundo (d); ainda sem importação no banco real"
+  },
+  "libertadores": {
+    "apiFootball": "13",
+    "verified": false,
+    "source": "Catálogo da etapa Mundo (e); ainda sem importação no banco real"
+  },
+  "champions-league": {
+    "apiFootball": "2",
+    "verified": true,
+    "source": "https://www.api-football.com/news/post/uefa-champions-league-20262027-sports-data-explained-with-api-football (\"league ID 2\")"
+  }
+}

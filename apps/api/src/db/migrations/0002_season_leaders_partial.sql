@@ -1,0 +1,1 @@
+ALTER TABLE `seasons` ADD `leaders_partial` boolean DEFAULT false NOT NULL;

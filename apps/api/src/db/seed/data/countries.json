@@ -1414,5 +1414,13 @@
     "geoKey": "728",
     "centroidLat": 7.293085,
     "centroidLng": 30.201985
+  },
+  {
+    "iso2": "MC",
+    "code": "MC",
+    "name": "Mônaco",
+    "geoKey": "X-MC",
+    "centroidLat": 43.7384,
+    "centroidLng": 7.4246
   }
 ]

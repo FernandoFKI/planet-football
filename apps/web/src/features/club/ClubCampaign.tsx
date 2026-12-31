@@ -10,6 +10,7 @@ const ZONE_CLASS: Record<StandingZone, string> = {
   TOP_QUALIFYING: 'bg-info-soft text-info',
   SECOND: 'bg-good-soft text-good',
   THIRD: 'bg-good-soft text-good',
+  RELEGATION_PLAYOFF: 'bg-pin-soft text-pin',
   RELEGATION: 'bg-pin-soft text-pin',
 };
 

@@ -3,9 +3,10 @@
  * para que banco e globo usem exatamente os mesmos códigos e centróides.
  *
  * Uso: npm run db:geo-seed -w @pf/api
- * Saída: src/db/seed/data/countries.json e br-regions.json
+ * Saída: src/db/seed/data/countries.json e regions.json (estados do Brasil e regiões
+ * dos outros países com topojson em apps/web/public/geo)
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { geoCentroid } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -43,22 +44,55 @@ const countryRows = (feature(world, world.objects.countries) as any).features.ma
     centroidLng: round(lng),
   };
 });
+// ---------- países pequenos demais para o mapa 1:110m ----------
+// Clubes deles jogam ligas importadas (o Monaco joga a Ligue 1). Ficam no banco
+// para o clube ter país; no globo, o alfinete aparece sem o contorno do país.
+const EXTRA_COUNTRIES = [{ iso2: 'MC', name: 'Mônaco', centroidLat: 43.7384, centroidLng: 7.4246 }];
+for (const extra of EXTRA_COUNTRIES) {
+  if (countryRows.some((c: { iso2: string | null }) => c.iso2 === extra.iso2)) continue;
+  countryRows.push({
+    iso2: extra.iso2,
+    code: extra.iso2,
+    name: extra.name,
+    geoKey: `X-${extra.iso2}`,
+    centroidLat: extra.centroidLat,
+    centroidLng: extra.centroidLng,
+  });
+}
 writeFileSync(join(OUT, 'countries.json'), JSON.stringify(countryRows, null, 1) + '\n');
 console.log(`✔ countries.json (${countryRows.length})`);
 
-// ---------- estados do Brasil ----------
-const br = read('br-states-low.topojson');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const regionRows = (feature(br, br.objects.regions) as any).features.map((f: any) => {
-  const [lng, lat] = geoCentroid(f);
-  return {
-    countryIso2: 'BR',
-    code: f.properties.code,
-    name: f.properties.name,
-    geoKey: String(f.id),
-    centroidLat: round(lat),
-    centroidLng: round(lng),
-  };
+// ---------- estados e regiões (Natural Earth admin-1) ----------
+// O Brasil em br-states-low; os demais em <país>-regions-low (scripts do @pf/web).
+const regionFiles = [
+  ['BR', 'br-states-low.topojson'],
+  ...readdirSync(GEO)
+    .map((f) => /^([a-z]{2})-regions-low\.topojson$/.exec(f))
+    .filter((m): m is RegExpExecArray => !!m)
+    .map((m) => [m[1].toUpperCase(), m[0]]),
+].sort(([a], [b]) => a.localeCompare(b));
+
+type RegionFeature = { id: string; properties: { code: string; name: string } };
+const regionRows = regionFiles.flatMap(([iso2, file]) => {
+  const topo = read(file);
+  const features = (feature(topo, topo.objects.regions) as unknown as { features: RegionFeature[] })
+    .features;
+  return features
+    .map((f) => {
+      const [lng, lat] = geoCentroid(f as unknown as GeoJSON.Feature);
+      return {
+        countryIso2: iso2,
+        code: f.properties.code,
+        name: f.properties.name,
+        geoKey: String(f.id),
+        centroidLat: round(lat),
+        centroidLng: round(lng),
+      };
+    })
+    .sort((a, b) => a.geoKey.localeCompare(b.geoKey));
 });
-writeFileSync(join(OUT, 'br-regions.json'), JSON.stringify(regionRows, null, 1) + '\n');
-console.log(`✔ br-regions.json (${regionRows.length})`);
+writeFileSync(join(OUT, 'regions.json'), JSON.stringify(regionRows, null, 1) + '\n');
+const perCountry = regionFiles
+  .map(([iso2]) => `${iso2} ${regionRows.filter((r) => r.countryIso2 === iso2).length}`)
+  .join(', ');
+console.log(`✔ regions.json (${regionRows.length}: ${perCountry})`);

@@ -12,6 +12,7 @@ import {
   formatMonthTitle,
   monthGrid,
   todayLocal,
+  countryName,
 } from './format';
 
 describe('formatação', () => {
@@ -71,5 +72,14 @@ describe('datas da agenda', () => {
 
   it('hoje no formato AAAA-MM-DD', () => {
     expect(todayLocal(new Date(2024, 5, 2, 23, 59))).toBe('2024-06-02');
+  });
+});
+
+describe('countryName (modo leve, sem mapa)', () => {
+  it('traduz o código e recusa o que não existe', () => {
+    expect(countryName('BR')).toBe('Brasil');
+    expect(countryName('gb')).toBe('Reino Unido');
+    expect(countryName('XX')).toBeNull();
+    expect(countryName('BRA')).toBeNull();
   });
 });

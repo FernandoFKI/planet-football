@@ -1,101 +1,92 @@
-import type { StandingZoneInfo } from '@pf/shared';
-import { BRAZIL_TIEBREAKS, type Tiebreak } from '../../domain/standings';
-
 /**
- * Faixas da tabela por competição (chave: provedor:id externo, ou
- * provedor:id:temporada quando uma temporada foge da regra). São a divisão
- * pela posição, apenas indicativa: campeões de copas e decisões das
- * confederações mudam as vagas de verdade.
+ * Ponto único para as regras de uma competição gravada: acha a entrada do
+ * catálogo (`leagueCatalog.ts`, pelo ID da API-Football ou pelo nome) e a regra da
+ * temporada (`rules.ts` e `data/estaduais.json`).
  */
-export const STANDING_ZONES: Record<string, StandingZoneInfo[]> = {
-  'api-football:71': [
-    { zone: 'TOP', label: 'Libertadores', text: 'na zona da Libertadores', from: 1, to: 4 },
-    {
-      zone: 'TOP_QUALIFYING',
-      label: 'Pré-Libertadores',
-      text: 'na zona da pré-Libertadores',
-      from: 5,
-      to: 6,
-    },
-    { zone: 'SECOND', label: 'Sul-Americana', text: 'na zona da Sul-Americana', from: 7, to: 12 },
-    {
-      zone: 'RELEGATION',
-      label: 'Rebaixamento',
-      text: 'na zona de rebaixamento',
-      from: 17,
-      to: 20,
-    },
-  ],
-  'api-football:72': [
-    { zone: 'TOP', label: 'Acesso', text: 'na zona de acesso', from: 1, to: 4 },
-    {
-      zone: 'RELEGATION',
-      label: 'Rebaixamento',
-      text: 'na zona de rebaixamento',
-      from: 17,
-      to: 20,
-    },
-  ],
-  // Premier League: 4 vagas na Champions, 1 na Europa League e 1 na Conference
-  'api-football:39': [
-    { zone: 'TOP', label: 'Champions League', text: 'na zona da Champions League', from: 1, to: 4 },
-    { zone: 'SECOND', label: 'Europa League', text: 'na zona da Europa League', from: 5, to: 5 },
-    {
-      zone: 'THIRD',
-      label: 'Conference League',
-      text: 'na zona da Conference League',
-      from: 6,
-      to: 6,
-    },
-    {
-      zone: 'RELEGATION',
-      label: 'Rebaixamento',
-      text: 'na zona de rebaixamento',
-      from: 18,
-      to: 20,
-    },
-  ],
-  // 2024/25: a Inglaterra ganhou uma vaga extra na Champions pelo desempenho europeu
-  'api-football:39:2024': [
-    { zone: 'TOP', label: 'Champions League', text: 'na zona da Champions League', from: 1, to: 5 },
-    { zone: 'SECOND', label: 'Europa League', text: 'na zona da Europa League', from: 6, to: 6 },
-    {
-      zone: 'THIRD',
-      label: 'Conference League',
-      text: 'na zona da Conference League',
-      from: 7,
-      to: 7,
-    },
-    {
-      zone: 'RELEGATION',
-      label: 'Rebaixamento',
-      text: 'na zona de rebaixamento',
-      from: 18,
-      to: 20,
-    },
-  ],
-};
+import type { StandingZoneInfo } from '@pf/shared';
+import type { Tiebreak } from '../../domain/standings';
+import { apiFootballId, findCatalogEntry, type CatalogEntry } from './leagueCatalog';
+import { rulesForSlug, type CompetitionRules } from './rules';
+
+/** IDs na API-Football das competições que já estavam no projeto (atalho para scripts e testes). */
+export const LEAGUES = {
+  brasileirao: '71',
+  serieB: '72',
+  premierLeague: '39',
+  laLiga: '140',
+  serieA: '135',
+  bundesliga: '78',
+  ligue1: '61',
+  libertadores: '13',
+  championsLeague: '2',
+} as const;
+
+export interface CompetitionRef {
+  provider: string;
+  externalId: string;
+  /** Nome gravado (casa com o catálogo quando o ID ainda não foi descoberto). */
+  name?: string | null;
+  /** ISO alfa-2 do país gravado (null nas continentais). */
+  countryCode?: string | null;
+  /** País como o provedor escreve (na importação). */
+  countryName?: string | null;
+}
+
+export interface ResolvedCompetition {
+  entry: CatalogEntry | null;
+  rules: CompetitionRules;
+}
+
+export function resolveCompetition(ref: CompetitionRef, season: string): ResolvedCompetition {
+  const entry = findCatalogEntry(ref);
+  return { entry, rules: rulesForSlug(entry?.slug ?? null, season) };
+}
+
+/** Atalho dos testes e scripts: só provedor e ID. Sem temporada, vale a regra padrão. */
+const byId = (provider: string, externalId: string, season = '') =>
+  resolveCompetition({ provider, externalId }, season).rules;
 
 /** Faixas de uma temporada: a regra própria dela, senão a da competição. */
-export function standingZones(provider: string, externalId: string, season: string) {
-  return (
-    STANDING_ZONES[`${provider}:${externalId}:${season}`] ??
-    STANDING_ZONES[`${provider}:${externalId}`] ??
-    []
-  );
-}
+export const standingZones = (provider: string, externalId: string, season: string) =>
+  byId(provider, externalId, season).zones;
+
+/** Faixas de cada grupo (ou conferência). */
+export const groupZones = (provider: string, externalId: string, season = '') =>
+  byId(provider, externalId, season).groups?.zones ?? [];
+
+export const tiebreaksFor = (provider: string, externalId: string, season = '') =>
+  byId(provider, externalId, season).tiebreaks;
 
 /** Faixa de uma posição (null fora das faixas). */
 export const zoneAt = (zones: StandingZoneInfo[], position: number) =>
   zones.find((z) => position >= z.from && position <= z.to) ?? null;
 
-/**
- * Desempate depois dos pontos, por competição (padrão: o do Brasileirão).
- * Premier League: saldo e gols marcados (o confronto direto só entra depois).
- */
-const TIEBREAKS: Record<string, Tiebreak[]> = {
-  'api-football:39': ['goalDifference', 'goalsFor'],
+const TIEBREAK_WORDS: Record<Tiebreak, string> = {
+  wins: 'vitórias',
+  goalDifference: 'saldo',
+  goalsFor: 'gols marcados',
+  awayGoalsFor: 'gols fora de casa',
+  headToHead: 'confronto direto',
+  headToHeadPair: 'confronto direto (só entre dois)',
+  headToHeadGoals: 'gols no confronto direto',
+  awayWins: 'vitórias fora de casa',
+  awayGoalDifference: 'saldo fora de casa',
+  homeGoalsFor: 'gols em casa',
+  homeGoalDifference: 'saldo em casa',
+  opponentsPoints: 'pontos dos adversários',
+  opponentsGoalDifference: 'saldo dos adversários',
+  opponentsGoalsFor: 'gols dos adversários',
 };
 
-export const tiebreaksFor = (provider: string, externalId: string) =>
-  TIEBREAKS[`${provider}:${externalId}`] ?? BRAZIL_TIEBREAKS;
+/** "Desempate por confronto direto, saldo e gols marcados." */
+export function tiebreakText(tiebreaks: Tiebreak[]) {
+  const words = tiebreaks.map((t) => TIEBREAK_WORDS[t]);
+  const list =
+    words.length > 1 ? `${words.slice(0, -1).join(', ')} e ${words.at(-1)}` : (words[0] ?? '');
+  return `Desempate por ${list}.`;
+}
+
+export const tiebreakNote = (provider: string, externalId: string, season = '') =>
+  tiebreakText(tiebreaksFor(provider, externalId, season));
+
+export { apiFootballId };

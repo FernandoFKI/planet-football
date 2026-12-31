@@ -107,26 +107,27 @@ Estádio repetido: o provedor às vezes manda o mesmo estádio com outro ID (ou 
 
 ### competitions
 
-| Coluna                 | Tipo                                 | Notas                                |
-| ---------------------- | ------------------------------------ | ------------------------------------ |
-| id                     | PK                                   |                                      |
-| provider / external_id |                                      |                                      |
-| country_id             | FK → countries NULL                  | nulo para competições internacionais |
-| name                   | VARCHAR(120)                         |                                      |
-| type                   | ENUM(`LEAGUE`,`CUP`,`INTERNATIONAL`) |                                      |
-| logo_url               | VARCHAR(255) NULL                    |                                      |
-| is_monitored           | BOOLEAN DEFAULT false                | entra no polling                     |
+| Coluna                 | Tipo                                 | Notas                                                                           |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
+| id                     | PK                                   |                                                                                 |
+| provider / external_id |                                      |                                                                                 |
+| country_id             | FK → countries NULL                  | nulo para competições internacionais                                            |
+| name                   | VARCHAR(120)                         |                                                                                 |
+| type                   | ENUM(`LEAGUE`,`CUP`,`INTERNATIONAL`) | do provedor; o tipo do site (liga, copa, estadual, continental) vem do catálogo |
+| logo_url               | VARCHAR(255) NULL                    |                                                                                 |
+| is_monitored           | BOOLEAN DEFAULT false                | entra no polling                                                                |
 
 ### seasons
 
-| Coluna                 | Tipo              | Notas       |
-| ---------------------- | ----------------- | ----------- |
-| id                     | PK                |             |
-| competition_id         | FK → competitions |             |
-| provider / external_id |                   |             |
-| name                   | VARCHAR(20)       | ex.: `2026` |
-| start_date / end_date  | DATE NULL         |             |
-| is_current             | BOOLEAN           |             |
+| Coluna                 | Tipo              | Notas                                                                              |
+| ---------------------- | ----------------- | ---------------------------------------------------------------------------------- |
+| id                     | PK                |                                                                                    |
+| competition_id         | FK → competitions |                                                                                    |
+| provider / external_id |                   |                                                                                    |
+| name                   | VARCHAR(20)       | ex.: `2026`                                                                        |
+| start_date / end_date  | DATE NULL         |                                                                                    |
+| is_current             | BOOLEAN           |                                                                                    |
+| leaders_partial        | BOOLEAN           | lista oficial de líderes sem alguém por dado inconsistente da fonte (o site avisa) |
 
 ### players
 
@@ -160,9 +161,22 @@ Jogadores são criados a partir de **escalações e eventos**, e também pela li
 
 Índices: único (`season_id`, `kind`, `player_id`); (`season_id`, `kind`, `position`); (`player_id`).
 
-Vem de `/players/topscorers` e `/players/topassists` (`npm run import:leaders`, também no fim do `import:season`). Cada importação substitui a lista daquela temporada e tipo. Jogadores com mais jogos do que o clube disputou na temporada são descartados com aviso: a API-Football traz registros duplicados (em 2024, 4 jogadores com 48 a 72 jogos num campeonato de 38 rodadas, com gols em dobro).
+Vem de `/players/topscorers` e `/players/topassists` (`npm run import:leaders`, também no fim do `import:season`). Cada importação substitui a lista daquela temporada e tipo. Jogadores com mais jogos do que o clube disputou na temporada são descartados com aviso: a API-Football traz registros duplicados (em 2024, 4 jogadores com 48 a 72 jogos num campeonato de 38 rodadas, com gols em dobro). Na Premier League 2024/25 o caso é de quem se transferiu depois da temporada: a linha da liga aparece duplicada, no clube antigo e no novo. Esses jogadores (e os que aparecem com a mesma linha em dois clubes) são conferidos na ficha `/players?id&season` (1 chamada cada, com cache): os números vêm da linha da liga contada uma vez, e o clube é o que tem o jogador nas escalações ou lances da temporada no banco, ou, sem isso, o que não o contratou depois do fim da temporada (`/transfers`, 1 chamada). Quem continuar sem dado confiável fica de fora e `seasons.leaders_partial` liga o aviso "lista parcial" no site.
 
 ---
+
+### season_groups
+
+| Coluna    | Tipo         | Notas             |
+| --------- | ------------ | ----------------- |
+| id        | PK           |                   |
+| season_id | FK → seasons | copa + temporada  |
+| club_id   | FK → clubs   |                   |
+| name      | VARCHAR(40)  | "Grupo A" (pt-BR) |
+
+`UNIQUE (season_id, club_id)`. Vem de `/standings` da API-Football (1 chamada, no `import:season` de copas com fase de grupos e das competições com grupos por pertença). Guarda também as conferências da MLS ("Conferência Leste/Oeste") e os grupos do Paulistão e do Mineiro, em que o clube enfrenta os de outros grupos: nesses, a tabela do grupo usa todos os jogos do clube (`membershipTables`). A tabela do grupo continua calculada das partidas (`domain/cup.ts`); sem esta tabela, os grupos saem de quem jogou com quem, com nomes provisórios.
+
+`matches.round` guarda a rodada em português: "Rodada 12", "Fase de liga, rodada 3" (Champions), "Grupos, rodada 3", "Segunda fase, rodada 2" (Série C), "Oitavas de final", "Playoff de rebaixamento", "Playoff de acesso"… (`domain/rounds.ts`). Só as "Rodada N" (e as sem rodada) entram na classificação de pontos corridos.
 
 ## 4. Futebol — partidas
 
@@ -322,12 +336,12 @@ favorite_competitions (user_id, competition_id)  PK composta
 
 ## 7. Seeds
 
-| Seed                                                                                                                     | Fonte                                                             | Fase |
-| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ---- |
-| countries                                                                                                                | Natural Earth                                                     | 4    |
-| regions (BR)                                                                                                             | Natural Earth admin-1 (mesmos códigos ISO 3166-2 do TopoJSON)     | 4    |
-| cities (27 capitais; as demais entram sob demanda na ingestão)                                                           | `integrations/geo/data/br-municipalities.json` (base aberta, MIT) | 7    |
-| dados de exemplo: a partida 1180459 completa (eventos, estatísticas, escalações), gravada pelo mesmo caminho da ingestão | `test/fixtures/api-football/fixture-1180459.json`                 | 7    |
+| Seed                                                                                                                     | Fonte                                                                                                     | Fase       |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ---------- |
+| countries                                                                                                                | Natural Earth                                                                                             | 4          |
+| regions (BR e 14 países das ligas da Europa e da Libertadores: `regions.json`)                                           | Natural Earth admin-1 (mesmos códigos do TopoJSON; Inglaterra em 9 regiões com códigos próprios `GB-NW`…) | 4, Mundo c |
+| cities (27 capitais; as demais entram sob demanda na ingestão)                                                           | `integrations/geo/data/br-municipalities.json` (base aberta, MIT)                                         | 7          |
+| dados de exemplo: a partida 1180459 completa (eventos, estatísticas, escalações), gravada pelo mesmo caminho da ingestão | `test/fixtures/api-football/fixture-1180459.json`                                                         | 7          |
 
 Países e estados são gerados dos mesmos TopoJSON do frontend (`npm run db:geo-seed -w @pf/api`), então banco e globo usam os mesmos códigos.
 

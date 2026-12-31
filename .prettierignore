@@ -2,3 +2,4 @@ dist
 node_modules
 package-lock.json
 apps/api/src/db/seed/data/br-cities.json
+apps/api/src/integrations/geo/data/world-cities.json

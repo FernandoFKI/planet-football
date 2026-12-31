@@ -33,7 +33,14 @@ const match: MatchDTO = {
   competition: { id: 1, name: 'Brasileirão Série A', logoUrl: null },
   season: '2024',
   round: 'Rodada 11',
-  stadium: { id: 1, name: 'Estádio São Januário', cityName: 'Rio de Janeiro', regionId: 'BR-RJ' },
+  stadium: {
+    id: 1,
+    name: 'Estádio São Januário',
+    cityName: 'Rio de Janeiro',
+    regionId: 'BR-RJ',
+    countryCode: 'BR',
+    timeZone: 'America/Sao_Paulo',
+  },
   location: { lat: -22.9, lng: -43.17, source: 'CITY' },
   homePenalties: null,
   awayPenalties: null,
@@ -84,6 +91,7 @@ describe('painéis', () => {
       capacity: 21880,
       cityName: 'Rio de Janeiro',
       regionId: 'BR-RJ',
+      countryCode: 'BR',
       regionName: 'Rio de Janeiro',
       location: { lat: -22.9, lng: -43.17, source: 'CITY' },
       stadiumType: 'MEDIUM',
@@ -102,6 +110,40 @@ describe('painéis', () => {
     );
     expect(html).toMatch(/21\.880[\s\S]*Capacidade|Capacidade[\s\S]*21\.880/);
     expect(html).toContain('href="/club/1"');
+    expect(html).toContain('Localização aproximada: o alfinete fica no centro de Rio de Janeiro.');
+    expect(html).not.toContain('GeoNames');
+  });
+
+  it('estádio fora do Brasil: cidade e país, sem estado', () => {
+    const html = render(
+      <StadiumPanel
+        id={2}
+        state={{
+          status: 'success',
+          data: {
+            id: 2,
+            name: 'Estádio de Teste',
+            capacity: null,
+            cityName: 'Londres',
+            regionId: null,
+            countryCode: 'GB',
+            regionName: null,
+            location: { lat: 51.55, lng: -0.1, source: 'STADIUM' },
+            stadiumType: 'MEDIUM',
+            tiers: 2,
+            hasRoof: false,
+            modelUrl: null,
+            country: { code: 'GB', name: 'Reino Unido' },
+            clubs: [],
+          },
+          error: null,
+        }}
+        onClose={() => {}}
+      />,
+    );
+    expect(html).toContain('Londres, Reino Unido');
+    expect(html).toContain('Voltar ao país');
+    expect(html).not.toContain('Localização aproximada');
   });
 
   it('campanha do clube: posição, zona e números', () => {

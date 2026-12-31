@@ -8,7 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
  *
  *   npm run e2e
  *
- * Com E2E_BASE_URL, usa um servidor já no ar em vez de subir um.
+ * Com E2E_BASE_URL, usa um servidor já no ar em vez de subir um; com
+ * PW_CHROME_PATH, usa o Chrome instalado. `e2e/mundo.spec.ts` só roda com
+ * E2E_WORLD=1, depois de `npm run e2e:seed-world -w @pf/api` (dados de teste).
  */
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3333';
 
@@ -24,6 +26,8 @@ export default defineConfig({
     timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
     launchOptions: {
+      // Chrome instalado na máquina, em vez do baixado pelo Playwright (opcional)
+      executablePath: process.env.PW_CHROME_PATH || undefined,
       // WebGL por software: o globo funciona em máquinas sem placa de vídeo (CI)
       args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     },

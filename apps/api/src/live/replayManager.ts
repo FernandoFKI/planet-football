@@ -66,7 +66,7 @@ export class ReplayManager {
   constructor(
     private readonly db: Db,
     private readonly live: LiveService,
-    private readonly options: { controls: boolean } = { controls: true },
+    private readonly options: { controls: boolean } = { controls: false },
   ) {}
 
   get controls() {

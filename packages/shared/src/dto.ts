@@ -23,6 +23,14 @@ export interface CountryDTO {
   centroid: GeoPoint;
 }
 
+/** País com estádios na base (navegação sem o globo). */
+export interface CountryWithStadiumsDTO {
+  code: string;
+  iso2: string | null;
+  name: string;
+  stadiumCount: number;
+}
+
 export interface RegionDTO {
   /** ISO 3166-2, ex.: "BR-SP". */
   id: string;
@@ -48,6 +56,9 @@ export interface StadiumSummaryDTO {
   capacity: number | null;
   cityName: string | null;
   regionId: string | null;
+  /** País do estádio (código do seed, ex.: "GB"); null sem cidade conhecida. */
+  countryCode: string | null;
+  /** STADIUM = coordenada do próprio estádio; CITY = centro da cidade (aproximada). */
   location: Located | null;
   /** Clubes que mandam jogos aqui (primeiro = principal). */
   clubs: ClubSummaryDTO[];
@@ -81,7 +92,14 @@ export interface MatchSummaryDTO {
 
 export type MatchDTO = MatchSummaryDTO & {
   stadium:
-    (MatchSummaryDTO['stadium'] & { cityName: string | null; regionId: string | null }) | null;
+    | (MatchSummaryDTO['stadium'] & {
+        cityName: string | null;
+        regionId: string | null;
+        countryCode: string | null;
+        /** Fuso da cidade (IANA, ex.: "Europe/London"), para o horário local do jogo. */
+        timeZone: string | null;
+      })
+    | null;
   homePenalties: number | null;
   awayPenalties: number | null;
   startedAtUtc: string | null;
@@ -220,7 +238,8 @@ export interface StandingRowDTO {
  * Nível da faixa na tabela; o nome vem de cada liga (Libertadores, Champions
  * League, Sul-Americana, Europa League, Conference League, acesso...).
  */
-export type StandingZone = 'TOP' | 'TOP_QUALIFYING' | 'SECOND' | 'THIRD' | 'RELEGATION';
+export type StandingZone =
+  'TOP' | 'TOP_QUALIFYING' | 'SECOND' | 'THIRD' | 'RELEGATION_PLAYOFF' | 'RELEGATION';
 
 export interface StandingZoneInfo {
   zone: StandingZone;
@@ -232,11 +251,29 @@ export interface StandingZoneInfo {
   to: number;
 }
 
+/** Tipo da competição no site (agrupa menus e filtros). */
+export type CompetitionKind = 'LEAGUE' | 'CUP' | 'STATE' | 'CONTINENTAL';
+
 export interface CompetitionSummaryDTO {
   id: number;
   name: string;
   logoUrl: string | null;
   matchCount: number;
+  /** País (null nas continentais). */
+  country: { code: string; name: string } | null;
+  kind: CompetitionKind;
+  /** Divisão (1 = principal); null em copas e estaduais. */
+  tier: number | null;
+}
+
+/** Situação das regras da temporada (faixas e desempate) no regulamento. */
+export interface CompetitionRulesDTO {
+  /** false: alguma regra está "a confirmar" ou só em fonte secundária (a tela avisa). */
+  confirmed: boolean;
+  /** Avisos (o que ficou de fora, o que falta conferir). */
+  notes: string[];
+  /** De onde as regras vieram (links e documentos). */
+  sources: string[];
 }
 
 export interface CompetitionDTO {
@@ -245,11 +282,21 @@ export interface CompetitionDTO {
   logoUrl: string | null;
   country: { code: string; name: string } | null;
   type: 'LEAGUE' | 'CUP' | 'INTERNATIONAL';
+  kind: CompetitionKind;
+  /**
+   * Países (ISO alfa-2) dos clubes da temporada mostrada, nas continentais: o
+   * globo destaca esses países. Vazio nas nacionais.
+   */
+  countries: string[];
+  /** Regras da temporada mostrada. */
+  rules: CompetitionRulesDTO;
   seasons: string[];
   /** Nome de exibição de cada temporada ("2024" ou "2024/25"). */
   seasonLabels: Record<string, string>;
   /** Temporada mostrada por padrão (a mais recente com partidas). */
   currentSeason: string | null;
+  /** Fases que a temporada atual tem: decide as abas (Tabela ou Grupos e Mata-mata). */
+  stages: { league: boolean; groups: boolean; knockout: boolean };
 }
 
 export interface StandingsDTO {
@@ -258,6 +305,60 @@ export interface StandingsDTO {
   matchesCounted: number;
   rows: StandingRowDTO[];
   zones: StandingZoneInfo[];
+  /** Critérios de desempate desta liga, em texto ("pontos, confronto direto, saldo…"). */
+  tiebreakNote?: string;
+  /**
+   * Tabelas por grupo ou conferência quando o grupo vem do provedor e conta
+   * todos os jogos do clube (Paulistão, Mineiro, MLS). Vazio nas outras.
+   */
+  groups?: GroupTableDTO[];
+  groupZones?: StandingZoneInfo[];
+  /** "Grupo" ou "Conferência". */
+  groupLabel?: string;
+  rules?: CompetitionRulesDTO;
+}
+
+/** Copa (Libertadores): tabelas dos grupos e confrontos do mata-mata. */
+export interface CupStagesDTO {
+  season: string;
+  groups: GroupTableDTO[];
+  /** Faixas de cada grupo (1º e 2º às oitavas...). */
+  groupZones: StandingZoneInfo[];
+  tiebreakNote: string;
+  knockout: KnockoutRoundDTO[];
+  /** Como o mata-mata é decidido nesta competição (agregado, pênaltis, jogo único…). */
+  knockoutNote: string;
+}
+
+export interface GroupTableDTO {
+  /** "Grupo A"; sem o nome oficial na base, "Grupo 1", "Grupo 2"... */
+  name: string;
+  provisional: boolean;
+  rows: StandingRowDTO[];
+}
+
+export interface KnockoutRoundDTO {
+  /** "Oitavas de final", "Final", "Primeira fase"... */
+  round: string;
+  ties: KnockoutTieDTO[];
+}
+
+export interface KnockoutTieDTO {
+  /** Mandante do primeiro jogo. */
+  teamA: ClubSummaryDTO;
+  teamB: ClubSummaryDTO;
+  /** Jogos do confronto (ida e volta, ou jogo único), do primeiro ao último. */
+  legs: MatchSummaryDTO[];
+  /** Agregado [A, B] dos jogos encerrados; null antes do primeiro jogo. */
+  aggregate: [number, number] | null;
+  /** Pênaltis do último jogo [A, B]. */
+  penalties: [number, number] | null;
+  /** Quem passou (null enquanto falta jogo). */
+  winnerId: number | null;
+  /** Série melhor de N (MLS): `aggregate` conta jogos vencidos, não gols. */
+  series?: boolean;
+  /** Classificado pela regra do empate (visitante ou melhor campanha), sem pênaltis. */
+  decidedBy?: 'away' | 'betterPlaced' | null;
 }
 
 export interface RoundsDTO {
@@ -350,6 +451,8 @@ export interface CompetitionLeadersDTO {
   matchesWithEvents: number | null;
   scorers: LeaderRowDTO[];
   assists: LeaderRowDTO[];
+  /** Lista oficial sem algum jogador porque a fonte tem dados inconsistentes dele. */
+  partial?: boolean;
 }
 
 /** Números oficiais do jogador numa temporada (artilharia/assistências do provedor). */
@@ -380,4 +483,38 @@ export interface ClubSquadDTO {
   season: string | null;
   seasonLabel: string | null;
   players: SquadPlayerDTO[];
+}
+
+// ─────────────── minijogos ───────────────
+
+/** "Que estádio é este?": o estádio sem o nome e quatro clubes para escolher. */
+export interface StadiumQuizItemDTO {
+  stadium: {
+    id: number;
+    /** Revelado só depois da resposta. */
+    name: string;
+    capacity: number | null;
+    cityName: string | null;
+    countryName: string | null;
+    stadiumType: StadiumType;
+    hasRoof: boolean;
+  };
+  /** Cores do clube da casa, que pintam as arquibancadas do desenho. */
+  colors: { primary: string | null; secondary: string | null };
+  answerId: number;
+  options: ClubSummaryDTO[];
+}
+
+/** Uma rodada do sorteio: o clube que o dado tirou e jogadores dele para escolher. */
+export interface DraftRoundDTO {
+  club: ClubSummaryDTO;
+  /** Temporada dos números ("2024/25"). */
+  seasonLabel: string | null;
+  players: SquadPlayerDTO[];
+}
+
+export interface DraftDTO {
+  rounds: DraftRoundDTO[];
+  /** Adversários da campanha, com pontos por jogo nas partidas encerradas da base. */
+  opponents: { club: ClubSummaryDTO; pointsPerGame: number | null }[];
 }

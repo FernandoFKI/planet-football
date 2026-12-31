@@ -12,7 +12,9 @@ export class AppError extends Error {
   }
 }
 
-export const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} não encontrado.`);
+/** "Clube não encontrado.", "Partida não encontrada." (concordância com o substantivo). */
+export const notFound = (what: string, feminine = false) =>
+  new AppError(404, 'NOT_FOUND', `${what} não encontrad${feminine ? 'a' : 'o'}.`);
 
 export const badRequest = (message: string) => new AppError(400, 'BAD_REQUEST', message);
 

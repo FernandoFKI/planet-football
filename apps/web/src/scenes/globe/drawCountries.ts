@@ -11,13 +11,15 @@ const DEG = Math.PI / 180;
 /**
  * Textura base: oceano, grade e o preenchimento de cada país.
  * Sem contornos: as fronteiras são linhas vetoriais (GlobeLines), nítidas em qualquer zoom.
- * Com `focusId`, os outros países ficam num cinza de papel.
+ * Com `focusId`, os outros países ficam num cinza de papel. Com `highlight`
+ * (ISO alfa-2 dos clubes de uma continental), só esses ficam coloridos.
  */
 export function drawBaseMap(
   canvas: HTMLCanvasElement,
   countries: Country[],
   focusId: string | null,
   t: GlobePalette,
+  highlight: ReadonlySet<string> = new Set(),
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -36,7 +38,8 @@ export function drawBaseMap(
     if (c.id === focusId) continue;
     ctx.beginPath();
     path(c.feature);
-    ctx.fillStyle = focusId ? t.landMuted : landColor(t, c.colorIndex);
+    const muted = focusId || (highlight.size > 0 && !(c.iso2 && highlight.has(c.iso2)));
+    ctx.fillStyle = muted ? t.landMuted : landColor(t, c.colorIndex);
     ctx.fill();
     // sangria mínima da própria cor para não aparecer fresta de oceano entre vizinhos
     ctx.strokeStyle = ctx.fillStyle;
